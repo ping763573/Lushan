@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股交易練習</title>
+<style>
+  :root { --bg:#14171c; --panel:#1c2027; --line:#2c323c; --txt:#d8dde6; --dim:#8b93a1; --btn:#262b34;
+          --up:#e53935; --down:#00b66a; --acc:#3d8bfd; color-scheme:dark; }
+  :root[data-theme="light"] { --bg:#ffffff; --panel:#f3f5f8; --line:#d0d7de; --txt:#1f2328; --dim:#656d76; --btn:#e8ecf1;
+          --up:#d92b2b; --down:#0b9b57; --acc:#0969da; color-scheme:light; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; background:var(--bg); color:var(--txt);
+              font:14px/1.4 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif; }
+  body { display:flex; flex-direction:column; }
+  button,input,select { font:inherit; color:inherit; background:var(--btn); border:1px solid var(--line);
+                        border-radius:6px; padding:5px 10px; }
+  button { cursor:pointer; } button:hover:not(:disabled) { border-color:var(--acc); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  input[type=number],input[type=text] { width:64px; padding:5px 6px; }
+  input.ma { width:52px; }
+  #setup { background:var(--panel); border-bottom:1px solid var(--line); padding:8px 12px;
+           display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  #setup.hidden { display:none; }
+  .grp { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+  .grp label { color:var(--dim); font-size:12px; }
+  .grp b { font-weight:600; }
+  #topbar { display:flex; align-items:center; gap:10px; padding:6px 12px; border-bottom:1px solid var(--line); }
+  #title { font-weight:600; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #status { color:var(--dim); font-size:12px; }
+  #chartwrap { position:relative; flex:1; min-height:200px; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; }
+  #zoom { position:absolute; top:6px; right:70px; display:flex; gap:4px; z-index:2; }
+  #zoom button { padding:2px 9px; background:color-mix(in srgb,var(--btn) 80%,transparent); }
+  #bottom { background:var(--panel); border-top:1px solid var(--line); padding:8px 12px;
+            display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; }
+  .buy  { background:var(--up); border-color:var(--up); color:#fff; font-weight:600; }
+  .sell { background:var(--down); border-color:var(--down); color:#fff; font-weight:600; }
+  .next { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  .stat { display:flex; gap:14px; flex-wrap:wrap; margin-left:auto; font-size:13px; }
+  .stat span { color:var(--dim); } .stat b { color:var(--txt); font-variant-numeric:tabular-nums; }
+  .pos { color:var(--up)!important; } .neg { color:var(--down)!important; }
+  #result { position:fixed; inset:0; background:#000a; display:none; align-items:center; justify-content:center; z-index:10; }
+  #result .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:22px 26px;
+                  width:min(640px,94vw); max-height:88vh; overflow:auto; }
+  #result h2 { margin:0 0 4px; } .big { font-size:32px; font-weight:700; margin:6px 0 12px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th,td { padding:4px 8px; border-bottom:1px solid var(--line); text-align:right; } th:first-child,td:first-child { text-align:left; }
+  .hint { color:var(--dim); font-size:12px; }
+  .buy kbd,.sell kbd,.next kbd { background:#0003; border-color:#fff5; color:#fff; }
+  kbd { background:var(--btn); border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:11px; }
+
+  /* ---- 使用說明頁（沿用主題變數，所有規則限定在 #help 內） ---- */
+  #help { --card:var(--panel); flex:1; min-height:0; overflow:auto; background:var(--bg); color:var(--txt);
+          font-size:16px; line-height:1.75; scroll-behavior:smooth; }
+  #help[hidden] { display:none; }
+  body.help-mode #setup, body.help-mode #chartwrap, body.help-mode #bottom { display:none !important; }
+  #help .hwrap { max-width:60rem; margin:0 auto; padding:0 16px 64px; display:grid; grid-template-columns:13rem 1fr; gap:32px; }
+  #help nav { position:sticky; top:0; align-self:start; padding-top:24px; font-size:14px; max-height:100vh; overflow:auto; }
+  #help nav a { display:block; padding:3px 0; color:var(--dim); text-decoration:none; }
+  #help nav a:hover { color:var(--acc); }
+  #help nav .helpBack { margin-bottom:10px; width:100%; }
+  #help main { min-width:0; padding-top:24px; }
+  #help h1 { font-size:28px; margin:8px 0 4px; }
+  #help h2 { font-size:21px; margin:44px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  #help h3 { font-size:17px; margin:24px 0 6px; }
+  #help p { margin:8px 0; } #help .lead { color:var(--dim); }
+  #help ul, #help ol { padding-left:1.4em; margin:8px 0; } #help li { margin:3px 0; }
+  #help table { display:block; overflow-x:auto; width:100%; margin:12px 0; font-size:14.5px; }
+  #help th, #help td { border:1px solid var(--line); padding:7px 12px; text-align:left; vertical-align:top; }
+  #help th { background:var(--card); white-space:nowrap; }
+  #help code, #help kbd { background:var(--card); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; color:var(--txt); }
+  #help kbd { border-bottom-width:2px; font-family:inherit; }
+  #help .note, #help .warn { background:var(--card); border-left:4px solid var(--acc); padding:10px 14px; margin:14px 0; border-radius:0 8px 8px 0; }
+  #help .warn { border-left-color:#d29922; }
+  #help .up { color:var(--up); font-weight:600; } #help .down { color:var(--down); font-weight:600; }
+  #help pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; overflow-x:auto;
+              font:13px/1.55 Consolas,"Courier New",monospace; }
+  #help details { border:1px solid var(--line); border-radius:8px; padding:8px 14px; margin:8px 0; background:var(--card); }
+  #help summary { cursor:pointer; font-weight:600; }
+  @media (max-width:760px) { #help .hwrap { grid-template-columns:1fr; } #help nav { display:none; } }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="title">📈 台股交易練習</div>
+  <div id="status"></div>
+  <button id="btnHelp" title="開啟／關閉使用說明">📖 使用說明</button>
+  <button id="btnTheme" title="切換暗色／亮色">☀ 亮色</button>
+  <button id="btnSetup">⚙ 設定</button>
+</div>
+
+<div id="setup">
+  <div class="grp"><label>股票代碼</label><input id="code" type="text" value="2330"></div>
+  <div class="grp"><label>年度</label><select id="year"></select></div>
+  <div class="grp" id="mabox"><label title="參數設為 0 則不顯示該條均線">均線（最多5條，0＝不顯示）</label>
+    <input class="ma" type="number" min="0" max="999" value="5"><input class="ma" type="number" min="0" max="999" value="20">
+    <input class="ma" type="number" min="0" max="999" value="60"><input class="ma" type="number" min="0" max="999" value="0">
+    <input class="ma" type="number" min="0" max="999" value="0"></div>
+  <div class="grp" id="ind1box"></div>
+  <div class="grp" id="ind2box"></div>
+  <div class="grp"><label>手續費%</label><input id="fee" type="number" step="0.0001" value="0.1425">
+                   <label>證交稅%</label><input id="tax" type="number" step="0.01" value="0.3"></div>
+  <div class="grp">
+    <button id="btnStart" class="next">開始練習</button>
+    <button id="btnCsv">匯入CSV</button><input id="csv" type="file" accept=".csv,text/csv" hidden>
+  </div>
+  <div class="hint" style="flex-basis:100%">
+    資料來源：FinMind（上市＋上櫃），失敗時改用證交所（僅上市）。也可「匯入CSV」（欄位：Date,Open,High,Low,Close,Volume，例如 Yahoo Finance 下載檔）。
+  </div>
+</div>
+
+<div id="chartwrap">
+  <canvas id="cv"></canvas>
+  <div id="zoom"><button id="zOut" title="縮小（看更多K棒）">－</button><button id="zIn" title="放大">＋</button>
+    <button id="zReset" title="恢復約半年">半年</button></div>
+</div>
+
+<div id="help" hidden><div class="hwrap">
+<nav id="helpNav"><button type="button" class="helpBack next">← 返回練習</button>
+  <a href="#s1">1. 這是什麼</a><a href="#s2">2. 開始使用</a><a href="#s3">3. 設定練習條件</a>
+  <a href="#s4">4. 練習畫面</a><a href="#s5">5. 交易操作</a><a href="#s6">6. 損益如何計算</a>
+  <a href="#s7">7. 結束與結算</a><a href="#s8">8. 資料來源</a><a href="#s9">9. 常見問題</a>
+  <a href="#s10">10. 注意事項</a><a href="#s11">11. 快捷鍵總表</a>
+</nav>
+<main>
+<h1>📈 台股交易練習程式 使用說明</h1>
+<p class="lead">在瀏覽器裡用歷史行情練習台股買賣，不需安裝任何東西。</p>
+
+<h2 id="s1">1. 這是什麼</h2>
+<ul>
+  <li>選一檔股票、一個年度，程式先顯示起始日前約半年的 K 線。</li>
+  <li>你逐日往前推進，在合適的那一天，以<b>當日收盤價</b>買進、賣出或放空。</li>
+  <li>推進到該年度最後一個交易日時，程式會<b>自動平倉並結算</b>，算出總損益。</li>
+</ul>
+<p>整個程式只有一個檔案：<code>TW-practice.html</code>。</p>
+<div class="note">📖 隨時可按畫面右上角的「<b>📖 使用說明</b>」開啟本說明，按「<b>← 返回</b>」（或 <kbd>Esc</kbd>）回到練習，目前的練習進度不會遺失。</div>
+
+<h2 id="s2">2. 開始使用</h2>
+<h3>開啟</h3>
+<ol>
+  <li>雙擊 <code>TW-practice.html</code>，用 Chrome、Edge、Firefox、Safari 等一般瀏覽器開啟。</li>
+  <li><b>電腦需要連上網路</b>，股價是從網路下載的。</li>
+</ol>
+<h3>分享給別人</h3>
+<ul>
+  <li>直接把 <code>TW-practice.html</code> 傳給對方（Email、LINE、雲端硬碟皆可），對方雙擊即可使用。</li>
+  <li>也可以放到任何靜態網站空間（例如 GitHub Pages），把網址給對方。</li>
+</ul>
+
+<h2 id="s3">3. 設定練習條件</h2>
+<p>按畫面右上角的「<b>⚙ 設定</b>」可展開／收合設定列。旁邊的「<b>☀ 亮色／🌙 暗色</b>」按鈕可切換黑底或白底（第一次依系統設定，之後記住你的選擇）。</p>
+<table>
+<tr><th>項目</th><th>說明</th></tr>
+<tr><td>股票代碼</td><td>輸入四碼代號，例如 <code>2330</code>（上市）、<code>5347</code>（上櫃）。ETF 也可嘗試，例如 <code>0050</code>。</td></tr>
+<tr><td>年度</td><td>下拉選單，提供最近 10 年（含今年）。這一年就是你的「練習期」。</td></tr>
+<tr><td>均線</td><td>共 5 個欄位（預設 5、20、60、0、0），每格填一條均線的天數。<b>填 0 則該條不顯示。</b></td></tr>
+<tr><td>指標 1 / 指標 2</td><td>各自可選 <b>MACD、KD、RSI</b>，兩組可以選一樣的。選了之後旁邊會出現該指標的參數欄位。</td></tr>
+<tr><td>手續費 %</td><td>預設 <code>0.1425</code>，每筆買賣都收。想不計成本可填 <code>0</code>。</td></tr>
+<tr><td>證交稅 %</td><td>預設 <code>0.3</code>，只在「賣出」時收（見第 6 節）。想不計成本可填 <code>0</code>。</td></tr>
+</table>
+<h3>指標參數</h3>
+<table>
+<tr><th>指標</th><th>參數（預設值）</th><th>說明</th></tr>
+<tr><td>MACD</td><td>快 12、慢 26、訊號 9</td><td>顯示 DIF、DEA 兩條線與柱狀圖（<span class="up">紅色為正</span>、<span class="down">綠色為負</span>）。</td></tr>
+<tr><td>KD</td><td>期 9、K 3、D 3</td><td>顯示 K、D 兩條線，參考線 20 / 80。K、D 初始值為 50。</td></tr>
+<tr><td>RSI</td><td>期 14</td><td>使用 Wilder 平滑法，參考線 30 / 70。</td></tr>
+</table>
+<div class="note">設定會自動記在你的瀏覽器裡，下次開啟會保留上次的選擇。</div>
+<p>設定完按「<b>開始練習</b>」。程式會下載資料（第一次可能要等幾秒），完成後設定列自動收起，進入練習畫面。</p>
+
+<h2 id="s4">4. 練習畫面</h2>
+<pre>┌ 標題列：股票、年度、目前日期、收盤價、第幾個交易日 ──────  ⚙設定 ┐
+│  價格區：K 線 + 均線 + 買賣標記                  [－][＋][半年]   │
+│  成交量區（單位：張）                                              │
+│  指標 1 區                                                         │
+│  指標 2 區                                                         │
+├ 操作列：張數｜買進｜賣出/放空｜平倉｜下一日｜+5日｜+20日｜損益統計 ┤
+└────────────────────────────────────────────────────────────────────┘</pre>
+<ul>
+  <li><b>K 線顏色</b>：<span class="up">紅漲</span>、<span class="down">綠跌</span>（台股慣例）。</li>
+  <li>價格區畫出你設定的均線，以及一條虛線表示「今天的收盤價」。</li>
+  <li><b>買賣標記</b>：買進＝紅色向上三角形，賣出／放空＝綠色向下三角形，標在成交那一天。</li>
+  <li><b>圖表只顯示到「今天」為止</b>，看不到未來資料。</li>
+  <li>每個圖區左上角有資訊：價格區顯示日期、開高低收、漲跌幅與各均線值；其他區顯示成交量與指標值。</li>
+</ul>
+<h3>縮放與移動</h3>
+<table>
+<tr><th>操作</th><th>方式</th></tr>
+<tr><td>縮放</td><td><b>滑鼠滾輪</b>往上＝放大（看較少 K 棒）、往下＝縮小（看更多 K 棒）；或按圖右上角的「＋」「－」。可顯示約 20～500 根 K 棒。</td></tr>
+<tr><td>恢復預設</td><td>按「<b>半年</b>」：回到約 120 根 K 棒，並移回今天。</td></tr>
+<tr><td>平移（看過去）</td><td>在圖上<b>按住滑鼠左鍵左右拖曳</b>，回頭看更早的 K 線。</td></tr>
+<tr><td>十字游標</td><td>滑鼠移到圖上會出現十字線，該日數值顯示在各區左上角，右側顯示游標位置的價格／數值。</td></tr>
+</table>
+<div class="note">按「下一日」等前進操作時，畫面會自動回到最新一天。圖太擠時，可把瀏覽器放大成全螢幕，或先按「⚙ 設定」收起設定列。</div>
+
+<h2 id="s5">5. 交易操作（畫面下方）</h2>
+<h3>按鈕</h3>
+<table>
+<tr><th>按鈕</th><th>快捷鍵</th><th>功能</th></tr>
+<tr><td>張數</td><td>—</td><td>每次交易的張數，1 張＝1000 股，最少 1 張。</td></tr>
+<tr><td>買進</td><td><kbd>B</kbd></td><td>以今天的收盤價買進指定張數。</td></tr>
+<tr><td>賣出／放空</td><td><kbd>S</kbd></td><td>以今天的收盤價賣出指定張數。若手上沒有持股，就是<b>放空</b>。</td></tr>
+<tr><td>平倉</td><td><kbd>F</kbd></td><td>一次把目前部位全部了結（多單賣出、空單回補）。空手時為灰色。</td></tr>
+<tr><td>下一日 ▶</td><td><kbd>→</kbd> 或 <kbd>空白鍵</kbd></td><td>前進 1 個交易日。</td></tr>
+<tr><td>+5日 / +20日</td><td>—</td><td>一次前進 5／20 個交易日（不會跳過結束日）。</td></tr>
+<tr><td>⏹ 終止練習</td><td>—</td><td>隨時結束練習：確認後以<b>今天收盤價</b>自動平倉，直接進入結算與「匯出成果 PDF」畫面，報告會標註「提前終止」。</td></tr>
+</table>
+<div class="note">快捷鍵在你正在輸入文字或數字（例如張數欄）時不會觸發，點一下圖表空白處即可恢復。</div>
+<h3>交易規則</h3>
+<ul>
+  <li>所有交易<b>一律以當天收盤價成交</b>，每次可自訂張數。</li>
+  <li><b>可以持續加碼</b>：連續買進會變成更大的多單，均價以加權平均計算；連續放空同理。</li>
+  <li><b>多空反轉</b>：持有多單 2 張時一次賣出 5 張，會先平掉 2 張多單，剩下 3 張變成空單（均價＝當天收盤價）。</li>
+  <li><b>沒有「復原」功能</b>：按下去就成交了，請謹慎。</li>
+  <li>練習期間沒有資金上限，不計保證金、利息或借券費，專注在判斷進出場時機。</li>
+</ul>
+<h3>右下角損益統計</h3>
+<table>
+<tr><th>欄位</th><th>意思</th></tr>
+<tr><td>持倉</td><td>目前是「多／空 N 張」或「空手」。</td></tr>
+<tr><td>均價</td><td>目前部位的平均成本。</td></tr>
+<tr><td>未實現</td><td>以今天收盤價計算的帳面損益（未扣費用）。</td></tr>
+<tr><td>已實現</td><td>已平倉部分所賺賠的金額（未扣費用）。</td></tr>
+<tr><td>費用</td><td>累計手續費＋證交稅。</td></tr>
+<tr><td>淨損益</td><td>已實現＋未實現－費用。<span class="up">紅色為賺</span>、<span class="down">綠色為賠</span>。</td></tr>
+</table>
+
+<h2 id="s6">6. 損益如何計算</h2>
+<ul>
+  <li><b>多單損益</b>＝(賣出價－買入均價)×股數</li>
+  <li><b>空單損益</b>＝(放空均價－回補價)×股數</li>
+  <li><b>手續費</b>＝成交金額×手續費率，<b>每一筆買或賣都收</b>。</li>
+  <li><b>證交稅</b>＝成交金額×稅率，<b>只有「賣出」的那一筆收</b>（包含賣出多單、以及放空的賣出；回補買進不收）。</li>
+  <li>單位是新台幣元，沒有手續費折扣，也沒有最低 20 元的限制。</li>
+</ul>
+
+<h2 id="s7">7. 結束與結算</h2>
+<ul>
+  <li>推進到該年度<b>最後一個交易日</b>時，程式以當日收盤價把剩下的部位全部平倉，並跳出結算視窗：
+    <ul>
+      <li><b>總損益</b>（已扣手續費與證交稅）</li>
+      <li>毛損益、總費用、交易次數</li>
+      <li>參考值：「年初買進 1 張一路持有到年底」的損益（不計成本），方便和「買進持有」比較</li>
+      <li>完整交易紀錄（日期、動作、張數、價格）</li>
+    </ul></li>
+  <li>結算視窗可按「<b>關閉</b>」回去看圖，或按「<b>重新設定</b>」換股票或年度再練一次。</li>
+  <li>結束後買賣和前進按鈕會變灰，不能再交易。</li>
+  <li>若練習年度是<b>今年</b>，資料只到最新交易日，就以最新一天作為結束日。</li>
+</ul>
+
+<h3>匯出成果 PDF</h3>
+<p>結算視窗中按「<b>📄 匯出成果 PDF</b>」（關閉視窗後，可按操作列的「📄 成果／PDF」重新開啟），報告內容包含：</p>
+<ul>
+  <li>股票代碼、股票名稱、練習年份與期間、手續費／證交稅設定</li>
+  <li>最終損益、毛損益、費用、交易筆數、平倉勝率，以及「買進持有」參考值</li>
+  <li><b>依序的交易明細</b>：日期、動作（買進／賣出／放空／回補）、價格、張數、成交後持倉、本次損益、費用、淨損益、累計淨損益</li>
+  <li>最終損益結果（報告固定為白底黑字，與畫面主題無關，可直接列印）</li>
+</ul>
+<div class="note"><b>存放位置：</b>瀏覽器基於安全限制，網頁無法在背景自動寫入指定資料夾。
+  使用 Chrome / Edge 時，按下按鈕會跳出「另存新檔」視窗，<b>第一次請選擇本程式所在的資料夾</b>，之後會記住該位置；
+  若瀏覽器不支援（如 Firefox、Safari），檔案會下載到瀏覽器的「下載」資料夾，再自行搬到程式資料夾即可。
+  檔名格式：<code>台股練習_代碼名稱_年度.pdf</code>。股票名稱取自 FinMind，取不到時會顯示「（未取得）」；匯入 CSV 時沒有名稱資料。</div>
+
+<h2 id="s8">8. 資料來源</h2>
+<ul>
+  <li><b>主要來源：FinMind</b>（上市、上櫃都有），一次抓取「練習年度前一年 1 月 1 日 → 練習年度結束」的日資料（開、高、低、收、成交量）。</li>
+  <li><b>備援來源：證交所</b>（僅限上市股票），改為逐月下載，較慢（約 24 個請求）。</li>
+  <li>多抓前一年資料，是為了讓前半年的 K 線、均線與指標一開始就有值。</li>
+  <li>股價為<b>未還原</b>的原始價格，除權息日會有跳空，屬正常現象。</li>
+  <li>已結束的年度下載後會存在瀏覽器裡，同一檔股票再次練習不用重新下載。</li>
+  <li>FinMind 免費版不登入有每小時請求上限，一般練習不太會碰到。</li>
+</ul>
+<h3>匯入 CSV（資料抓不到時的備案）</h3>
+<p>按設定列的「<b>匯入 CSV</b>」，選擇自己的股價檔：</p>
+<ul>
+  <li>第一列是標題，必須包含 <code>Date, Open, High, Low, Close, Volume</code>（大小寫、順序不拘，其他欄位忽略）。</li>
+  <li>日期格式如 <code>2025-01-02</code> 或 <code>2025/01/02</code>。</li>
+  <li>成交量單位是「<b>股</b>」（Yahoo Finance 下載的檔案可直接使用）。</li>
+  <li>匯入後仍依「年度」下拉選單決定練習年度，所以 CSV 要包含該年度資料，建議同時包含前一年。</li>
+</ul>
+
+<h2 id="s9">9. 常見問題</h2>
+<details><summary>按「開始練習」後顯示「查無資料」？</summary>
+  <ul><li>確認代號正確，以及該股票在所選年度已上市（例如 2023 年才上市的股票不能選 2020 年）。</li>
+  <li>確認電腦有連上網路。</li><li>稍候再試，或改用「匯入 CSV」。</li></ul></details>
+<details><summary>載入很慢？</summary>
+  <p>第一次下載通常幾秒內完成。若走到備援（證交所）需逐月下載，可能要 10～30 秒，已下載的月份會被快取。</p></details>
+<details><summary>均線設很長（如 240），前面一段沒有線？</summary>
+  <p>資料從前一年 1 月開始，長週期均線在資料不足的前段會是空白，屬正常。</p></details>
+<details><summary>開啟後空白、沒有反應？</summary>
+  <ul><li>請使用較新的瀏覽器（Chrome / Edge / Firefox / Safari 近幾年版本）。</li>
+  <li>若有擋廣告或隱私外掛，可能擋掉資料請求，請暫時關閉後重試。</li></ul></details>
+<details><summary>圖的比例太小，看不全？</summary>
+  <p>用滾輪縮放、拖曳平移，或把瀏覽器放大成全螢幕，並按「⚙ 設定」收起設定列來擴大圖表區。</p></details>
+<details><summary>可以存檔、之後繼續練習嗎？</summary>
+  <p>目前不支援。重新整理頁面後，進行中的練習會消失（設定值會保留）。</p></details>
+
+<h2 id="s10">10. 注意事項</h2>
+<div class="warn">
+<ul>
+  <li>本程式僅供<b>學習與練習</b>，歷史績效不代表未來報酬，結果不構成任何投資建議。</li>
+  <li>練習時看不到未來資料，但你<b>知道自己選的是哪一年</b>，實際決策難度會比真實市場低，請以練習判斷方法為主。</li>
+  <li>模擬交易以收盤價成交，未考慮滑價、流動性、漲跌停無法成交、融資融券利息、除權息配股配息等現實因素。</li>
+</ul></div>
+
+<h2 id="s11">11. 快捷鍵總表</h2>
+<table>
+<tr><th>按鍵</th><th>功能</th></tr>
+<tr><td><kbd>→</kbd> / <kbd>空白鍵</kbd></td><td>下一日</td></tr>
+<tr><td><kbd>B</kbd></td><td>買進</td></tr>
+<tr><td><kbd>S</kbd></td><td>賣出／放空</td></tr>
+<tr><td><kbd>F</kbd></td><td>平倉</td></tr>
+<tr><td>滑鼠滾輪</td><td>縮放圖表</td></tr>
+<tr><td>滑鼠拖曳</td><td>左右平移圖表</td></tr>
+</table>
+<p style="margin-top:40px"><button type="button" class="helpBack next">← 返回練習</button></p>
+</main>
+</div></div>
+
+<div id="bottom">
+  <div class="grp"><label>張數</label><input id="lots" type="number" min="1" value="1" style="width:60px"></div>
+  <button id="bBuy" class="buy">買進 <kbd>B</kbd></button>
+  <button id="bSell" class="sell">賣出／放空 <kbd>S</kbd></button>
+  <button id="bFlat">平倉 <kbd>F</kbd></button>
+  <span style="width:8px"></span>
+  <button id="bNext" class="next">下一日 ▶ <kbd>→</kbd></button>
+  <button id="bN5">+5日</button>
+  <button id="bN20">+20日</button>
+  <button id="bStop" title="立即以今天收盤價平倉並結算">⏹ 終止練習</button>
+  <button id="bResult" hidden>📄 成果／PDF</button>
+  <div class="stat">
+    <div><span>持倉</span> <b id="sPos">-</b></div>
+    <div><span>均價</span> <b id="sAvg">-</b></div>
+    <div><span>未實現</span> <b id="sUn">0</b></div>
+    <div><span>已實現</span> <b id="sRe">0</b></div>
+    <div><span>費用</span> <b id="sFee">0</b></div>
+    <div><span>淨損益</span> <b id="sNet">0</b></div>
+  </div>
+</div>
+
+<div id="result"><div class="card" id="resCard"></div></div>
+
+<script>
+"use strict";
+/* ============================================================ 工具 */
+const $ = id => document.getElementById(id);
+const THEMES = {
+  dark:  { bg: "#14171c", grid: "#252b34", line: "#2c323c", txt: "#d8dde6", dim: "#8b93a1", up: "#e53935", down: "#00b66a",
+           lines: ["#f9a825", "#4aa8ff", "#c07cf0", "#8bc34a", "#ff7ab8"] },
+  light: { bg: "#ffffff", grid: "#e6e9ee", line: "#c9d0d8", txt: "#1f2328", dim: "#656d76", up: "#d92b2b", down: "#0b9b57",
+           lines: ["#e08a00", "#1c7ed6", "#9c36b5", "#5c940d", "#e64980"] },
+};
+let C = THEMES.dark;
+function setTheme(name) {
+  C = THEMES[name]; LINE_COLORS = C.lines;
+  document.documentElement.dataset.theme = name;
+  $("btnTheme").textContent = name === "dark" ? "☀ 亮色" : "🌙 暗色";
+  store.set("tw-theme", name);
+  if (typeof draw === "function") draw();
+}
+let LINE_COLORS = C.lines;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const num = s => parseFloat(String(s).replace(/,/g, ""));
+const fmt = (v, d = 0) => v.toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d });
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* 無法儲存就略過 */ } },
+};
+
+/* ============================================================ 資料取得 */
+const TWSE = (code, y, m) =>
+  `https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date=${y}${m}01&stockNo=${code}`;
+const FINMIND = (code, from, to) =>
+  `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code}&start_date=${from}&end_date=${to}`;
+
+const rocDate = s => { const [y, m, d] = s.split("/"); return `${+y + 1911}-${m}-${d}`; };
+function toBar(d, o, h, l, c, v) {
+  const b = { d, o: num(o), h: num(h), l: num(l), c: num(c), v: num(v) };
+  return [b.o, b.h, b.l, b.c].every(n => Number.isFinite(n) && n > 0) ? b : null; // 無成交的日子略過
+}
+
+async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+// 主要來源：FinMind（上市＋上櫃，一次抓整段區間）
+async function loadFinMind(code, year) {
+  const now = new Date(), today = now.toISOString().slice(0, 10);
+  const to = `${year}-12-31` < today ? `${year}-12-31` : today;
+  const key = `tw:fm:${code}:${year}`;
+  const cached = to < today ? store.get(key) : null; // 已結束年度才快取
+  if (cached) return JSON.parse(cached);
+  const j = await getJson(FINMIND(code, `${year - 1}-01-01`, to));
+  const bars = (j.data || []).map(r => toBar(r.date, r.open, r.max, r.min, r.close, r.Trading_Volume)).filter(Boolean);
+  if (bars.length && to < today) store.set(key, JSON.stringify(bars));
+  return bars;
+}
+
+// 備援來源：證交所（僅上市），逐月下載
+async function fetchTwseMonth(code, y, m) {
+  const key = `tw:TWSE:${code}:${y}${m}`;
+  const cached = store.get(key);
+  if (cached) return JSON.parse(cached);
+  let bars;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const j = await getJson(TWSE(code, y, m));
+      bars = j.stat === "OK"
+        ? j.data.map(r => toBar(rocDate(r[0]), r[3], r[4], r[5], r[6], r[1])).filter(Boolean) : [];
+      break;
+    } catch (e) {
+      if (attempt >= 3) throw e;
+      await sleep(1500 * (attempt + 1)); // 被限流時退避重試
+    }
+  }
+  const now = new Date();
+  const past = +y < now.getFullYear() || (+y === now.getFullYear() && +m < now.getMonth() + 1);
+  if (past && bars.length) store.set(key, JSON.stringify(bars));
+  return bars;
+}
+
+async function loadTwse(code, year, onProgress) {
+  const now = new Date(), months = [];
+  for (let y = year - 1; y <= year; y++)
+    for (let m = 1; m <= 12; m++)
+      if (y < now.getFullYear() || (y === now.getFullYear() && m <= now.getMonth() + 1))
+        months.push([String(y), String(m).padStart(2, "0")]);
+  const bars = [];
+  for (let i = 0; i < months.length; i++) {
+    const [y, m] = months[i];
+    onProgress(`證交所下載 ${y}/${m}（${i + 1}/${months.length}）…`);
+    const hit = !!store.get(`tw:TWSE:${code}:${y}${m}`);
+    bars.push(...await fetchTwseMonth(code, y, m));
+    if (!hit) await sleep(450); // 避免被證交所限流
+  }
+  return bars;
+}
+
+async function loadStock(code, year, onProgress) {
+  let bars = [], err;
+  onProgress("下載資料中（FinMind）…");
+  try { bars = await loadFinMind(code, year); } catch (e) { err = e; }
+  if (!bars.length) {
+    try { bars = await loadTwse(code, year, onProgress); } catch (e) { err = err || e; }
+  }
+  if (!bars.length) throw new Error("查無資料，請確認代碼與年度，或改用「匯入CSV」" + (err ? `（${err.message}）` : ""));
+  bars.sort((a, b) => a.d.localeCompare(b.d));
+  return { bars };
+}
+
+function parseCsv(text) {
+  const lines = text.replace(/^﻿/, "").trim().split(/\r?\n/);
+  const head = lines[0].split(",").map(s => s.trim().toLowerCase());
+  const col = n => head.indexOf(n);
+  const ix = { d: col("date"), o: col("open"), h: col("high"), l: col("low"), c: col("close"), v: col("volume") };
+  if (Object.values(ix).some(i => i < 0)) throw new Error("CSV 需包含欄位：Date,Open,High,Low,Close,Volume");
+  return lines.slice(1).map(l => {
+    const f = l.split(",");
+    return toBar(f[ix.d].trim().replace(/\//g, "-").slice(0, 10), f[ix.o], f[ix.h], f[ix.l], f[ix.c], f[ix.v]);
+  }).filter(Boolean).sort((a, b) => a.d.localeCompare(b.d));
+}
+
+/* ============================================================ 技術指標 */
+const ema = (arr, n) => { const k = 2 / (n + 1); let p = arr[0]; return arr.map((v, i) => (p = i ? v * k + p * (1 - k) : v)); };
+const sma = (arr, n) => { // 滑動總和，O(N)
+  let sum = 0;
+  return arr.map((v, i) => { sum += v; if (i >= n) sum -= arr[i - n]; return i < n - 1 ? NaN : sum / n; });
+};
+
+function indicator(bars, spec) {
+  const c = bars.map(b => b.c);
+  const [p1, p2, p3] = spec.params;
+  if (spec.type === "MACD") {
+    const e2 = ema(c, p2), e1 = ema(c, p1);
+    const d = e1.map((v, i) => v - e2[i]);
+    const dea = ema(d, p3);
+    return { lines: [["DIF", d], ["DEA", dea]], hist: d.map((v, i) => v - dea[i]), label: `MACD(${p1},${p2},${p3})` };
+  }
+  if (spec.type === "KD") {
+    let k = 50, dd = 50;
+    const K = [], D = [];
+    bars.forEach((b, i) => {
+      let hi = -Infinity, lo = Infinity;
+      for (let j = Math.max(0, i - p1 + 1); j <= i; j++) { if (bars[j].h > hi) hi = bars[j].h; if (bars[j].l < lo) lo = bars[j].l; }
+      const rsv = i < p1 - 1 || hi === lo ? 50 : (b.c - lo) / (hi - lo) * 100;
+      k = (k * (p2 - 1) + rsv) / p2; dd = (dd * (p3 - 1) + k) / p3;
+      K.push(k); D.push(dd);
+    });
+    return { lines: [["K", K], ["D", D]], fixed: [0, 100], guides: [20, 80], label: `KD(${p1},${p2},${p3})` };
+  }
+  // RSI（Wilder 平滑）
+  let up = 0, dn = 0;
+  const R = c.map((v, i) => {
+    if (!i) return NaN;
+    const df = v - c[i - 1];
+    up = (up * (p1 - 1) + Math.max(df, 0)) / p1; dn = (dn * (p1 - 1) + Math.max(-df, 0)) / p1;
+    return i < p1 ? NaN : dn === 0 ? 100 : 100 - 100 / (1 + up / dn);
+  });
+  return { lines: [[`RSI`, R]], fixed: [0, 100], guides: [30, 70], label: `RSI(${p1})` };
+}
+
+/* ============================================================ 交易計算 */
+function settle(trades, last, cfg, forceClose = false, lastDate = "") {
+  let pos = 0, avg = 0, realized = 0, fees = 0;
+  const rows = []; // 逐筆明細：本次已實現損益、費用、成交後部位
+  const apply = (date, price, q, auto) => {
+    const before = pos;
+    const cost = price * Math.abs(q) * cfg.fee + (q < 0 ? price * Math.abs(q) * cfg.tax : 0);
+    let gain = 0, act;
+    if (before === 0 || (before > 0) === (q > 0)) {
+      act = q > 0 ? "買進" : "放空";
+      avg = (avg * Math.abs(pos) + price * Math.abs(q)) / (Math.abs(pos) + Math.abs(q)); pos += q;
+    } else {
+      const closing = Math.min(Math.abs(q), Math.abs(pos));
+      gain = closing * (price - avg) * (before > 0 ? 1 : -1);
+      const rest = Math.abs(q) - closing; pos += q;
+      act = before > 0 ? (rest > 0 ? "賣出並放空" : "賣出") : (rest > 0 ? "回補並買進" : "回補");
+      if (rest > 0) avg = price;
+      if (pos === 0) avg = 0;
+    }
+    realized += gain; fees += cost;
+    rows.push({ date, price, qty: q, act: auto ? act + "（結算）" : act, after: pos, gain, cost, net: gain - cost, closes: gain !== 0 || before !== 0 && (before > 0) !== (q > 0) });
+  };
+  trades.forEach(t => apply(t.date, t.price, t.qty, false));
+  if (forceClose && pos) apply(lastDate, last, -pos, true);
+  const unreal = pos ? pos * (last - avg) : 0;
+  return { pos, avg, realized, fees, unreal, net: realized + unreal - fees, rows };
+}
+
+/* ============================================================ 遊戲狀態 */
+let G = null; // { bars, code, cfg, inds, ma, start, end, cur, trades, viewN, viewEnd, hover }
+
+function cfgFromUI() {
+  return {
+    fee: (parseFloat($("fee").value) || 0) / 100,
+    tax: (parseFloat($("tax").value) || 0) / 100,
+  };
+}
+
+function startGame(bars, code, year, name = "") {
+  const idx = bars.map((b, i) => +b.d.slice(0, 4) === year ? i : -1).filter(i => i >= 0);
+  if (!idx.length) throw new Error(`資料中沒有 ${year} 年的交易日`);
+  // 保留欄位序號 k 以固定每條均線的顏色；參數為 0（或空白）的不顯示
+  const ma = readMa().map((n, k) => [n, k]).filter(([n]) => n > 0);
+  const inds = [readInd(1), readInd(2)];
+  G = {
+    bars, code, name, year, ma, inds, cfg: cfgFromUI(),
+    maLines: ma.map(([n]) => sma(bars.map(b => b.c), n)),
+    indData: inds.map(s => indicator(bars, s)),
+    start: idx[0], end: idx[idx.length - 1], cur: idx[0], trades: [],
+    viewN: 120, viewEnd: idx[0], hover: -1, done: false,
+  };
+  $("setup").classList.add("hidden");
+  refresh();
+}
+
+function trade(sign) {
+  if (!G || G.done) return;
+  const lots = Math.max(1, parseInt($("lots").value) || 1);
+  G.trades.push({ idx: G.cur, date: G.bars[G.cur].d, price: G.bars[G.cur].c, qty: sign * lots * 1000 });
+  refresh();
+}
+function flatten() {
+  if (!G || G.done) return;
+  const s = settle(G.trades, G.bars[G.cur].c, G.cfg);
+  if (!s.pos) return;
+  G.trades.push({ idx: G.cur, date: G.bars[G.cur].d, price: G.bars[G.cur].c, qty: -s.pos });
+  refresh();
+}
+function stopEarly() {
+  if (!G || G.done) return;
+  const left = G.end - G.cur;
+  if (!confirm(`確定要終止練習嗎？
+將以今天（${G.bars[G.cur].d}）收盤價自動平倉並結算，尚餘 ${left} 個交易日不會再進行。`)) return;
+  G.done = true; G.early = true;
+  refresh(); showResult();
+}
+function move(n) {
+  if (!G || G.done) return;
+  G.cur = Math.min(G.end, G.cur + n);
+  G.viewEnd = G.cur;
+  if (G.cur >= G.end) { G.done = true; showResult(); }
+  refresh();
+}
+
+/* ============================================================ UI 更新 */
+function colorize(el, v) { el.classList.toggle("pos", v > 0); el.classList.toggle("neg", v < 0); }
+function refresh() {
+  const on = !!G && !G.done;
+  ["bBuy", "bSell", "bNext", "bN5", "bN20", "bStop"].forEach(id => $(id).disabled = !on);
+  if (G) {
+    const bar = G.bars[G.cur], s = settle(G.trades, bar.c, G.cfg);
+    $("bFlat").disabled = !on || !s.pos;
+    $("bResult").hidden = !G.done;
+    $("title").textContent = `📈 ${G.code}${G.name ? " " + G.name : ""}　${G.year} 年　${bar.d}　收 ${fmt(bar.c, 2)}`;
+    $("status").textContent = `第 ${G.cur - G.start + 1} / ${G.end - G.start + 1} 個交易日`;
+    $("sPos").textContent = s.pos ? `${s.pos > 0 ? "多" : "空"} ${Math.abs(s.pos) / 1000} 張` : "空手";
+    $("sAvg").textContent = s.pos ? fmt(s.avg, 2) : "-";
+    $("sUn").textContent = fmt(s.unreal); colorize($("sUn"), s.unreal);
+    $("sRe").textContent = fmt(s.realized); colorize($("sRe"), s.realized);
+    $("sFee").textContent = fmt(s.fees);
+    $("sNet").textContent = fmt(s.net); colorize($("sNet"), s.net);
+  } else $("bFlat").disabled = true;
+  draw();
+}
+
+function showResult() {
+  const last = G.bars[G.cur].c;
+  const f = settle(G.trades, last, G.cfg, true, G.bars[G.cur].d);
+  const bh = (last - G.bars[G.start].c) * 1000;
+  const rows = G.trades.map(t => `<tr><td>${esc(t.date)}</td><td>${t.qty > 0 ? "買進" : "賣出/放空"}</td>
+      <td>${Math.abs(t.qty) / 1000}</td><td>${fmt(t.price, 2)}</td></tr>`).join("");
+  $("resCard").innerHTML = `
+    <h2>${G.early ? "練習已提前終止" : "練習結束"}</h2>
+    <div class="hint">${esc(G.code)}　${G.year} 年　${G.early ? "終止日" : "最後交易日"} ${G.bars[G.cur].d} 以收盤價 ${fmt(last, 2)} 自動平倉結算</div>
+    <div class="big ${f.net >= 0 ? "pos" : "neg"}">${f.net >= 0 ? "+" : ""}${fmt(f.net)} 元</div>
+    <table><tr><td>毛損益（含結算平倉）</td><td>${fmt(f.realized)}</td></tr>
+      <tr><td>手續費＋證交稅</td><td>${fmt(f.fees)}</td></tr>
+      <tr><td>交易次數（不含自動平倉）</td><td>${G.trades.length}</td></tr>
+      <tr><td>參考：年初買進1張持有至年底（未計成本）</td><td>${fmt(bh)}</td></tr></table>
+    ${rows ? `<h3>交易紀錄</h3><table><tr><th>日期</th><th>動作</th><th>張數</th><th>價格</th></tr>${rows}</table>` : ""}
+    <p id="pdfMsg" class="hint" style="min-height:1.4em"></p>
+    <p style="text-align:right"><button id="resPdf" class="next">📄 匯出成果 PDF</button> <button id="resClose">關閉</button> <button id="resAgain">重新設定</button></p>`;
+  $("result").style.display = "flex";
+  $("resPdf").onclick = exportPdf;
+  $("resClose").onclick = () => $("result").style.display = "none";
+  $("resAgain").onclick = () => { $("result").style.display = "none"; $("setup").classList.remove("hidden"); resize(); };
+}
+
+/* ============================================================ 股票名稱 */
+async function fetchName(code) {
+  const key = `tw:name:${code}`;
+  const hit = store.get(key);
+  if (hit) return hit;
+  try {
+    const j = await getJson(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo&data_id=${code}`);
+    const name = ((j.data || [])[0] || {}).stock_name || "";
+    if (name) store.set(key, name);
+    return name;
+  } catch { return ""; } // 取不到名稱不影響練習
+}
+
+/* ============================================================ 成果 PDF（不依賴外部函式庫） */
+// 以 Canvas 繪製 A4 頁面（固定白底黑字，與畫面主題無關），再包成只含圖片的 PDF，中文不需額外字型。
+const PW = 1240, PH = 1754, PM = 80; // A4 @150dpi
+const PFONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+const sgn = v => (v > 0 ? "+" : "") + fmt(v);
+const gcol = v => v > 0 ? "#c62828" : v < 0 ? "#15803d" : "#222"; // 台股慣例：紅賺綠賠
+
+function renderReport() {
+  const last = G.bars[G.cur], lastDate = last.d;
+  const f = settle(G.trades, last.c, G.cfg, true, lastDate);
+  const bh = (last.c - G.bars[G.start].c) * 1000;
+  const closes = f.rows.filter(r => r.closes);
+  const wins = closes.filter(r => r.net > 0).length;
+  const pages = [];
+  let cv2, c, y, pageNo = 0;
+
+  const newPage = () => {
+    cv2 = document.createElement("canvas"); cv2.width = PW; cv2.height = PH;
+    c = cv2.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, PW, PH);
+    pages.push(cv2); pageNo++; y = PM;
+  };
+  const text = (t, x, yy, { size = 24, bold = false, color = "#222", align = "left" } = {}) => {
+    c.font = `${bold ? "bold " : ""}${size}px ${PFONT}`; c.fillStyle = color; c.textAlign = align; c.textBaseline = "alphabetic";
+    c.fillText(t, x, yy);
+  };
+  const hr = (yy, color = "#ccc") => { c.strokeStyle = color; c.lineWidth = 1.5; c.beginPath(); c.moveTo(PM, yy); c.lineTo(PW - PM, yy); c.stroke(); };
+
+  // 欄位：[標題, 寬度, 對齊]
+  const cols = [["序", 45, "c"], ["日期", 130, "l"], ["動作", 190, "l"], ["價格", 95, "r"], ["張數", 60, "r"],
+                ["成交後持倉", 105, "r"], ["本次損益", 115, "r"], ["費用", 85, "r"], ["淨損益", 100, "r"]];
+  const tableW = cols.reduce((a, k) => a + k[1], 0) + 0; // 其餘留白 → 累計欄吃剩下的寬度
+  cols.push(["累計淨損益", PW - 2 * PM - tableW, "r"]);
+  const RH = 44;
+  const drawRow = (vals, yy, o = {}) => {
+    let x = PM;
+    if (o.bg) { c.fillStyle = o.bg; c.fillRect(PM, yy - RH + 10, PW - 2 * PM, RH); }
+    cols.forEach(([, w, al], i) => {
+      const v = vals[i]; if (v == null) { x += w; return; }
+      const [txt, color] = Array.isArray(v) ? v : [v, "#222"];
+      const ax = al === "r" ? x + w - 8 : al === "c" ? x + w / 2 : x + 8;
+      text(txt, ax, yy, { size: o.size || 21, bold: o.bold, color: o.head ? "#222" : color, align: al === "r" ? "right" : al === "c" ? "center" : "left" });
+      x += w;
+    });
+  };
+  const header = () => { drawRow(cols.map(k => k[0]), y + 10, { bg: "#eef1f5", bold: true, head: true }); y += RH; };
+  const footer = () => { text(`第 ${pageNo} 頁`, PW / 2, PH - 40, { size: 18, color: "#888", align: "center" });
+    text("本報告為模擬練習紀錄，不構成投資建議", PW - PM, PH - 40, { size: 18, color: "#888", align: "right" }); };
+
+  /* --- 第 1 頁：標題與摘要 --- */
+  newPage();
+  text("台股交易練習成果報告", PM, y + 40, { size: 46, bold: true }); y += 70;
+  hr(y); y += 46;
+  const info = [["股票代碼", G.code], ["股票名稱", G.name || "（未取得）"], ["練習年份", `${G.year} 年`],
+    ["練習期間", `${G.bars[G.start].d} ～ ${lastDate}`], ["練習狀態", G.early ? `提前終止（原訂至 ${G.bars[G.end].d}）` : "完成全年"], ["手續費／證交稅", `${(G.cfg.fee * 100).toFixed(4)}% ／ ${(G.cfg.tax * 100).toFixed(2)}%`],
+    ["報告產生時間", new Date().toLocaleString("zh-TW", { hour12: false })]];
+  info.forEach(([k, v], i) => {
+    const x = PM + (i % 2) * 540, yy = y + Math.floor(i / 2) * 46;
+    text(k, x, yy, { size: 22, color: "#666" }); text(v, x + 190, yy, { size: 24, bold: true });
+  });
+  y += Math.ceil(info.length / 2) * 46 + 14;
+
+  c.fillStyle = "#f6f8fa"; c.fillRect(PM, y, PW - 2 * PM, 250); c.strokeStyle = "#d0d7de"; c.strokeRect(PM, y, PW - 2 * PM, 250);
+  text("最終損益（已扣手續費與證交稅）", PM + 30, y + 52, { size: 24, color: "#555" });
+  text(`${sgn(f.net)} 元`, PM + 30, y + 130, { size: 64, bold: true, color: gcol(f.net) });
+  const kv = [["毛損益", sgn(f.realized)], ["手續費＋證交稅", fmt(f.fees)], ["交易筆數", `${G.trades.length}（另含結算平倉 ${f.rows.length - G.trades.length}）`],
+    ["平倉勝率", closes.length ? `${wins}/${closes.length}（${(wins / closes.length * 100).toFixed(0)}%）` : "—"]];
+  kv.forEach(([k, v], i) => {
+    const x = PM + 30 + (i % 2) * 540, yy = y + 185 + Math.floor(i / 2) * 40;
+    text(k, x, yy, { size: 21, color: "#666" }); text(v, x + 190, yy, { size: 22, bold: true });
+  });
+  y += 250 + 22;
+  text(`參考：年初收盤買進 1 張並持有至年底（不計成本）損益 ${sgn(bh)} 元`, PM, y + 10, { size: 21, color: "#666" });
+  y += 56;
+
+  /* --- 明細表 --- */
+  text("交易明細（依時間順序）", PM, y + 10, { size: 28, bold: true }); y += 36;
+  if (!f.rows.length) { text("本次練習沒有任何交易。", PM, y + 40, { size: 24, color: "#666" }); y += 80; }
+  else {
+    header();
+    let cum = 0;
+    f.rows.forEach((r, i) => {
+      if (y + RH > PH - 110) { footer(); newPage(); header(); }
+      cum += r.net;
+      const buyish = r.qty > 0;
+      drawRow([String(i + 1), r.date, [r.act, buyish ? "#c62828" : "#15803d"], fmt(r.price, 2), String(Math.abs(r.qty) / 1000),
+        r.after ? `${r.after > 0 ? "多" : "空"} ${Math.abs(r.after) / 1000}` : "空手",
+        r.closes ? [sgn(r.gain), gcol(r.gain)] : "—", fmt(r.cost), [sgn(r.net), gcol(r.net)], [sgn(cum), gcol(cum)]],
+        y + 10, { bg: i % 2 ? "#fafbfc" : null });
+      y += RH;
+    });
+    hr(y - 6, "#bbb");
+  }
+
+  /* --- 最終結果 --- */
+  if (y + 150 > PH - 110) { footer(); newPage(); }
+  y += 40;
+  text("最終損益結果", PM, y + 10, { size: 28, bold: true }); y += 54;
+  text(`毛損益 ${sgn(f.realized)}　－　費用 ${fmt(f.fees)}　＝`, PM, y, { size: 26 });
+  text(`${sgn(f.net)} 元`, PW - PM, y + 6, { size: 40, bold: true, color: gcol(f.net), align: "right" });
+  footer();
+  return pages;
+}
+
+function makePdf(imgs) {
+  const enc = new TextEncoder(), chunks = [], offs = [];
+  let len = 0;
+  const push = x => { const b = typeof x === "string" ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+  const obj = (id, fn) => { offs[id] = len; push(`${id} 0 obj\n`); fn(); push("\nendobj\n"); };
+  const n = imgs.length, total = 3 + 3 * n;
+  push("%PDF-1.4\n");
+  obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2, () => push(`<< /Type /Pages /Count ${n} /Kids [${imgs.map((_, i) => `${3 + 3 * i} 0 R`).join(" ")}] >>`));
+  imgs.forEach((im, i) => {
+    const pid = 3 + 3 * i, content = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    obj(pid, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${pid + 2} 0 R >> >> /Contents ${pid + 1} 0 R >>`));
+    obj(pid + 1, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+    obj(pid + 2, () => {
+      push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`);
+      push(im.data); push("\nendstream");
+    });
+  });
+  const xref = len;
+  push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let i = 1; i < total; i++) push(String(offs[i]).padStart(10, "0") + " 00000 n \n");
+  push(`trailer\n<< /Size ${total} /Root 1 0 R /Info << /Title (TW Practice Report) >> >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+async function exportPdf() {
+  const msg = $("pdfMsg"), btn = $("resPdf");
+  btn.disabled = true; msg.textContent = "產生 PDF 中…";
+  try {
+    const imgs = renderReport().map(cvs => {
+      const bin = atob(cvs.toDataURL("image/jpeg", 0.92).split(",")[1]);
+      const data = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      return { data, w: cvs.width, h: cvs.height };
+    });
+    const blob = makePdf(imgs);
+    const name = `台股練習_${G.code}${G.name ? G.name : ""}_${G.year}.pdf`.replace(/[\\/:*?"<>|\s]/g, "");
+    if (window.showSaveFilePicker) {
+      try {
+        // 瀏覽器無法在背景直接寫入資料夾；第一次請選「程式所在資料夾」，之後對話框會記住這個位置
+        const h = await window.showSaveFilePicker({ id: "tw-practice-pdf", suggestedName: name,
+          types: [{ description: "PDF", accept: { "application/pdf": [".pdf"] } }] });
+        const w = await h.createWritable(); await w.write(blob); await w.close();
+        msg.textContent = `✅ 已儲存：${h.name}`;
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") { msg.textContent = "已取消儲存"; return; }
+        /* 其他錯誤則改用下載 */
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    msg.textContent = `✅ 已下載 ${name}（存放於瀏覽器的下載資料夾，可自行移到程式資料夾）`;
+  } catch (e) { msg.textContent = "⚠ 產生 PDF 失敗：" + e.message; }
+  finally { btn.disabled = false; }
+}
+
+/* ============================================================ 繪圖 */
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0;
+function resize() {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+new ResizeObserver(resize).observe($("chartwrap"));
+
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo || 1, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(v);
+  return out;
+}
+
+let raf = 0;
+function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }
+
+function paint() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  if (!G) {
+    ctx.fillStyle = C.dim; ctx.font = "16px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("請按右上角「⚙ 設定」選擇股票與年度，然後按「開始練習」", W / 2, H / 2);
+    return;
+  }
+  const L = 6, R = 64, B = 20;
+  const plotW = W - L - R, bw = plotW / G.viewN;
+  const end = G.viewEnd, first = end - G.viewN + 1, lo = Math.max(0, first);
+  const xOf = i => L + (i - first + 0.5) * bw;
+  const fr = [0.5, 0.13, 0.185, 0.185], gap = 4, avail = H - B - gap * 3;
+  const panels = []; let y = 0;
+  fr.forEach(f => { panels.push({ y0: y, y1: y + avail * f }); y += avail * f + gap; });
+
+  const vis = G.bars.slice(lo, end + 1);
+  const hov = G.hover >= first && G.hover <= end ? G.hover : end;
+  const bar = G.bars[hov], prev = G.bars[hov - 1];
+
+  // 繪製單一面板的共用元件
+  const frame = (p, vmin, vmax, ticks, dec, header) => {
+    const sy = v => p.y1 - (v - vmin) / (vmax - vmin) * (p.y1 - p.y0 - 18) - 2;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(L + .5, p.y0 + .5, plotW, p.y1 - p.y0);
+    ctx.font = "11px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ticks.forEach(t => {
+      const yy = Math.round(sy(t)) + .5;
+      ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + plotW, yy); ctx.stroke();
+      ctx.fillStyle = C.dim; ctx.fillText(fmt(t, dec), L + plotW + 5, yy);
+    });
+    let hx = L + 6;
+    ctx.textBaseline = "top"; ctx.font = "12px sans-serif";
+    header.forEach(([txt, col]) => { ctx.fillStyle = col; ctx.fillText(txt, hx, p.y0 + 3); hx += ctx.measureText(txt).width + 10; });
+    ctx.save(); ctx.beginPath(); ctx.rect(L, p.y0, plotW, p.y1 - p.y0); ctx.clip();
+    return { sy, done: () => ctx.restore() };
+  };
+  const line = (arr, sy, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 1.3; ctx.beginPath(); let started = false;
+    for (let i = lo; i <= end; i++) {
+      if (!Number.isFinite(arr[i])) continue;
+      started ? ctx.lineTo(xOf(i), sy(arr[i])) : ctx.moveTo(xOf(i), sy(arr[i])); started = true;
+    }
+    ctx.stroke();
+  };
+
+  /* --- 價格 --- */
+  {
+    const p = panels[0];
+    let vmin = Math.min(...vis.map(b => b.l)), vmax = Math.max(...vis.map(b => b.h));
+    const pad = (vmax - vmin) * 0.06 || 1; vmin -= pad; vmax += pad;
+    const chg = prev ? (bar.c - prev.c) / prev.c * 100 : 0;
+    const head = [[bar.d, C.txt], [`開 ${fmt(bar.o, 2)}`, C.dim], [`高 ${fmt(bar.h, 2)}`, C.dim], [`低 ${fmt(bar.l, 2)}`, C.dim],
+      [`收 ${fmt(bar.c, 2)} (${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%)`, chg >= 0 ? C.up : C.down],
+      ...G.ma.map(([n, c], k) => [`MA${n} ${Number.isFinite(G.maLines[k][hov]) ? fmt(G.maLines[k][hov], 2) : "-"}`, LINE_COLORS[c]])];
+    const f = frame(p, vmin, vmax, niceTicks(vmin, vmax), vmax - vmin < 20 ? 2 : 1, head);
+    const body = Math.max(1, bw * 0.7);
+    for (let i = lo; i <= end; i++) {
+      const b = G.bars[i], col = b.c >= b.o ? C.up : C.down, x = xOf(i);
+      ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, f.sy(b.h)); ctx.lineTo(Math.round(x) + .5, f.sy(b.l)); ctx.stroke();
+      const t = f.sy(Math.max(b.o, b.c)), h = Math.max(1, Math.abs(f.sy(b.o) - f.sy(b.c)));
+      ctx.fillRect(x - body / 2, t, body, h);
+    }
+    G.maLines.forEach((arr, k) => line(arr, f.sy, LINE_COLORS[G.ma[k][1]]));
+    // 買賣標記
+    G.trades.forEach(t => {
+      if (t.idx < lo || t.idx > end) return;
+      const buy = t.qty > 0, x = xOf(t.idx), yy = f.sy(t.price), s = 7;
+      ctx.fillStyle = buy ? C.up : C.down; ctx.strokeStyle = C.bg; ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (buy) { ctx.moveTo(x, yy + 3); ctx.lineTo(x - s, yy + 3 + s * 1.6); ctx.lineTo(x + s, yy + 3 + s * 1.6); }
+      else { ctx.moveTo(x, yy - 3); ctx.lineTo(x - s, yy - 3 - s * 1.6); ctx.lineTo(x + s, yy - 3 - s * 1.6); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    // 現價線
+    const cy = f.sy(G.bars[G.cur].c);
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(L, cy); ctx.lineTo(L + plotW, cy); ctx.stroke();
+    ctx.setLineDash([]);
+    f.done(); p.sy = f.sy; p.vmin = vmin; p.vmax = vmax;
+  }
+
+  /* --- 成交量 --- */
+  {
+    const p = panels[1], vmax = Math.max(...vis.map(b => b.v)) / 1000 * 1.1 || 1;
+    const lots = v => fmt(v / 1000) ;
+    const f = frame(p, 0, vmax, [vmax / 2], 0, [[`成交量 ${lots(bar.v)} 張`, C.dim]]);
+    // 刻度以張顯示
+    const bwid = Math.max(1, bw * 0.7);
+    for (let i = lo; i <= end; i++) {
+      const b = G.bars[i]; ctx.fillStyle = b.c >= b.o ? C.up : C.down;
+      const top = f.sy(b.v / 1000); ctx.fillRect(xOf(i) - bwid / 2, top, bwid, f.sy(0) - top);
+    }
+    f.done(); p.sy = f.sy; p.vmin = 0; p.vmax = vmax;
+  }
+
+  /* --- 兩組指標 --- */
+  [2, 3].forEach(pi => {
+    const p = panels[pi], d = G.indData[pi - 2];
+    let vmin, vmax;
+    if (d.fixed) [vmin, vmax] = d.fixed;
+    else {
+      const all = [];
+      d.lines.forEach(([, a]) => { for (let i = lo; i <= end; i++) if (Number.isFinite(a[i])) all.push(a[i]); });
+      for (let i = lo; i <= end; i++) all.push(d.hist[i]);
+      vmin = Math.min(...all, 0); vmax = Math.max(...all, 0);
+      const pad = (vmax - vmin) * 0.08 || 1; vmin -= pad; vmax += pad;
+    }
+    const head = [[d.label, C.txt], ...d.lines.map(([n, a], k) =>
+      [`${n} ${Number.isFinite(a[hov]) ? a[hov].toFixed(2) : "-"}`, LINE_COLORS[k]])];
+    const f = frame(p, vmin, vmax, d.guides || niceTicks(vmin, vmax, 3), d.fixed ? 0 : 2, head);
+    if (d.hist) {
+      const z = f.sy(0), bwid = Math.max(1, bw * 0.6);
+      for (let i = lo; i <= end; i++) {
+        ctx.fillStyle = d.hist[i] >= 0 ? C.up : C.down;
+        ctx.fillRect(xOf(i) - bwid / 2, Math.min(z, f.sy(d.hist[i])), bwid, Math.abs(f.sy(d.hist[i]) - z));
+      }
+    }
+    d.lines.forEach(([, a], k) => line(a, f.sy, LINE_COLORS[k]));
+    f.done(); p.sy = f.sy; p.vmin = vmin; p.vmax = vmax;
+  });
+
+  /* --- X 軸日期 --- */
+  ctx.fillStyle = C.dim; ctx.font = "11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  const every = Math.max(1, Math.round(80 / bw));
+  let lastLabelX = -999;
+  for (let i = lo; i <= end; i++) {
+    if ((i - lo) % every) continue;
+    const x = xOf(i); if (x - lastLabelX < 70) continue;
+    ctx.fillText(G.bars[i].d.slice(2), x, H - B + 4); lastLabelX = x;
+  }
+
+  /* --- 十字游標 --- */
+  if (G.mx != null && G.hover >= first && G.hover <= end) {
+    const x = xOf(G.hover);
+    ctx.strokeStyle = C.dim; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, 0); ctx.lineTo(Math.round(x) + .5, H - B); ctx.stroke();
+    const p = panels.find(q => G.my >= q.y0 && G.my <= q.y1);
+    if (p) {
+      ctx.beginPath(); ctx.moveTo(L, G.my); ctx.lineTo(L + plotW, G.my); ctx.stroke(); ctx.setLineDash([]);
+      const v = p.vmin + (p.y1 - 2 - G.my) / (p.y1 - p.y0 - 18) * (p.vmax - p.vmin);
+      const txt = fmt(v, p === panels[0] ? 2 : p === panels[1] ? 0 : 2);
+      ctx.fillStyle = "#3d8bfd"; ctx.fillRect(L + plotW, G.my - 8, R - 2, 16);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(txt, L + plotW + 4, G.my);
+    }
+    ctx.setLineDash([]);
+  }
+  G.layout = { L, plotW, bw, first };
+}
+
+/* ============================================================ 互動：縮放／拖曳／游標 */
+const clampN = n => Math.max(20, Math.min(500, Math.round(n)));
+function zoom(factor) { if (!G) return; G.viewN = clampN(G.viewN * factor); draw(); }
+$("zIn").onclick = () => zoom(1 / 1.25);
+$("zOut").onclick = () => zoom(1.25);
+$("zReset").onclick = () => { if (G) { G.viewN = 120; G.viewEnd = G.cur; draw(); } };
+cv.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY < 0 ? 0.85 : 1.18); }, { passive: false });
+
+let drag = null;
+cv.addEventListener("pointerdown", e => {
+  if (!G) return; cv.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, end: G.viewEnd };
+});
+cv.addEventListener("pointermove", e => {
+  if (!G || !G.layout) return;
+  const r = cv.getBoundingClientRect();
+  G.mx = e.clientX - r.left; G.my = e.clientY - r.top;
+  G.hover = G.layout.first + Math.floor((G.mx - G.layout.L) / G.layout.bw);
+  if (drag) {
+    const shift = Math.round((e.clientX - drag.x) / G.layout.bw);
+    G.viewEnd = Math.max(Math.min(G.viewN - 1, G.cur), Math.min(G.cur, drag.end - shift));
+  }
+  draw();
+});
+cv.addEventListener("pointerup", () => drag = null);
+cv.addEventListener("pointercancel", () => drag = null);
+cv.addEventListener("pointerleave", () => { if (G) { G.mx = null; draw(); } });
+
+/* ============================================================ 設定面板 */
+const IND_DEF = {
+  MACD: [["快", 12], ["慢", 26], ["訊號", 9]],
+  KD: [["期", 9], ["K", 3], ["D", 3]],
+  RSI: [["期", 14]],
+};
+function buildInd(slot, type, params) {
+  const box = $(`ind${slot}box`);
+  const def = IND_DEF[type];
+  box.innerHTML = `<label>指標${slot}</label><select id="it${slot}">${Object.keys(IND_DEF).map(k =>
+    `<option ${k === type ? "selected" : ""}>${k}</option>`).join("")}</select>` +
+    def.map(([n, v], i) => `<label>${n}</label><input type="number" min="1" style="width:52px" id="ip${slot}_${i}" value="${(params && params[i]) || v}">`).join("");
+  $(`it${slot}`).onchange = e => buildInd(slot, e.target.value);
+}
+function readInd(slot) {
+  const type = $(`it${slot}`).value;
+  return { type, params: IND_DEF[type].map((_, i) => Math.max(1, parseInt($(`ip${slot}_${i}`).value) || 1)) };
+}
+function readMa() {
+  return [...document.querySelectorAll("input.ma")].map(el => Math.max(0, Math.min(999, parseInt(el.value) || 0)));
+}
+function saveSettings() {
+  store.set("tw-practice", JSON.stringify({
+    code: $("code").value, year: $("year").value, ma: readMa(), fee: $("fee").value, tax: $("tax").value,
+    i1: readInd(1), i2: readInd(2),
+  }));
+}
+
+$("btnTheme").onclick = () => setTheme(C === THEMES.dark ? "light" : "dark");
+(function init() {
+  const saved = store.get("tw-theme");
+  setTheme(THEMES[saved] ? saved : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+  const thisYear = new Date().getFullYear();
+  $("year").innerHTML = Array.from({ length: 10 }, (_, i) => thisYear - i)
+    .map(y => `<option value="${y}">${y}</option>`).join("");
+  $("year").value = thisYear - 1;
+  let s = {}; try { s = JSON.parse(store.get("tw-practice") || "{}"); } catch { s = {}; }
+  if (s.ma) {
+    const arr = typeof s.ma === "string" ? s.ma.split(",") : s.ma; // 相容舊版儲存格式
+    document.querySelectorAll("input.ma").forEach((el, i) => el.value = parseInt(arr[i]) > 0 ? parseInt(arr[i]) : 0);
+  }
+  ["code", "fee", "tax"].forEach(k => { if (s[k] != null) $(k).value = s[k]; });
+  if (s.year) $("year").value = s.year;
+  buildInd(1, (s.i1 && s.i1.type) || "MACD", s.i1 && s.i1.params);
+  buildInd(2, (s.i2 && s.i2.type) || "KD", s.i2 && s.i2.params);
+  refresh(); resize();
+})();
+
+$("btnSetup").onclick = () => { $("setup").classList.toggle("hidden"); resize(); };
+$("btnStart").onclick = async () => {
+  const code = $("code").value.trim(), year = +$("year").value;
+  if (!code) return;
+  saveSettings();
+  $("btnStart").disabled = true;
+  try {
+    const { bars } = await loadStock(code, year, t => $("status").textContent = t);
+    startGame(bars, code, year, await fetchName(code));
+  } catch (e) { $("status").textContent = "⚠ " + e.message; alert(e.message); }
+  $("btnStart").disabled = false;
+};
+$("btnCsv").onclick = () => $("csv").click();
+$("csv").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    saveSettings();
+    startGame(parseCsv(await f.text()), f.name.replace(/\.csv$/i, ""), +$("year").value);
+  } catch (err) { alert(err.message); }
+  e.target.value = "";
+};
+
+/* ============================================================ 按鈕與快捷鍵 */
+$("bBuy").onclick = () => trade(1);
+$("bSell").onclick = () => trade(-1);
+$("bFlat").onclick = flatten;
+$("bNext").onclick = () => move(1);
+$("bN5").onclick = () => move(5);
+$("bN20").onclick = () => move(20);
+$("bResult").onclick = showResult;
+$("bStop").onclick = stopEarly;
+/* ============================================================ 使用說明切換 */
+function toggleHelp(on = !document.body.classList.contains("help-mode")) {
+  document.body.classList.toggle("help-mode", on);
+  $("help").hidden = !on;
+  $("btnHelp").textContent = on ? "← 返回" : "📖 使用說明";
+  if (on) $("help").scrollTop = 0; else resize(); // 返回後圖表重新量尺寸並重繪
+}
+$("btnHelp").onclick = () => toggleHelp();
+document.querySelectorAll("#help .helpBack").forEach(b => b.onclick = () => toggleHelp(false));
+$("helpNav").addEventListener("click", e => {
+  const a = e.target.closest("a[href^='#']"); if (!a) return;
+  e.preventDefault();
+  const t = document.getElementById(a.getAttribute("href").slice(1)); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+document.addEventListener("keydown", e => {
+  if (document.body.classList.contains("help-mode")) { // 說明頁中停用交易快捷鍵，Esc 返回
+    if (e.key === "Escape") toggleHelp(false);
+    return;
+  }
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "arrowright" || k === " ") { e.preventDefault(); move(1); }
+  else if (k === "b") trade(1);
+  else if (k === "s") trade(-1);
+  else if (k === "f") flatten();
+});
+</script>
+</body>
+</html>
