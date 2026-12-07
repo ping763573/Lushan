@@ -25,7 +25,7 @@
   .grp { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
   .grp label { color:var(--dim); font-size:12px; }
   .grp b { font-weight:600; }
-  #topbar { display:flex; align-items:center; gap:10px; padding:6px 12px; border-bottom:1px solid var(--line); }
+  #topbar { flex-wrap:wrap; display:flex; align-items:center; gap:10px; padding:6px 12px; border-bottom:1px solid var(--line); }
   #title { font-weight:600; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #status { color:var(--dim); font-size:12px; }
   #chartwrap { position:relative; flex:1; min-height:200px; }
@@ -50,35 +50,38 @@
   .buy kbd,.sell kbd,.next kbd { background:#0003; border-color:#fff5; color:#fff; }
   kbd { background:var(--btn); border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:11px; }
 
-  /* ---- 使用說明頁（沿用主題變數，所有規則限定在 #help 內） ---- */
-  #help { --card:var(--panel); flex:1; min-height:0; overflow:auto; background:var(--bg); color:var(--txt);
+  /* ---- 使用說明頁（沿用主題變數，所有規則限定在 .doc 內） ---- */
+  .doc { --card:var(--panel); flex:1; min-height:0; overflow:auto; background:var(--bg); color:var(--txt);
           font-size:16px; line-height:1.75; scroll-behavior:smooth; }
-  #help[hidden] { display:none; }
+  .doc[hidden] { display:none; }
   body.help-mode #setup, body.help-mode #chartwrap, body.help-mode #bottom { display:none !important; }
-  #help .hwrap { max-width:60rem; margin:0 auto; padding:0 16px 64px; display:grid; grid-template-columns:13rem 1fr; gap:32px; }
-  #help nav { position:sticky; top:0; align-self:start; padding-top:24px; font-size:14px; max-height:100vh; overflow:auto; }
-  #help nav a { display:block; padding:3px 0; color:var(--dim); text-decoration:none; }
-  #help nav a:hover { color:var(--acc); }
-  #help nav .helpBack { margin-bottom:10px; width:100%; }
-  #help main { min-width:0; padding-top:24px; }
-  #help h1 { font-size:28px; margin:8px 0 4px; }
-  #help h2 { font-size:21px; margin:44px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
-  #help h3 { font-size:17px; margin:24px 0 6px; }
-  #help p { margin:8px 0; } #help .lead { color:var(--dim); }
-  #help ul, #help ol { padding-left:1.4em; margin:8px 0; } #help li { margin:3px 0; }
-  #help table { display:block; overflow-x:auto; width:100%; margin:12px 0; font-size:14.5px; }
-  #help th, #help td { border:1px solid var(--line); padding:7px 12px; text-align:left; vertical-align:top; }
-  #help th { background:var(--card); white-space:nowrap; }
-  #help code, #help kbd { background:var(--card); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; color:var(--txt); }
-  #help kbd { border-bottom-width:2px; font-family:inherit; }
-  #help .note, #help .warn { background:var(--card); border-left:4px solid var(--acc); padding:10px 14px; margin:14px 0; border-radius:0 8px 8px 0; }
-  #help .warn { border-left-color:#d29922; }
-  #help .up { color:var(--up); font-weight:600; } #help .down { color:var(--down); font-weight:600; }
-  #help pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; overflow-x:auto;
+  .doc .hwrap { max-width:60rem; margin:0 auto; padding:0 16px 64px; display:grid; grid-template-columns:13rem 1fr; gap:32px; }
+  .doc nav { position:sticky; top:0; align-self:start; padding-top:24px; font-size:14px; max-height:100vh; overflow:auto; }
+  .doc nav a { display:block; padding:3px 0; color:var(--dim); text-decoration:none; }
+  .doc nav a:hover { color:var(--acc); }
+  .doc nav .helpBack { margin-bottom:10px; width:100%; }
+  .doc main { min-width:0; padding-top:24px; }
+  .doc h1 { font-size:28px; margin:8px 0 4px; }
+  .doc h2 { font-size:21px; margin:44px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .doc h3 { font-size:17px; margin:24px 0 6px; }
+  .doc p { margin:8px 0; } .doc .lead { color:var(--dim); }
+  .doc ul, .doc ol { padding-left:1.4em; margin:8px 0; } .doc li { margin:3px 0; }
+  .doc table { display:block; overflow-x:auto; width:100%; margin:12px 0; font-size:14.5px; }
+  .doc th, .doc td { border:1px solid var(--line); padding:7px 12px; text-align:left; vertical-align:top; }
+  .doc th { background:var(--card); white-space:nowrap; }
+  .doc code, .doc kbd { background:var(--card); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; color:var(--txt); }
+  .doc kbd { border-bottom-width:2px; font-family:inherit; }
+  .doc .note, .doc .warn { background:var(--card); border-left:4px solid var(--acc); padding:10px 14px; margin:14px 0; border-radius:0 8px 8px 0; }
+  .doc .warn { border-left-color:#d29922; }
+  .doc .up { color:var(--up); font-weight:600; } .doc .down { color:var(--down); font-weight:600; }
+  .doc pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; overflow-x:auto;
               font:13px/1.55 Consolas,"Courier New",monospace; }
-  #help details { border:1px solid var(--line); border-radius:8px; padding:8px 14px; margin:8px 0; background:var(--card); }
-  #help summary { cursor:pointer; font-weight:600; }
-  @media (max-width:760px) { #help .hwrap { grid-template-columns:1fr; } #help nav { display:none; } }
+  .doc details { border:1px solid var(--line); border-radius:8px; padding:8px 14px; margin:8px 0; background:var(--card); }
+  .doc summary { cursor:pointer; font-weight:600; }
+  .doc td.r, .doc th.r { text-align:right; font-variant-numeric:tabular-nums; }
+  .doc td button { padding:2px 8px; white-space:nowrap; }
+  .doc td.r { white-space:nowrap; }
+  @media (max-width:760px) { .doc .hwrap { grid-template-columns:1fr; } .doc nav { display:none; } }
 </style>
 </head>
 <body>
@@ -86,14 +89,18 @@
 <div id="topbar">
   <div id="title">📈 台股交易練習</div>
   <div id="status"></div>
+  <button id="btnCash" title="查詢資金餘額與買賣交易紀錄">💰 資金帳</button>
+  <button id="btnInv" title="查詢目前所有已購買股票的資訊">📦 庫存</button>
   <button id="btnHelp" title="開啟／關閉使用說明">📖 使用說明</button>
+  <button id="btnGuide" title="開啟／關閉技術指標運用說明">📈 指標說明</button>
   <button id="btnTheme" title="切換暗色／亮色">☀ 亮色</button>
   <button id="btnSetup">⚙ 設定</button>
 </div>
 
 <div id="setup">
-  <div class="grp"><label>股票代碼</label><input id="code" type="text" value="2330"></div>
+  <div class="grp"><label>起始股票代碼</label><input id="code" type="text" value="2330"></div>
   <div class="grp"><label>年度</label><select id="year"></select></div>
+  <div class="grp"><label title="未填則預設 100 萬元">投入資金（萬元）</label><input id="capital" type="number" min="0" step="any" value="100" style="width:80px"></div>
   <div class="grp" id="mabox"><label title="參數設為 0 則不顯示該條均線">均線（最多5條，0＝不顯示）</label>
     <input class="ma" type="number" min="0" max="999" value="5"><input class="ma" type="number" min="0" max="999" value="20">
     <input class="ma" type="number" min="0" max="999" value="60"><input class="ma" type="number" min="0" max="999" value="0">
@@ -117,7 +124,7 @@
     <button id="zReset" title="恢復約半年">半年</button></div>
 </div>
 
-<div id="help" hidden><div class="hwrap">
+<div id="help" class="doc" hidden><div class="hwrap">
 <nav id="helpNav"><button type="button" class="helpBack next">← 返回練習</button>
   <a href="#s1">1. 這是什麼</a><a href="#s2">2. 開始使用</a><a href="#s3">3. 設定練習條件</a>
   <a href="#s4">4. 練習畫面</a><a href="#s5">5. 交易操作</a><a href="#s6">6. 損益如何計算</a>
@@ -133,6 +140,8 @@
   <li>選一檔股票、一個年度，程式先顯示起始日前約半年的 K 線。</li>
   <li>你逐日往前推進，在合適的那一天，以<b>當日收盤價</b>買進、賣出或放空。</li>
   <li>推進到該年度最後一個交易日時，程式會<b>自動平倉並結算</b>，算出總損益。</li>
+  <li>你有一筆<b>投入資金</b>（預設 100 萬元，可自訂）：買進會扣資金、賣出會加回，<b>資金不足就無法成交</b>（見第 5 節）。</li>
+  <li>練習途中<b>可以隨時換股、買其他股票</b>，並用「📦 庫存」查詢目前所有買過的股票（見第 5 節）。</li>
 </ul>
 <p>整個程式只有一個檔案：<code>TW-practice.html</code>。</p>
 <div class="note">📖 隨時可按畫面右上角的「<b>📖 使用說明</b>」開啟本說明，按「<b>← 返回</b>」（或 <kbd>Esc</kbd>）回到練習，目前的練習進度不會遺失。</div>
@@ -153,10 +162,11 @@
 <p>按畫面右上角的「<b>⚙ 設定</b>」可展開／收合設定列。旁邊的「<b>☀ 亮色／🌙 暗色</b>」按鈕可切換黑底或白底（第一次依系統設定，之後記住你的選擇）。</p>
 <table>
 <tr><th>項目</th><th>說明</th></tr>
-<tr><td>股票代碼</td><td>輸入四碼代號，例如 <code>2330</code>（上市）、<code>5347</code>（上櫃）。ETF 也可嘗試，例如 <code>0050</code>。</td></tr>
+<tr><td>起始股票代碼</td><td>第一檔要練習的股票（練習途中還能換股）。輸入四碼代號，例如 <code>2330</code>（上市）、<code>5347</code>（上櫃）。ETF 也可嘗試，例如 <code>0050</code>。</td></tr>
 <tr><td>年度</td><td>下拉選單，提供最近 10 年（含今年）。這一年就是你的「練習期」。</td></tr>
 <tr><td>均線</td><td>共 5 個欄位（預設 5、20、60、0、0），每格填一條均線的天數。<b>填 0 則該條不顯示。</b></td></tr>
 <tr><td>指標 1 / 指標 2</td><td>各自可選 <b>MACD、KD、RSI</b>，兩組可以選一樣的。選了之後旁邊會出現該指標的參數欄位。</td></tr>
+<tr><td>投入資金（萬元）</td><td>你的起始現金，單位是<b>萬元</b>，例如填 <code>50</code> 代表 50 萬元。<b>不填、填 0 或填錯時，自動用預設的 100 萬元</b>。每次練習開始時重置。</td></tr>
 <tr><td>手續費 %</td><td>預設 <code>0.1425</code>，每筆買賣都收。想不計成本可填 <code>0</code>。</td></tr>
 <tr><td>證交稅 %</td><td>預設 <code>0.3</code>，只在「賣出」時收（見第 6 節）。想不計成本可填 <code>0</code>。</td></tr>
 </table>
@@ -208,23 +218,52 @@
 <tr><td>⏹ 終止練習</td><td>—</td><td>隨時結束練習：確認後以<b>今天收盤價</b>自動平倉，直接進入結算與「匯出成果 PDF」畫面，報告會標註「提前終止」。</td></tr>
 </table>
 <div class="note">快捷鍵在你正在輸入文字或數字（例如張數欄）時不會觸發，點一下圖表空白處即可恢復。</div>
+<h3>換股與庫存查詢</h3>
+<p>練習不必從頭到尾都買同一檔股票。時間軸（交易日）是共用的，換股時會直接切到<b>同一天</b>的該股票圖表，並以那一天的收盤價成交。</p>
+<table>
+<tr><th>功能</th><th>怎麼用</th></tr>
+<tr><td>換股（買其他股票）</td><td>在操作列「股票」旁的小欄位輸入新代號（例如 <code>2317</code>），按「<b>換股</b>」或 <kbd>Enter</kbd>。程式會下載該股資料並切換過去，之後按「買進」即可買進這一檔。第一次載入需等幾秒。</td></tr>
+<tr><td>回到先前看過的股票</td><td>用「股票」下拉選單選擇；名稱後面有「●」代表已在該股有過交易。</td></tr>
+<tr><td>📦 庫存</td><td>點右上角「<b>📦 庫存</b>」，列出<b>目前為止所有買過的股票</b>：持倉、均價、現價、未實現／已實現損益、費用、淨損益、交易筆數，最下方有合計，並可展開每一檔的交易明細。按「查看圖表」可直接切到那一檔。按「← 返回」回到練習。</td></tr>
+</table>
+<ul>
+  <li>每一檔股票的<b>持倉、均價分開計算</b>；畫面右下角「本檔持倉／均價」是目前顯示那一檔，「總損益」四欄是<b>所有股票合計</b>。</li>
+  <li>若某檔股票在某天停牌（沒有成交資料），該日不能交易，標題會提示「停牌」，結算時以最後一個收盤價計算。</li>
+  <li>新股票若在目前日期之前尚未上市（沒有資料），會提示無法切換。</li>
+</ul>
+<h3>投入資金與資金不足</h3>
+<ul>
+  <li><b>買進</b>：資金扣除「成交金額＋手續費」。<b>賣出</b>：資金加入「成交金額－手續費－證交稅」。放空賣出所得同樣加入資金，回補買進時再扣除。</li>
+  <li>若這筆買進會讓資金變成負數，<b>此交易不會成交</b>，畫面下方會顯示紅色提示「此交易無法成交：資金不足」，並告訴你需要多少、目前可用多少。可以減少張數，或先賣出別檔股票換回資金。</li>
+  <li>操作列右下角的「<b>可用資金</b>」隨時顯示現在手上的現金（元）。</li>
+  <li>結算時全部平倉後的「期末資金」減「投入資金」，剛好等於總淨損益；結算畫面與 PDF 都會顯示投入資金、期末資金與報酬率。</li>
+  <li>這是簡化模型：不計保證金、融資融券、利息與借券費。</li>
+</ul>
+<h3>💰 資金帳查詢</h3>
+<p>點右上角「<b>💰 資金帳</b>」，可以看到：</p>
+<ul>
+  <li><b>資金總覽</b>：投入資金、目前可用資金、持股市值、總資產、總損益與報酬率。</li>
+  <li><b>資金庫存</b>：目前持有的每一檔股票的持倉、均價、現價、市值與未實現損益。</li>
+  <li><b>買賣交易與資金變動</b>：從初始資金開始，逐筆列出日期、股票、動作、價格、張數、成交金額、費用＋稅、現金變動，以及每一筆之後的資金餘額。</li>
+</ul>
+<p>按「← 返回」或 <kbd>Esc</kbd> 回到練習。想看各檔股票的損益細節，用「📦 庫存」。</p>
 <h3>交易規則</h3>
 <ul>
   <li>所有交易<b>一律以當天收盤價成交</b>，每次可自訂張數。</li>
   <li><b>可以持續加碼</b>：連續買進會變成更大的多單，均價以加權平均計算；連續放空同理。</li>
   <li><b>多空反轉</b>：持有多單 2 張時一次賣出 5 張，會先平掉 2 張多單，剩下 3 張變成空單（均價＝當天收盤價）。</li>
   <li><b>沒有「復原」功能</b>：按下去就成交了，請謹慎。</li>
-  <li>練習期間沒有資金上限，不計保證金、利息或借券費，專注在判斷進出場時機。</li>
+  <li>交易受「投入資金」限制（見上方），但不計保證金、利息或借券費，專注在判斷進出場時機。</li>
 </ul>
 <h3>右下角損益統計</h3>
 <table>
 <tr><th>欄位</th><th>意思</th></tr>
-<tr><td>持倉</td><td>目前是「多／空 N 張」或「空手」。</td></tr>
-<tr><td>均價</td><td>目前部位的平均成本。</td></tr>
-<tr><td>未實現</td><td>以今天收盤價計算的帳面損益（未扣費用）。</td></tr>
-<tr><td>已實現</td><td>已平倉部分所賺賠的金額（未扣費用）。</td></tr>
-<tr><td>費用</td><td>累計手續費＋證交稅。</td></tr>
-<tr><td>淨損益</td><td>已實現＋未實現－費用。<span class="up">紅色為賺</span>、<span class="down">綠色為賠</span>。</td></tr>
+<tr><td>本檔持倉</td><td>目前顯示的這檔股票，是「多／空 N 張」或「空手」。</td></tr>
+<tr><td>本檔均價</td><td>目前顯示這檔股票的部位平均成本。</td></tr>
+<tr><td>總未實現</td><td>所有股票以今天收盤價計算的帳面損益合計（未扣費用）。</td></tr>
+<tr><td>總已實現</td><td>所有股票已平倉部分所賺賠的金額合計（未扣費用）。</td></tr>
+<tr><td>總費用</td><td>所有股票累計手續費＋證交稅。</td></tr>
+<tr><td>總淨損益</td><td>已實現＋未實現－費用（所有股票合計）。<span class="up">紅色為賺</span>、<span class="down">綠色為賠</span>。</td></tr>
 </table>
 
 <h2 id="s6">6. 損益如何計算</h2>
@@ -242,6 +281,7 @@
     <ul>
       <li><b>總損益</b>（已扣手續費與證交稅）</li>
       <li>毛損益、總費用、交易次數</li>
+      <li>投入資金、期末資金與報酬率；每一檔股票各自的損益</li>
       <li>參考值：「年初買進 1 張一路持有到年底」的損益（不計成本），方便和「買進持有」比較</li>
       <li>完整交易紀錄（日期、動作、張數、價格）</li>
     </ul></li>
@@ -254,7 +294,7 @@
 <p>結算視窗中按「<b>📄 匯出成果 PDF</b>」（關閉視窗後，可按操作列的「📄 成果／PDF」重新開啟），報告內容包含：</p>
 <ul>
   <li>股票代碼、股票名稱、練習年份與期間、手續費／證交稅設定</li>
-  <li>最終損益、毛損益、費用、交易筆數、平倉勝率，以及「買進持有」參考值</li>
+  <li>最終損益、毛損益、費用、交易筆數、平倉勝率、投入資金、期末資金與報酬率、各檔股票損益，以及「買進持有」參考值</li>
   <li><b>依序的交易明細</b>：日期、動作（買進／賣出／放空／回補）、價格、張數、成交後持倉、本次損益、費用、淨損益、累計淨損益</li>
   <li>最終損益結果（報告固定為白底黑字，與畫面主題無關，可直接列印）</li>
 </ul>
@@ -294,6 +334,10 @@
   <li>若有擋廣告或隱私外掛，可能擋掉資料請求，請暫時關閉後重試。</li></ul></details>
 <details><summary>圖的比例太小，看不全？</summary>
   <p>用滾輪縮放、拖曳平移，或把瀏覽器放大成全螢幕，並按「⚙ 設定」收起設定列來擴大圖表區。</p></details>
+<details><summary>按「買進」顯示「資金不足」？</summary>
+  <p>代表這筆買進的「成交金額＋手續費」超過目前可用資金。可以減少張數、先賣出其他股票，或回到設定列調高「投入資金」後重新開始練習。1 張＝1000 股，高價股一張就可能要十幾萬元。</p></details>
+<details><summary>換股時顯示「查無資料」或「尚未上市」？</summary>
+  <p>確認代號正確、電腦有連網，且該股票在目前這個日期之前已經上市。可以先往後推進幾個交易日再買。</p></details>
 <details><summary>可以存檔、之後繼續練習嗎？</summary>
   <p>目前不支援。重新整理頁面後，進行中的練習會消失（設定值會保留）。</p></details>
 
@@ -319,7 +363,202 @@
 </main>
 </div></div>
 
+<div id="guide" class="doc" hidden><div class="hwrap"><nav id="guideNav"><button type="button" class="helpBack next">← 返回練習</button>
+  <a href="#g0">0. 先懂這幾件事</a><a href="#g1">1. 均線 MA</a><a href="#g2">2. MACD</a>
+  <a href="#g3">3. KD</a><a href="#g4">4. RSI</a><a href="#g5">5. 四種指標比一比</a>
+  <a href="#g6">6. 怎麼組合著用</a><a href="#g7">7. 初學者常犯的錯</a><a href="#g8">8. 在本程式怎麼練習</a>
+</nav>
+<main>
+<h1>📈 技術指標運用說明</h1>
+<p class="lead">給完全沒接觸過的初學者：每個指標是什麼、怎麼看、怎麼用，以及什麼時候不能信。</p>
+
+<h2 id="g0">0. 先懂這幾件事</h2>
+<ul>
+  <li><b>技術指標是用「過去的價格」算出來的數字</b>，目的是把圖形變得更好判斷。它不是預言，<b>沒有任何指標能保證漲或跌</b>。</li>
+  <li>指標通常<b>落後</b>於價格：價格先動，指標才跟著動。所以它告訴你「現在大概是什麼狀態」，不是「明天會怎樣」。</li>
+  <li>指標分兩大類：
+    <ul>
+      <li><b>趨勢型</b>（均線 MA、MACD）：看大方向是往上還是往下。在<b>有趨勢</b>的行情好用。</li>
+      <li><b>擺盪型</b>（KD、RSI）：看股價「漲過頭」或「跌過頭」。在<b>來回震盪</b>的行情好用。</li>
+    </ul></li>
+  <li>不用裝滿，<b>選 2～3 個、而且類型不同</b>的搭配就夠（例如：均線＋MACD＋KD）。</li>
+</ul>
+<h3>先認識幾個名詞</h3>
+<table>
+<tr><th>名詞</th><th>意思</th></tr>
+<tr><td>多頭</td><td>整體往上漲的行情，高點一個比一個高、低點也一個比一個高。</td></tr>
+<tr><td>空頭</td><td>整體往下跌的行情，高點與低點都越來越低。</td></tr>
+<tr><td>盤整</td><td>沒有方向，在一個區間裡上上下下。</td></tr>
+<tr><td>黃金交叉</td><td>「短的線」由下往上穿過「長的線」，通常視為偏多訊號。</td></tr>
+<tr><td>死亡交叉</td><td>「短的線」由上往下穿過「長的線」，通常視為偏空訊號。</td></tr>
+<tr><td>超買／超賣</td><td>漲得太快太多（超買）或跌得太快太多（超賣），可能暫時反向修正。</td></tr>
+<tr><td>背離</td><td>股價和指標「走不同方向」，常被當成行情可能轉向的提醒。</td></tr>
+<tr><td>鈍化</td><td>指標長時間停在高檔或低檔不動，此時「超買超賣」的判斷會失準。</td></tr>
+</table>
+<div class="note">台股顏色習慣：<span class="up">紅色＝漲</span>、<span class="down">綠色＝跌</span>，和歐美相反。本程式的 K 棒、MACD 柱狀圖都遵守這個習慣。</div>
+
+<h2 id="g1">1. 均線（MA，Moving Average）</h2>
+<h3>它是什麼？</h3>
+<p>把「最近 N 天的收盤價」加起來除以 N，每天往後滑一格，連成一條線。這條線比 K 棒平滑，讓你一眼看出<b>平均成本</b>與<b>大方向</b>。</p>
+<table>
+<tr><th>常見均線</th><th>大約代表</th><th>用途</th></tr>
+<tr><td>5 日線</td><td>一週</td><td>看短線強弱，反應最快、也最容易被騙</td></tr>
+<tr><td>20 日線（月線）</td><td>一個月</td><td>短中期的生命線，很多人以它判斷強弱</td></tr>
+<tr><td>60 日線（季線）</td><td>一季</td><td>中期趨勢，常被視為多空分界</td></tr>
+<tr><td>120 / 240 日線</td><td>半年／一年</td><td>長期趨勢（本程式的均線欄位可自行設定）</td></tr>
+</table>
+<p>本程式預設畫 5、20、60 三條，圖表左上角會用同顏色顯示每條均線今天的數值。</p>
+<h3>怎麼看？</h3>
+<ol>
+  <li><b>股價在均線上方＝偏多，在下方＝偏空。</b>例如股價站上 60 日線，代表近一季買的人平均都賺錢，氣氛較好。</li>
+  <li><b>看均線的方向。</b>均線往上＝趨勢向上；往下＝趨勢向下；走平＝盤整。方向比位置更重要。</li>
+  <li><b>多頭排列</b>：由上到下依序是 5 日線 &gt; 20 日線 &gt; 60 日線，而且三條都往上。代表短中長期都在漲，是最健康的上漲。<br>
+      <b>空頭排列</b>：由上到下是 60 &gt; 20 &gt; 5，三條都往下，代表全面走弱。</li>
+  <li><b>黃金交叉／死亡交叉</b>：5 日線由下往上穿過 20 日線＝黃金交叉（可能轉強）；由上往下穿過＝死亡交叉（可能轉弱）。</li>
+  <li><b>支撐與壓力</b>：上漲中的股價回檔到月線或季線附近，常有人進場承接而止跌（支撐）；下跌中反彈到均線附近，常遇到套牢賣壓（壓力）。</li>
+  <li><b>乖離過大</b>：股價離均線太遠（漲太多或跌太多），常會回頭靠近均線。不要在股價遠離均線時追高。</li>
+</ol>
+<h3>白話判斷範例</h3>
+<ul>
+  <li>股價站上 60 日線、60 日線開始往上、5 日線穿過 20 日線 → 「可能剛轉成多頭」，可以開始關注買點。</li>
+  <li>股價跌破 20 日線，而且 20 日線開始往下 → 「短線轉弱」，持有多單要提高警覺。</li>
+</ul>
+<div class="warn"><b>缺點：</b>均線是落後指標，等黃金交叉出現時，價格往往已經漲了一段。盤整時股價一直穿越均線，會產生<b>很多假訊號</b>，來回買賣只會被手續費吃掉。</div>
+
+<h2 id="g2">2. MACD（指數平滑異同移動平均線）</h2>
+<h3>它是什麼？</h3>
+<p>MACD 是用「兩條不同速度的均線」之間的距離，來看<b>漲跌的力道（動能）</b>是在變強還是變弱。本程式預設參數 12、26、9，圖上有三個東西：</p>
+<table>
+<tr><th>名稱</th><th>意思</th></tr>
+<tr><td>DIF（快線）</td><td>12 日平滑均線減 26 日平滑均線。正值代表短期比長期強，負值代表短期比長期弱。</td></tr>
+<tr><td>DEA（慢線，訊號線）</td><td>DIF 再取 9 日平滑平均，比 DIF 慢一拍，用來和 DIF 比較。</td></tr>
+<tr><td>柱狀圖</td><td>DIF 減 DEA。<span class="up">紅柱＝DIF 在 DEA 上方（偏多）</span>，<span class="down">綠柱＝DIF 在 DEA 下方（偏空）</span>。柱子越長，力道越強。</td></tr>
+</table>
+<h3>怎麼看？</h3>
+<ol>
+  <li><b>零軸（中間那條 0 的位置）</b>：DIF 在 0 以上＝整體偏多；在 0 以下＝整體偏空。</li>
+  <li><b>黃金交叉</b>：DIF 由下往上穿過 DEA（柱狀圖由綠轉紅）＝偏多訊號。<b>發生在零軸上方更可靠</b>，在零軸下方多半只是反彈。<br>
+      <b>死亡交叉</b>：DIF 由上往下穿過 DEA（柱狀圖由紅轉綠）＝偏空訊號。</li>
+  <li><b>柱子的長短變化（最早出現的提醒）</b>：
+    <ul>
+      <li>紅柱一根比一根長＝上漲力道增強；紅柱開始<b>縮短</b>＝上漲力道減弱，即使股價還在漲，也要提高警覺。</li>
+      <li>綠柱一根比一根長＝下跌力道增強；綠柱開始<b>縮短</b>＝下跌力道減弱，可能快止跌了。</li>
+    </ul></li>
+  <li><b>背離</b>：
+    <ul>
+      <li><b>頂背離</b>：股價創新高，但 DIF（或紅柱）沒有跟著創新高 → 上漲力道不足，小心見頂。</li>
+      <li><b>底背離</b>：股價創新低，但 DIF（或綠柱）沒有跟著創新低 → 下跌力道減弱，可能接近底部。</li>
+    </ul></li>
+</ol>
+<h3>白話判斷範例</h3>
+<ul>
+  <li>零軸上方出現黃金交叉，同時股價站在 20 日線之上 → 偏多訊號的組合，可考慮買進。</li>
+  <li>股價持續上漲，但紅柱連續縮短 → 「漲不動了」，可考慮減碼或把停利點拉近。</li>
+</ul>
+<div class="warn"><b>缺點：</b>MACD 也是落後指標，盤整時 DIF 與 DEA 會頻繁交叉，訊號很雜。一定要先判斷「現在有沒有趨勢」再使用。</div>
+
+<h2 id="g3">3. KD（隨機指標）</h2>
+<h3>它是什麼？</h3>
+<p>KD 看的是「<b>今天的收盤價，落在最近 9 天最高價與最低價之間的哪個位置</b>」。收盤靠近最高價，數值就高；靠近最低價，數值就低。數值範圍 0～100。</p>
+<ul>
+  <li><b>K 線（快線）</b>：反應快、起伏大。</li>
+  <li><b>D 線（慢線）</b>：把 K 平滑後的結果，反應慢、比較穩。</li>
+  <li>本程式預設參數 9、3、3，圖上有 20 與 80 兩條參考線。</li>
+</ul>
+<h3>怎麼看？</h3>
+<ol>
+  <li><b>超買區（80 以上）</b>：短期漲很多，可能休息或回檔。<br>
+      <b>超賣區（20 以下）</b>：短期跌很多，可能反彈。</li>
+  <li><b>黃金交叉</b>：K 線由下往上穿過 D 線＝偏多。<b>發生在 20 附近的低檔更有意義</b>。<br>
+      <b>死亡交叉</b>：K 線由上往下穿過 D 線＝偏空。<b>發生在 80 附近的高檔更有意義</b>。</li>
+  <li><b>鈍化（最重要的陷阱）</b>：強勢上漲時，KD 可能連續很多天都在 80 以上；強勢下跌時，可能一直待在 20 以下。這時<b>「看到 80 就賣」或「看到 20 就買」會一直做錯</b>。碰到鈍化，要改看均線與 MACD 的方向。</li>
+  <li><b>背離</b>：股價創新高、KD 高點卻沒有創新高（頂背離），或股價創新低、KD 低點卻沒有創新低（底背離），都是可能轉向的提醒。</li>
+</ol>
+<h3>白話判斷範例</h3>
+<ul>
+  <li>多頭行情中，股價回檔，KD 跌到 20～30 附近後 K 線上穿 D 線 → 「回檔結束、重新上攻」的買點。</li>
+  <li>KD 在 80 以上、K 線往下穿過 D 線，且股價跌破短期均線 → 「短線漲多了」，可考慮獲利了結。</li>
+</ul>
+<div class="warn"><b>缺點：</b>KD 反應很快，所以訊號多、假訊號也多；遇到強勢單邊行情容易鈍化。不要單獨用它決定買賣。</div>
+
+<h2 id="g4">4. RSI（相對強弱指標）</h2>
+<h3>它是什麼？</h3>
+<p>RSI 比較「<b>最近 14 天上漲的力量</b>」和「<b>下跌的力量</b>」，算出 0～100 的數值。上漲力量越大，數值越高。本程式預設期數 14，圖上有 30 與 70 兩條參考線。</p>
+<h3>怎麼看？</h3>
+<ol>
+  <li><b>70 以上＝過熱（超買）</b>，<b>30 以下＝過冷（超賣）</b>。</li>
+  <li><b>50 是多空分界</b>：RSI 在 50 以上，代表最近漲的力量大於跌的力量，偏多；在 50 以下偏空。穩定在 50 之上的股票，多半處於多頭。</li>
+  <li><b>背離</b>：股價創新高但 RSI 沒創新高＝上漲動力不足；股價創新低但 RSI 沒創新低＝下跌動力減弱。</li>
+  <li><b>同樣會鈍化</b>：強勢股 RSI 可長時間待在 70 以上，不一定代表馬上會跌。</li>
+</ol>
+<h3>RSI 與 KD 差在哪？</h3>
+<ul>
+  <li>RSI 比較<b>平滑</b>、訊號少，較不容易被短期雜訊騙。</li>
+  <li>KD 比較<b>敏感</b>、訊號多，進出場時間點抓得較細，但也更常出錯。</li>
+  <li>兩者都是擺盪型，功能類似，<b>不需要同時使用</b>，選一個順手的即可。</li>
+</ul>
+<div class="warn"><b>缺點：</b>RSI 同樣是用過去資料算的，且在強勢單邊行情會鈍化。它只告訴你「漲跌力道」，不會告訴你「會漲到哪裡」。</div>
+
+<h2 id="g5">5. 四種指標比一比</h2>
+<table>
+<tr><th>指標</th><th>類型</th><th>主要用來看</th><th>最適合的行情</th><th>最大的弱點</th><th>本程式預設</th></tr>
+<tr><td>均線 MA</td><td>趨勢型</td><td>大方向、支撐壓力</td><td>有明顯趨勢</td><td>落後，盤整時假訊號多</td><td>5、20、60</td></tr>
+<tr><td>MACD</td><td>趨勢型</td><td>趨勢的力道變強或變弱</td><td>有明顯趨勢</td><td>落後，盤整時交叉頻繁</td><td>12、26、9</td></tr>
+<tr><td>KD</td><td>擺盪型</td><td>短線漲過頭或跌過頭、進出時機</td><td>區間震盪</td><td>敏感、易鈍化</td><td>9、3、3</td></tr>
+<tr><td>RSI</td><td>擺盪型</td><td>漲跌力道、多空分界（50）</td><td>區間震盪</td><td>強勢時易鈍化</td><td>14</td></tr>
+</table>
+
+<h2 id="g6">6. 怎麼組合著用（初學者三步驟）</h2>
+<ol>
+  <li><b>第一步：先用均線判斷大方向。</b>
+    <ul>
+      <li>股價在 60 日線上方、60 日線往上 → 只考慮「做多」的機會。</li>
+      <li>股價在 60 日線下方、60 日線往下 → 保守觀望，或只考慮「放空」。</li>
+      <li>均線糾結、走平 → 盤整，少做、小量做。</li>
+    </ul></li>
+  <li><b>第二步：用 MACD 確認力道。</b>零軸上方、紅柱變長，代表多方有力；紅柱縮短、綠柱出現，代表力道轉弱。</li>
+  <li><b>第三步：用 KD 或 RSI 找進出時機。</b>
+    <ul>
+      <li>多頭中等 KD 回到低檔（約 20～40）再轉頭向上，或 RSI 回到 40～50 附近再轉強，才進場（買回檔，不追高）。</li>
+      <li>KD 或 RSI 進入高檔又轉頭向下，可分批減碼。</li>
+    </ul></li>
+</ol>
+<div class="note"><b>完整多頭範例：</b>股價站上季線且季線上揚（方向偏多）→ MACD 在零軸上方、黃金交叉（力道偏多）→ 股價回檔到月線附近，KD 在低檔黃金交叉（買點）→ 買進。<br>
+<b>出場：</b>股價跌破月線，或 MACD 紅柱明顯縮短且 KD 在高檔死亡交叉，就考慮賣出；或事先設好虧損上限（例如跌了 5% 就出場）。</div>
+<p><b>重點：</b>三個指標<b>方向一致</b>時才有把握；互相矛盾時，寧可不動。</p>
+
+<h2 id="g7">7. 初學者常犯的錯</h2>
+<ul>
+  <li><b>把 KD 超買當成「一定要賣」、超賣當成「一定要買」。</b>強勢股會鈍化，越買越套。</li>
+  <li><b>只看一個指標就下單。</b>單一指標的假訊號太多。</li>
+  <li><b>盤整時照黃金交叉、死亡交叉操作。</b>來回被洗，還被手續費與證交稅吃掉。</li>
+  <li><b>一直想抓最低點、最高點。</b>指標本來就落後，能抓到「大部分的一段」已經很好。</li>
+  <li><b>參數亂調。</b>為了讓過去的圖形「看起來很準」而一直改參數，實際上沒有意義。先用預設值熟悉。</li>
+  <li><b>不設停損。</b>進場前先想好：看錯時，跌到哪裡就認賠離場。</li>
+  <li><b>忽略成本。</b>交易次數越多，手續費與證交稅越多（本程式會幫你計算，可在結算畫面看到）。</li>
+</ul>
+
+<h2 id="g8">8. 在本程式怎麼練習</h2>
+<ol>
+  <li>按「⚙ 設定」，均線維持 5、20、60，指標 1 選 <b>MACD</b>，指標 2 選 <b>KD</b>（或 RSI）。</li>
+  <li>按「下一日」前進，<b>每天先看三件事</b>：股價在均線上還是下？MACD 紅柱變長還是縮短？KD 在高檔還是低檔？</li>
+  <li>出現你認為的訊號時，<b>先在心裡寫下理由與停損點</b>，再按「買進」或「賣出／放空」。</li>
+  <li>多練幾次後，到結算畫面看「交易紀錄」，回頭檢視：當初依據的訊號後來準不準？賺錢和賠錢的單，各是用什麼訊號進場的？</li>
+  <li>想看某指標在不同行情的表現，可以「重新設定」換股票或年度（強勢年、盤整年、下跌年各試一次）。</li>
+</ol>
+<div class="warn">本說明僅供學習與練習，歷史績效不代表未來報酬，不構成任何投資建議。指標訊號只是機率上的參考，不是保證。</div>
+<p style="margin-top:40px"><button type="button" class="helpBack next">← 返回練習</button></p>
+</main>
+</div></div>
+
+<div id="cash" class="doc" hidden><div class="hwrap" style="grid-template-columns:1fr"><main id="cashMain"></main></div></div>
+
+<div id="inv" class="doc" hidden><div class="hwrap" style="grid-template-columns:1fr"><main id="invMain"></main></div></div>
+
 <div id="bottom">
+  <div class="grp"><label>股票</label><select id="swSel" title="切換已查看過的股票（● 表示已有交易）"></select>
+    <input id="swCode" type="text" placeholder="其他代碼" title="輸入其他股票代碼後按「換股」，即可在目前日期買進該股" style="width:84px">
+    <button id="bSwitch" title="載入並切換到輸入的股票">換股</button></div>
   <div class="grp"><label>張數</label><input id="lots" type="number" min="1" value="1" style="width:60px"></div>
   <button id="bBuy" class="buy">買進 <kbd>B</kbd></button>
   <button id="bSell" class="sell">賣出／放空 <kbd>S</kbd></button>
@@ -331,14 +570,17 @@
   <button id="bStop" title="立即以今天收盤價平倉並結算">⏹ 終止練習</button>
   <button id="bResult" hidden>📄 成果／PDF</button>
   <div class="stat">
-    <div><span>持倉</span> <b id="sPos">-</b></div>
-    <div><span>均價</span> <b id="sAvg">-</b></div>
-    <div><span>未實現</span> <b id="sUn">0</b></div>
-    <div><span>已實現</span> <b id="sRe">0</b></div>
-    <div><span>費用</span> <b id="sFee">0</b></div>
-    <div><span>淨損益</span> <b id="sNet">0</b></div>
+    <div><span>可用資金</span> <b id="sCash">-</b></div>
+    <div><span>本檔持倉</span> <b id="sPos">-</b></div>
+    <div><span>本檔均價</span> <b id="sAvg">-</b></div>
+    <div><span>總未實現</span> <b id="sUn">0</b></div>
+    <div><span>總已實現</span> <b id="sRe">0</b></div>
+    <div><span>總費用</span> <b id="sFee">0</b></div>
+    <div><span>總淨損益</span> <b id="sNet">0</b></div>
   </div>
 </div>
+
+<div id="flash" role="alert" style="display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:#c62828;color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;box-shadow:0 4px 16px #0006;max-width:92vw;text-align:center"></div>
 
 <div id="result"><div class="card" id="resCard"></div></div>
 
@@ -508,7 +750,7 @@ function indicator(bars, spec) {
 function settle(trades, last, cfg, forceClose = false, lastDate = "") {
   let pos = 0, avg = 0, realized = 0, fees = 0;
   const rows = []; // 逐筆明細：本次已實現損益、費用、成交後部位
-  const apply = (date, price, q, auto) => {
+  const apply = (date, price, q, auto, seq) => {
     const before = pos;
     const cost = price * Math.abs(q) * cfg.fee + (q < 0 ? price * Math.abs(q) * cfg.tax : 0);
     let gain = 0, act;
@@ -524,16 +766,21 @@ function settle(trades, last, cfg, forceClose = false, lastDate = "") {
       if (pos === 0) avg = 0;
     }
     realized += gain; fees += cost;
-    rows.push({ date, price, qty: q, act: auto ? act + "（結算）" : act, after: pos, gain, cost, net: gain - cost, closes: gain !== 0 || before !== 0 && (before > 0) !== (q > 0) });
+    rows.push({ seq, date, price, qty: q, act: auto ? act + "（結算）" : act, after: pos, gain, cost, net: gain - cost, closes: gain !== 0 || before !== 0 && (before > 0) !== (q > 0) });
   };
-  trades.forEach(t => apply(t.date, t.price, t.qty, false));
-  if (forceClose && pos) apply(lastDate, last, -pos, true);
+  trades.forEach(t => apply(t.date, t.price, t.qty, false, t.seq));
+  if (forceClose && pos) apply(lastDate, last, -pos, true, 1e9);
   const unreal = pos ? pos * (last - avg) : 0;
   return { pos, avg, realized, fees, unreal, net: realized + unreal - fees, rows };
 }
 
 /* ============================================================ 遊戲狀態 */
-let G = null; // { bars, code, cfg, inds, ma, start, end, cur, trades, viewN, viewEnd, hover }
+/* G = 一場練習。多檔股票共用同一條「交易日時間軸」(G.dates / G.day)：
+   G.stocks[code] = { code, name, bars, maLines, indData, trades, at }
+   at[j] = 該股票在第 j 個交易日對應的 K 棒序號（停牌日沿用前一根，尚未上市則 -1）。
+   另有「目前顯示股票」的別名 G.code / G.name / G.bars / G.maLines / G.indData / G.trades / G.cur，
+   由 syncActive() 更新，讓繪圖程式不必知道有多檔股票。 */
+let G = null;
 
 function cfgFromUI() {
   return {
@@ -542,94 +789,254 @@ function cfgFromUI() {
   };
 }
 
+function capitalYuan() { // 投入資金（萬元）→ 元；未填或不合法則用預設 100 萬
+  const v = parseFloat($("capital").value);
+  if (!(v > 0)) $("capital").value = 100;
+  return Math.round((v > 0 ? v : 100) * 10000);
+}
+function lastIdxLE(bars, d) { // 最後一根日期 <= d 的 K 棒序號，沒有則 -1（二分搜尋）
+  let lo = 0, hi = bars.length - 1, r = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (bars[m].d <= d) { r = m; lo = m + 1; } else hi = m - 1; }
+  return r;
+}
+function makeStock(bars, code, name) {
+  const closes = bars.map(b => b.c);
+  return { code, name, bars, trades: [],
+    maLines: G.ma.map(([n]) => sma(closes, n)),
+    indData: G.inds.map(s => indicator(bars, s)),
+    at: G.dates.map(d => lastIdxLE(bars, d)) };
+}
+const barOf = S => S.bars[S.at[G.day]];              // 該股票「今天」的 K 棒（停牌時為最後一根）
+const priceOf = S => barOf(S).c;
+const isStale = S => barOf(S).d !== G.dates[G.day];  // 今天沒有成交資料（停牌）
+const nameOf = S => esc(S.code) + (S.name ? " " + esc(S.name) : "");
+
+function addStock(S) { G.stocks[S.code] = S; G.order.push(S.code); }
+function syncActive() {
+  const S = G.stocks[G.active];
+  G.code = S.code; G.name = S.name; G.bars = S.bars; G.maLines = S.maLines; G.indData = S.indData; G.trades = S.trades;
+  G.cur = S.at[G.day]; G.viewEnd = G.cur; G.hover = -1; G.mx = null;
+}
+
 function startGame(bars, code, year, name = "") {
   const idx = bars.map((b, i) => +b.d.slice(0, 4) === year ? i : -1).filter(i => i >= 0);
   if (!idx.length) throw new Error(`資料中沒有 ${year} 年的交易日`);
   // 保留欄位序號 k 以固定每條均線的顏色；參數為 0（或空白）的不顯示
   const ma = readMa().map((n, k) => [n, k]).filter(([n]) => n > 0);
-  const inds = [readInd(1), readInd(2)];
-  G = {
-    bars, code, name, year, ma, inds, cfg: cfgFromUI(),
-    maLines: ma.map(([n]) => sma(bars.map(b => b.c), n)),
-    indData: inds.map(s => indicator(bars, s)),
-    start: idx[0], end: idx[idx.length - 1], cur: idx[0], trades: [],
-    viewN: 120, viewEnd: idx[0], hover: -1, done: false,
-  };
+  G = { stocks: {}, order: [], active: code, year, ma, inds: [readInd(1), readInd(2)], cfg: cfgFromUI(),
+        cash0: capitalYuan(), seq: 0, dates: idx.map(i => bars[i].d), d0: 0, dN: idx.length - 1, day: 0, viewN: 120, done: false };
+  addStock(makeStock(bars, code, name));
+  syncActive();
   $("setup").classList.add("hidden");
   refresh();
 }
 
-function trade(sign) {
-  if (!G || G.done) return;
-  const lots = Math.max(1, parseInt($("lots").value) || 1);
-  G.trades.push({ idx: G.cur, date: G.bars[G.cur].d, price: G.bars[G.cur].c, qty: sign * lots * 1000 });
+/* ---- 換股：切到已查看過的股票，或載入新股票（練習途中可買其他股票） ---- */
+function selectStock(code) {
+  if (!G || !G.stocks[code]) return;
+  G.active = code; syncActive(); refresh();
+}
+async function switchTo(code) {
+  code = code.trim();
+  if (!G || G.done || !code) return;
+  if (G.stocks[code]) { selectStock(code); $("swCode").value = ""; return; }
+  const g = G, btn = $("bSwitch");
+  btn.disabled = true;
+  try {
+    const { bars } = await loadStock(code, g.year, t => $("status").textContent = t);
+    const S = makeStock(bars, code, await fetchName(code));
+    if (G !== g) return;                       // 載入期間已重新開始練習
+    if (S.at[g.day] < 0) throw new Error(`${code} 在 ${g.dates[g.day]} 以前沒有交易資料（尚未上市？）`);
+    addStock(S); g.active = code; syncActive(); refresh();
+    $("swCode").value = "";
+  } catch (e) { $("status").textContent = "⚠ " + e.message; alert(e.message); }
+  finally { btn.disabled = !(G && !G.done); }
+}
+function updateSwitcher() {
+  const sel = $("swSel");
+  sel.innerHTML = G ? G.order.map(c => { const S = G.stocks[c];
+    return `<option value="${esc(c)}">${nameOf(S)}${S.trades.length ? " ●" : ""}</option>`; }).join("") : "";
+  if (G) sel.value = G.active;
+}
+
+/* ---- 交易（皆針對目前顯示的股票；買進會扣資金，資金不足則不成交） ---- */
+function pushTrade(qty) {
+  const price = G.bars[G.cur].c, v = price * Math.abs(qty);
+  const cost = v * G.cfg.fee + (qty < 0 ? v * G.cfg.tax : 0);
+  const cash = portfolio().cash, flow = -price * qty - cost; // 買進為負、賣出為正
+  if (cash + flow < 0) {
+    flash(`❌ 此交易無法成交：資金不足（需要 ${fmt(-flow)} 元，目前可用 ${fmt(cash)} 元）`);
+    return;
+  }
+  G.trades.push({ idx: G.cur, date: G.dates[G.day], price, qty, code: G.code, seq: G.seq++ });
   refresh();
 }
+function trade(sign) {
+  if (!G || G.done || isStale(G.stocks[G.active])) return;
+  pushTrade(sign * Math.max(1, parseInt($("lots").value) || 1) * 1000);
+}
 function flatten() {
-  if (!G || G.done) return;
+  if (!G || G.done || isStale(G.stocks[G.active])) return;
   const s = settle(G.trades, G.bars[G.cur].c, G.cfg);
-  if (!s.pos) return;
-  G.trades.push({ idx: G.cur, date: G.bars[G.cur].d, price: G.bars[G.cur].c, qty: -s.pos });
-  refresh();
+  if (s.pos) pushTrade(-s.pos);
 }
 function stopEarly() {
   if (!G || G.done) return;
-  const left = G.end - G.cur;
+  const left = G.dN - G.day;
   if (!confirm(`確定要終止練習嗎？
-將以今天（${G.bars[G.cur].d}）收盤價自動平倉並結算，尚餘 ${left} 個交易日不會再進行。`)) return;
+將以今天（${G.dates[G.day]}）各持股的收盤價自動平倉並結算，尚餘 ${left} 個交易日不會再進行。`)) return;
   G.done = true; G.early = true;
   refresh(); showResult();
 }
 function move(n) {
   if (!G || G.done) return;
-  G.cur = Math.min(G.end, G.cur + n);
-  G.viewEnd = G.cur;
-  if (G.cur >= G.end) { G.done = true; showResult(); }
+  G.day = Math.min(G.dN, G.day + n);
+  syncActive();
+  if (G.day >= G.dN) { G.done = true; showResult(); }
   refresh();
+}
+
+/* ---- 全部股票合計 ---- */
+function portfolio(forceClose = false) {
+  const per = G.order.map(code => {
+    const S = G.stocks[code], s = settle(S.trades, priceOf(S), G.cfg, forceClose, G.dates[G.day]);
+    s.rows.forEach(r => r.code = code);
+    return { S, s, px: priceOf(S), stale: isStale(S) };
+  });
+  const sum = k => per.reduce((a, p) => a + p.s[k], 0);
+  const rows = per.flatMap(p => p.s.rows).sort((a, b) => a.seq - b.seq); // 依實際成交先後；結算平倉排最後
+  return { per, rows, cash: G.cash0 - rows.reduce((a, r) => a + r.price * r.qty + r.cost, 0), realized: sum("realized"), unreal: sum("unreal"), fees: sum("fees"), net: sum("net"),
+           nTrades: per.reduce((a, p) => a + p.S.trades.length, 0) };
+}
+function buyHold() { // 參考值：第一檔股票年初買進 1 張持有至今
+  const S = G.stocks[G.order[0]];
+  return { code: S.code, v: (priceOf(S) - S.bars[S.at[G.d0]].c) * 1000 };
 }
 
 /* ============================================================ UI 更新 */
 function colorize(el, v) { el.classList.toggle("pos", v > 0); el.classList.toggle("neg", v < 0); }
 function refresh() {
   const on = !!G && !G.done;
-  ["bBuy", "bSell", "bNext", "bN5", "bN20", "bStop"].forEach(id => $(id).disabled = !on);
+  ["bNext", "bN5", "bN20", "bStop"].forEach(id => $(id).disabled = !on);
+  $("bSwitch").disabled = !on; $("swCode").disabled = !on; $("swSel").disabled = !G;
+  updateSwitcher();
   if (G) {
-    const bar = G.bars[G.cur], s = settle(G.trades, bar.c, G.cfg);
-    $("bFlat").disabled = !on || !s.pos;
+    const bar = G.bars[G.cur], P = portfolio(), me = P.per.find(p => p.S.code === G.code);
+    const canTrade = on && !me.stale;
+    ["bBuy", "bSell"].forEach(id => $(id).disabled = !canTrade);
+    $("bFlat").disabled = !canTrade || !me.s.pos;
     $("bResult").hidden = !G.done;
-    $("title").textContent = `📈 ${G.code}${G.name ? " " + G.name : ""}　${G.year} 年　${bar.d}　收 ${fmt(bar.c, 2)}`;
-    $("status").textContent = `第 ${G.cur - G.start + 1} / ${G.end - G.start + 1} 個交易日`;
-    $("sPos").textContent = s.pos ? `${s.pos > 0 ? "多" : "空"} ${Math.abs(s.pos) / 1000} 張` : "空手";
-    $("sAvg").textContent = s.pos ? fmt(s.avg, 2) : "-";
-    $("sUn").textContent = fmt(s.unreal); colorize($("sUn"), s.unreal);
-    $("sRe").textContent = fmt(s.realized); colorize($("sRe"), s.realized);
-    $("sFee").textContent = fmt(s.fees);
-    $("sNet").textContent = fmt(s.net); colorize($("sNet"), s.net);
-  } else $("bFlat").disabled = true;
+    $("title").textContent = `📈 ${G.code}${G.name ? " " + G.name : ""}　${G.year} 年　${G.dates[G.day]}　收 ${fmt(bar.c, 2)}` +
+      (me.stale ? `（停牌，沿用 ${bar.d} 收盤）` : "");
+    $("status").textContent = `第 ${G.day - G.d0 + 1} / ${G.dN - G.d0 + 1} 個交易日`;
+    $("sCash").textContent = fmt(P.cash);
+    $("sPos").textContent = me.s.pos ? `${me.s.pos > 0 ? "多" : "空"} ${Math.abs(me.s.pos) / 1000} 張` : "空手";
+    $("sAvg").textContent = me.s.pos ? fmt(me.s.avg, 2) : "-";
+    $("sUn").textContent = fmt(P.unreal); colorize($("sUn"), P.unreal);
+    $("sRe").textContent = fmt(P.realized); colorize($("sRe"), P.realized);
+    $("sFee").textContent = fmt(P.fees);
+    $("sNet").textContent = fmt(P.net); colorize($("sNet"), P.net);
+  } else ["bBuy", "bSell", "bFlat"].forEach(id => $(id).disabled = true);
   draw();
 }
 
 function showResult() {
-  const last = G.bars[G.cur].c;
-  const f = settle(G.trades, last, G.cfg, true, G.bars[G.cur].d);
-  const bh = (last - G.bars[G.start].c) * 1000;
-  const rows = G.trades.map(t => `<tr><td>${esc(t.date)}</td><td>${t.qty > 0 ? "買進" : "賣出/放空"}</td>
+  const P = portfolio(true), bh = buyHold(), date = G.dates[G.day];
+  const all = G.order.flatMap(c => G.stocks[c].trades).sort((a, b) => a.date.localeCompare(b.date));
+  const rows = all.map(t => `<tr><td>${esc(t.date)}</td><td>${esc(t.code)}</td><td>${t.qty > 0 ? "買進" : "賣出/放空"}</td>
       <td>${Math.abs(t.qty) / 1000}</td><td>${fmt(t.price, 2)}</td></tr>`).join("");
+  const per = P.per.map(p => `<tr><td>${nameOf(p.S)}</td><td>${fmt(p.s.realized)}</td><td>${fmt(p.s.fees)}</td>
+      <td class="${p.s.net >= 0 ? "pos" : "neg"}">${fmt(p.s.net)}</td></tr>`).join("");
   $("resCard").innerHTML = `
     <h2>${G.early ? "練習已提前終止" : "練習結束"}</h2>
-    <div class="hint">${esc(G.code)}　${G.year} 年　${G.early ? "終止日" : "最後交易日"} ${G.bars[G.cur].d} 以收盤價 ${fmt(last, 2)} 自動平倉結算</div>
-    <div class="big ${f.net >= 0 ? "pos" : "neg"}">${f.net >= 0 ? "+" : ""}${fmt(f.net)} 元</div>
-    <table><tr><td>毛損益（含結算平倉）</td><td>${fmt(f.realized)}</td></tr>
-      <tr><td>手續費＋證交稅</td><td>${fmt(f.fees)}</td></tr>
-      <tr><td>交易次數（不含自動平倉）</td><td>${G.trades.length}</td></tr>
-      <tr><td>參考：年初買進1張持有至年底（未計成本）</td><td>${fmt(bh)}</td></tr></table>
-    ${rows ? `<h3>交易紀錄</h3><table><tr><th>日期</th><th>動作</th><th>張數</th><th>價格</th></tr>${rows}</table>` : ""}
+    <div class="hint">${G.year} 年　${G.early ? "終止日" : "最後交易日"} ${date} 以各股收盤價自動平倉結算（共 ${G.order.length} 檔）</div>
+    <div class="big ${P.net >= 0 ? "pos" : "neg"}">${P.net >= 0 ? "+" : ""}${fmt(P.net)} 元</div>
+    <table><tr><td>毛損益（含結算平倉）</td><td>${fmt(P.realized)}</td></tr>
+      <tr><td>手續費＋證交稅</td><td>${fmt(P.fees)}</td></tr>
+      <tr><td>交易次數（不含自動平倉）</td><td>${P.nTrades}</td></tr>
+      <tr><td>投入資金</td><td>${fmt(G.cash0)}（${fmt(G.cash0 / 10000, 2)} 萬元）</td></tr>
+      <tr><td>期末資金（全部平倉後）</td><td>${fmt(P.cash)}　報酬率 ${P.net >= 0 ? "+" : ""}${(P.net / G.cash0 * 100).toFixed(2)}%</td></tr>
+      <tr><td>參考：${esc(bh.code)} 年初買進1張持有至年底（未計成本）</td><td>${fmt(bh.v)}</td></tr></table>
+    <h3>各股票損益</h3>
+    <table><tr><th>股票</th><th>毛損益</th><th>費用</th><th>淨損益</th></tr>${per}</table>
+    ${rows ? `<h3>交易紀錄</h3><table><tr><th>日期</th><th>股票</th><th>動作</th><th>張數</th><th>價格</th></tr>${rows}</table>` : ""}
     <p id="pdfMsg" class="hint" style="min-height:1.4em"></p>
     <p style="text-align:right"><button id="resPdf" class="next">📄 匯出成果 PDF</button> <button id="resClose">關閉</button> <button id="resAgain">重新設定</button></p>`;
   $("result").style.display = "flex";
   $("resPdf").onclick = exportPdf;
   $("resClose").onclick = () => $("result").style.display = "none";
   $("resAgain").onclick = () => { $("result").style.display = "none"; $("setup").classList.remove("hidden"); resize(); };
+}
+
+/* ============================================================ 庫存查詢 */
+function renderInventory() {
+  const back = `<p><button type="button" class="helpBack next">← 返回練習</button></p>`;
+  const head = `<h1>📦 股票庫存查詢</h1>`;
+  if (!G) { $("invMain").innerHTML = head + `<p class="lead">尚未開始練習。</p>` + back; return; }
+  const P = portfolio(), held = P.per.filter(p => p.S.trades.length), idle = P.per.filter(p => !p.S.trades.length);
+  const cl = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+  const sg = v => (v > 0 ? "+" : "") + fmt(v);
+  let html = head + `<p class="lead">截至 ${esc(G.dates[G.day])}（第 ${G.day - G.d0 + 1} / ${G.dN - G.d0 + 1} 個交易日），損益以各股當日收盤價計算，已含手續費與證交稅。</p>`;
+  if (!held.length) html += `<p>目前尚未購買任何股票。</p>`;
+  else {
+    html += `<table><tr><th>股票</th><th class="r">持倉</th><th class="r">均價</th><th class="r">現價</th><th class="r">未實現</th>
+      <th class="r">已實現</th><th class="r">費用</th><th class="r">淨損益</th><th class="r">交易筆數</th><th></th></tr>` +
+      held.map(({ S, s, px, stale }) => `<tr><td>${nameOf(S)}${S.code === G.active ? " ◀" : ""}</td>
+        <td class="r">${s.pos ? `${s.pos > 0 ? "多" : "空"} ${Math.abs(s.pos) / 1000} 張` : "已平倉"}</td>
+        <td class="r">${s.pos ? fmt(s.avg, 2) : "-"}</td><td class="r">${fmt(px, 2)}${stale ? "（停牌）" : ""}</td>
+        <td class="r ${cl(s.unreal)}">${sg(s.unreal)}</td><td class="r ${cl(s.realized)}">${sg(s.realized)}</td>
+        <td class="r">${fmt(s.fees)}</td><td class="r ${cl(s.net)}">${sg(s.net)}</td><td class="r">${S.trades.length}</td>
+        <td><button type="button" data-code="${esc(S.code)}">查看圖表</button></td></tr>`).join("") +
+      `<tr><th>合計</th><th></th><th></th><th></th><th class="r ${cl(P.unreal)}">${sg(P.unreal)}</th><th class="r ${cl(P.realized)}">${sg(P.realized)}</th>
+        <th class="r">${fmt(P.fees)}</th><th class="r ${cl(P.net)}">${sg(P.net)}</th><th class="r">${P.nTrades}</th><th></th></tr></table>`;
+    html += `<h3>各股交易明細</h3>` + held.map(({ S, s }) => `<details><summary>${nameOf(S)}（${S.trades.length} 筆）</summary>
+      <table><tr><th>日期</th><th>動作</th><th class="r">張數</th><th class="r">價格</th><th class="r">成交後持倉</th><th class="r">本次損益</th><th class="r">費用</th></tr>` +
+      s.rows.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.act)}</td><td class="r">${Math.abs(r.qty) / 1000}</td><td class="r">${fmt(r.price, 2)}</td>
+        <td class="r">${r.after ? `${r.after > 0 ? "多" : "空"} ${Math.abs(r.after) / 1000}` : "空手"}</td>
+        <td class="r ${cl(r.gain)}">${r.closes ? sg(r.gain) : "—"}</td><td class="r">${fmt(r.cost)}</td></tr>`).join("") + `</table></details>`).join("");
+  }
+  if (idle.length) html += `<p class="lead">只看過、尚未交易：${idle.map(p => nameOf(p.S)).join("、")}</p>`;
+  $("invMain").innerHTML = html + back;
+}
+
+/* ============================================================ 資金帳查詢 */
+function renderCash() {
+  const back = `<p><button type="button" class="helpBack next">← 返回練習</button></p>`;
+  const head = `<h1>💰 資金與買賣紀錄</h1>`;
+  if (!G) { $("cashMain").innerHTML = head + `<p class="lead">尚未開始練習。</p>` + back; return; }
+  const P = portfolio(G.done), cl = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+  const sg = v => (v > 0 ? "+" : "") + fmt(v);
+  const mv = P.per.reduce((a, p) => a + p.s.pos * p.px, 0), equity = P.cash + mv, pnl = equity - G.cash0;
+  const held = P.per.filter(p => p.s.pos);
+  let bal = G.cash0;
+  const ledger = P.rows.map((r, i) => {
+    const flow = -r.price * r.qty - r.cost; bal += flow;
+    return `<tr><td class="r">${i + 1}</td><td>${esc(r.date)}</td><td>${esc(r.code)}</td><td>${esc(r.act)}</td>
+      <td class="r">${fmt(r.price, 2)}</td><td class="r">${Math.abs(r.qty) / 1000}</td><td class="r">${fmt(r.price * Math.abs(r.qty))}</td>
+      <td class="r">${fmt(r.cost)}</td><td class="r">${sg(flow)}</td><td class="r">${fmt(bal)}</td></tr>`;
+  }).join("");
+  $("cashMain").innerHTML = head +
+    `<p class="lead">截至 ${esc(G.dates[G.day])}。買進會扣除「成交金額＋費用」，賣出會加入「成交金額－費用－證交稅」；資金不足的買進不會成交。${G.done ? "（已含結算平倉）" : ""}</p>
+    <table><tr><td>投入資金</td><td class="r">${fmt(G.cash0)} 元（${fmt(G.cash0 / 10000, 2)} 萬元）</td></tr>
+      <tr><td>目前可用資金</td><td class="r"><b>${fmt(P.cash)} 元</b></td></tr>
+      <tr><td>持股市值（多單為正、空單為負）</td><td class="r">${sg(mv)} 元</td></tr>
+      <tr><td>總資產（可用資金＋持股市值）</td><td class="r"><b>${fmt(equity)} 元</b></td></tr>
+      <tr><td>總損益（已含未實現、已扣費用與稅）</td><td class="r ${cl(pnl)}"><b>${sg(pnl)} 元（${pnl >= 0 ? "+" : ""}${(pnl / G.cash0 * 100).toFixed(2)}%）</b></td></tr></table>
+    <h3>資金庫存（目前持股）</h3>` +
+    (held.length ? `<table><tr><th>股票</th><th class="r">持倉</th><th class="r">均價</th><th class="r">現價</th><th class="r">市值</th><th class="r">未實現</th></tr>` +
+      held.map(({ S, s, px }) => `<tr><td>${nameOf(S)}</td><td class="r">${s.pos > 0 ? "多" : "空"} ${Math.abs(s.pos) / 1000} 張</td>
+        <td class="r">${fmt(s.avg, 2)}</td><td class="r">${fmt(px, 2)}</td><td class="r">${sg(s.pos * px)}</td>
+        <td class="r ${cl(s.unreal)}">${sg(s.unreal)}</td></tr>`).join("") + `</table>` : `<p>目前沒有持股，資金全部是現金。</p>`) +
+    `<h3>買賣交易與資金變動</h3><table><tr><th class="r">序</th><th>日期</th><th>股票</th><th>動作</th><th class="r">價格</th><th class="r">張數</th>
+      <th class="r">成交金額</th><th class="r">費用＋稅</th><th class="r">現金變動</th><th class="r">資金餘額</th></tr>
+      <tr><td class="r">0</td><td colspan="8">初始資金</td><td class="r">${fmt(G.cash0)}</td></tr>${ledger}</table>` + back;
+}
+
+/* ---- 資金不足提示 ---- */
+let flashTimer = 0;
+function flash(msg) {
+  const el = $("flash"); el.textContent = msg; el.style.display = "block";
+  clearTimeout(flashTimer); flashTimer = setTimeout(() => el.style.display = "none", 4000);
 }
 
 /* ============================================================ 股票名稱 */
@@ -653,9 +1060,8 @@ const sgn = v => (v > 0 ? "+" : "") + fmt(v);
 const gcol = v => v > 0 ? "#c62828" : v < 0 ? "#15803d" : "#222"; // 台股慣例：紅賺綠賠
 
 function renderReport() {
-  const last = G.bars[G.cur], lastDate = last.d;
-  const f = settle(G.trades, last.c, G.cfg, true, lastDate);
-  const bh = (last.c - G.bars[G.start].c) * 1000;
+  const lastDate = G.dates[G.day];
+  const f = portfolio(true), bh = buyHold();
   const closes = f.rows.filter(r => r.closes);
   const wins = closes.filter(r => r.net > 0).length;
   const pages = [];
@@ -673,8 +1079,8 @@ function renderReport() {
   const hr = (yy, color = "#ccc") => { c.strokeStyle = color; c.lineWidth = 1.5; c.beginPath(); c.moveTo(PM, yy); c.lineTo(PW - PM, yy); c.stroke(); };
 
   // 欄位：[標題, 寬度, 對齊]
-  const cols = [["序", 45, "c"], ["日期", 130, "l"], ["動作", 190, "l"], ["價格", 95, "r"], ["張數", 60, "r"],
-                ["成交後持倉", 105, "r"], ["本次損益", 115, "r"], ["費用", 85, "r"], ["淨損益", 100, "r"]];
+  const cols = [["序", 40, "c"], ["日期", 120, "l"], ["股票", 80, "l"], ["動作", 170, "l"], ["價格", 90, "r"], ["張數", 65, "r"],
+                ["成交後持倉", 115, "r"], ["本次損益", 110, "r"], ["費用", 80, "r"], ["淨損益", 95, "r"]];
   const tableW = cols.reduce((a, k) => a + k[1], 0) + 0; // 其餘留白 → 累計欄吃剩下的寬度
   cols.push(["累計淨損益", PW - 2 * PM - tableW, "r"]);
   const RH = 44;
@@ -697,8 +1103,9 @@ function renderReport() {
   newPage();
   text("台股交易練習成果報告", PM, y + 40, { size: 46, bold: true }); y += 70;
   hr(y); y += 46;
-  const info = [["股票代碼", G.code], ["股票名稱", G.name || "（未取得）"], ["練習年份", `${G.year} 年`],
-    ["練習期間", `${G.bars[G.start].d} ～ ${lastDate}`], ["練習狀態", G.early ? `提前終止（原訂至 ${G.bars[G.end].d}）` : "完成全年"], ["手續費／證交稅", `${(G.cfg.fee * 100).toFixed(4)}% ／ ${(G.cfg.tax * 100).toFixed(2)}%`],
+  const info = [["練習股票", `${G.order.length} 檔（見下方各股損益）`], ["練習年份", `${G.year} 年`],
+    ["練習期間", `${G.dates[0]} ～ ${lastDate}`], ["練習狀態", G.early ? `提前終止（原訂至 ${G.dates[G.dN]}）` : "完成全年"],
+    ["手續費／證交稅", `${(G.cfg.fee * 100).toFixed(4)}% ／ ${(G.cfg.tax * 100).toFixed(2)}%`],
     ["報告產生時間", new Date().toLocaleString("zh-TW", { hour12: false })]];
   info.forEach(([k, v], i) => {
     const x = PM + (i % 2) * 540, yy = y + Math.floor(i / 2) * 46;
@@ -706,21 +1113,34 @@ function renderReport() {
   });
   y += Math.ceil(info.length / 2) * 46 + 14;
 
-  c.fillStyle = "#f6f8fa"; c.fillRect(PM, y, PW - 2 * PM, 250); c.strokeStyle = "#d0d7de"; c.strokeRect(PM, y, PW - 2 * PM, 250);
+  c.fillStyle = "#f6f8fa"; c.fillRect(PM, y, PW - 2 * PM, 290); c.strokeStyle = "#d0d7de"; c.strokeRect(PM, y, PW - 2 * PM, 290);
   text("最終損益（已扣手續費與證交稅）", PM + 30, y + 52, { size: 24, color: "#555" });
   text(`${sgn(f.net)} 元`, PM + 30, y + 130, { size: 64, bold: true, color: gcol(f.net) });
-  const kv = [["毛損益", sgn(f.realized)], ["手續費＋證交稅", fmt(f.fees)], ["交易筆數", `${G.trades.length}（另含結算平倉 ${f.rows.length - G.trades.length}）`],
-    ["平倉勝率", closes.length ? `${wins}/${closes.length}（${(wins / closes.length * 100).toFixed(0)}%）` : "—"]];
+  const kv = [["毛損益", sgn(f.realized)], ["手續費＋證交稅", fmt(f.fees)], ["交易筆數", `${f.nTrades}（另含結算平倉 ${f.rows.length - f.nTrades}）`],
+    ["平倉勝率", closes.length ? `${wins}/${closes.length}（${(wins / closes.length * 100).toFixed(0)}%）` : "—"],
+    ["投入資金", `${fmt(G.cash0 / 10000, 2)} 萬元`], ["期末資金／報酬率", `${fmt(f.cash)}（${f.net >= 0 ? "+" : ""}${(f.net / G.cash0 * 100).toFixed(2)}%）`]];
   kv.forEach(([k, v], i) => {
     const x = PM + 30 + (i % 2) * 540, yy = y + 185 + Math.floor(i / 2) * 40;
     text(k, x, yy, { size: 21, color: "#666" }); text(v, x + 190, yy, { size: 22, bold: true });
   });
-  y += 250 + 22;
-  text(`參考：年初收盤買進 1 張並持有至年底（不計成本）損益 ${sgn(bh)} 元`, PM, y + 10, { size: 21, color: "#666" });
+  y += 290 + 22;
+  text(`參考：${bh.code} 年初收盤買進 1 張並持有至年底（不計成本）損益 ${sgn(bh.v)} 元`, PM, y + 10, { size: 21, color: "#666" });
   y += 56;
 
+  /* --- 各股票損益 --- */
+  text("各股票損益", PM, y + 10, { size: 28, bold: true }); y += 44;
+  f.per.forEach(p => {
+    if (y + 40 > PH - 110) { footer(); newPage(); }
+    text(`${p.S.code}${p.S.name ? " " + p.S.name : ""}`, PM + 8, y, { size: 22 });
+    text(`毛損益 ${sgn(p.s.realized)}`, PM + 400, y, { size: 21, color: "#555" });
+    text(`費用 ${fmt(p.s.fees)}`, PM + 680, y, { size: 21, color: "#555" });
+    text(`淨損益 ${sgn(p.s.net)}`, PW - PM - 8, y, { size: 22, bold: true, color: gcol(p.s.net), align: "right" });
+    y += 38;
+  });
+  y += 22;
+
   /* --- 明細表 --- */
-  text("交易明細（依時間順序）", PM, y + 10, { size: 28, bold: true }); y += 36;
+  text("交易明細（依時間順序）", PM, y + 10, { size: 28, bold: true }); y += 48;
   if (!f.rows.length) { text("本次練習沒有任何交易。", PM, y + 40, { size: 24, color: "#666" }); y += 80; }
   else {
     header();
@@ -729,7 +1149,7 @@ function renderReport() {
       if (y + RH > PH - 110) { footer(); newPage(); header(); }
       cum += r.net;
       const buyish = r.qty > 0;
-      drawRow([String(i + 1), r.date, [r.act, buyish ? "#c62828" : "#15803d"], fmt(r.price, 2), String(Math.abs(r.qty) / 1000),
+      drawRow([String(i + 1), r.date, r.code, [r.act, buyish ? "#c62828" : "#15803d"], fmt(r.price, 2), String(Math.abs(r.qty) / 1000),
         r.after ? `${r.after > 0 ? "多" : "空"} ${Math.abs(r.after) / 1000}` : "空手",
         r.closes ? [sgn(r.gain), gcol(r.gain)] : "—", fmt(r.cost), [sgn(r.net), gcol(r.net)], [sgn(cum), gcol(cum)]],
         y + 10, { bg: i % 2 ? "#fafbfc" : null });
@@ -783,7 +1203,8 @@ async function exportPdf() {
       return { data, w: cvs.width, h: cvs.height };
     });
     const blob = makePdf(imgs);
-    const name = `台股練習_${G.code}${G.name ? G.name : ""}_${G.year}.pdf`.replace(/[\\/:*?"<>|\s]/g, "");
+    const label = G.order.length > 1 ? `${G.order[0]}等${G.order.length}檔` : G.code + (G.name || "");
+    const name = `台股練習_${label}_${G.year}.pdf`.replace(/[\\/:*?"<>|\s]/g, "");
     if (window.showSaveFilePicker) {
       try {
         // 瀏覽器無法在背景直接寫入資料夾；第一次請選「程式所在資料夾」，之後對話框會記住這個位置
@@ -829,6 +1250,7 @@ let raf = 0;
 function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }
 
 function paint() {
+  if (!W || !H) return; // 圖表被隱藏（如說明頁）時不繪製
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   if (!G) {
@@ -1028,7 +1450,7 @@ function readMa() {
 }
 function saveSettings() {
   store.set("tw-practice", JSON.stringify({
-    code: $("code").value, year: $("year").value, ma: readMa(), fee: $("fee").value, tax: $("tax").value,
+    code: $("code").value, year: $("year").value, cap: $("capital").value, ma: readMa(), fee: $("fee").value, tax: $("tax").value,
     i1: readInd(1), i2: readInd(2),
   }));
 }
@@ -1048,6 +1470,7 @@ $("btnTheme").onclick = () => setTheme(C === THEMES.dark ? "light" : "dark");
   }
   ["code", "fee", "tax"].forEach(k => { if (s[k] != null) $(k).value = s[k]; });
   if (s.year) $("year").value = s.year;
+  if (s.cap != null) $("capital").value = s.cap;
   buildInd(1, (s.i1 && s.i1.type) || "MACD", s.i1 && s.i1.params);
   buildInd(2, (s.i2 && s.i2.type) || "KD", s.i2 && s.i2.params);
   refresh(); resize();
@@ -1085,23 +1508,38 @@ $("bN20").onclick = () => move(20);
 $("bResult").onclick = showResult;
 $("bStop").onclick = stopEarly;
 /* ============================================================ 使用說明切換 */
-function toggleHelp(on = !document.body.classList.contains("help-mode")) {
-  document.body.classList.toggle("help-mode", on);
-  $("help").hidden = !on;
-  $("btnHelp").textContent = on ? "← 返回" : "📖 使用說明";
-  if (on) $("help").scrollTop = 0; else resize(); // 返回後圖表重新量尺寸並重繪
+const VIEWS = { cash: ["btnCash", "💰 資金帳"], inv: ["btnInv", "📦 庫存"], help: ["btnHelp", "📖 使用說明"], guide: ["btnGuide", "📈 指標說明"] };
+const curView = () => Object.keys(VIEWS).find(v => !$(v).hidden) || null;
+function showView(name) { // name: "help"｜"guide"｜null（回到練習）
+  document.body.classList.toggle("help-mode", !!name);
+  for (const v in VIEWS) {
+    $(v).hidden = v !== name;
+    $(VIEWS[v][0]).textContent = v === name ? "← 返回" : VIEWS[v][1];
+  }
+  if (name === "inv") renderInventory();
+  if (name === "cash") renderCash();
+  if (name) $(name).scrollTop = 0; else resize(); // 返回後圖表重新量尺寸並重繪
 }
-$("btnHelp").onclick = () => toggleHelp();
-document.querySelectorAll("#help .helpBack").forEach(b => b.onclick = () => toggleHelp(false));
-$("helpNav").addEventListener("click", e => {
+for (const v in VIEWS) $(VIEWS[v][0]).onclick = () => showView(curView() === v ? null : v);
+document.querySelectorAll(".doc .helpBack").forEach(b => b.onclick = () => showView(null));
+["inv", "cash"].forEach(id => $(id).addEventListener("click", e => {          // 庫存頁內容是動態產生的，用事件代理
+  if (e.target.closest(".helpBack")) return showView(null);
+  const b = e.target.closest("[data-code]");
+  if (b) { selectStock(b.dataset.code); showView(null); }
+}));
+$("swSel").onchange = e => selectStock(e.target.value);
+$("bSwitch").onclick = () => switchTo($("swCode").value);
+$("swCode").addEventListener("keydown", e => { if (e.key === "Enter") switchTo($("swCode").value); });
+document.querySelectorAll(".doc nav").forEach(nav => nav.addEventListener("click", e => {
   const a = e.target.closest("a[href^='#']"); if (!a) return;
   e.preventDefault();
-  const t = document.getElementById(a.getAttribute("href").slice(1)); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
-});
+  const t = document.getElementById(a.getAttribute("href").slice(1));
+  if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+}));
 
 document.addEventListener("keydown", e => {
   if (document.body.classList.contains("help-mode")) { // 說明頁中停用交易快捷鍵，Esc 返回
-    if (e.key === "Escape") toggleHelp(false);
+    if (e.key === "Escape") showView(null);
     return;
   }
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey) return;
