@@ -84,6 +84,7 @@
   @media (max-width:760px) { .doc .hwrap { grid-template-columns:1fr; } .doc nav { display:none; } }
   /* ---- 手機／窄螢幕：漢堡選單、全螢幕鍵 ---- */
   @supports (height:100dvh) { html, body { height:100dvh; } }
+  .brow { display:contents; } /* 電腦版：不影響原排版 */
   #btnMenu, #btnBack { display:none; }
   #menuBackdrop { position:fixed; inset:0; z-index:29; background:#0006; }
   #menuBackdrop[hidden], #menuPanel[hidden] { display:none; }
@@ -93,9 +94,6 @@
   #menuPanel .mgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   #menuPanel .mgrid > * { min-width:0; }
   #menuPanel button { padding:10px 8px; text-align:center; }
-  #menuPanel #swBox { grid-column:1 / -1; flex-wrap:nowrap; }
-  #menuPanel #swBox select { flex:1; min-width:0; }
-  #menuPanel #swBox input { flex:0 0 84px; }
   @media (max-width:760px), (max-height:500px) {
     #btnMenu { display:inline-block; font-size:18px; line-height:1; padding:6px 11px; }
     body.help-mode #btnBack { display:inline-block; }
@@ -105,11 +103,20 @@
     #status { font-size:11px; flex-basis:100%; order:9; margin-top:-2px; }
     #topbar button { padding:5px 10px; }
     #bottom { padding:6px 8px calc(6px + env(safe-area-inset-bottom)); gap:6px 8px; }
-    #bottom { font-size:13px; gap:6px; }
-    #bottom button { padding:7px 8px; white-space:nowrap; }
-    #bottom input[type=number] { width:48px !important; padding:5px 4px; }
-    #bottom kbd, #bottom > span { display:none; }
-    .stat { margin-left:0; flex-basis:100%; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; gap:12px; font-size:12px; padding-bottom:2px; }
+    /* 下方操作列：分成三排，各排可左右滑動，不佔太多畫面 */
+    #bottom { flex-direction:column; align-items:stretch; flex-wrap:nowrap; gap:4px; font-size:12px; }
+    .brow { display:flex; align-items:center; gap:6px; overflow-x:auto; flex-wrap:nowrap; white-space:nowrap;
+            scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .brow::-webkit-scrollbar { display:none; }
+    .brow > *, .brow .grp > * { flex:0 0 auto; }
+    .brow .grp { flex-wrap:nowrap; }
+    #rowTrade { order:1; } #rowStock { order:2; } .stat { order:3; }
+    #bottom button { padding:6px 9px; white-space:nowrap; }
+    #bottom input, #bottom select { padding:4px 5px; }
+    #bottom input[type=number] { width:44px !important; }
+    #swSel { max-width:130px; } #swCode { width:72px !important; }
+    #bottom kbd, .brow > span { display:none; }
+    .stat { margin-left:0; flex:0 0 auto; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; gap:12px; font-size:12px; padding-bottom:2px; }
     #setup { max-height:55vh; overflow:auto; }
     #result .card { padding:16px; }
     .doc { font-size:15px; }
@@ -137,7 +144,6 @@
 <div id="menuBackdrop" hidden></div>
 <div id="menuPanel" hidden>
   <div class="mtitle">功能</div><div class="mgrid" id="menuFeat"></div>
-  <div class="mtitle" style="margin-top:12px">練習操作</div><div class="mgrid" id="menuPlay"></div>
 </div>
 
 <div id="setup">
@@ -240,13 +246,13 @@
 </ul>
 <h3>手機操作與全螢幕</h3>
 <ul>
-  <li><b>漢堡選單 ☰</b>：手機（或橫放的窄螢幕）上，次要功能都收進右上角的「☰」選單，讓圖表有最大空間。選單分兩區：
+  <li><b>漢堡選單 ☰</b>：手機（或橫放的窄螢幕）上，次要功能收進右上角的「☰」選單：💰 資金帳、📦 庫存、📖 使用說明、📈 指標說明、亮暗色切換、⚙ 設定。點選任一功能後選單會自動收合；點選單外的空白處或按「✕」也能關閉。</li>
+  <li><b>下方操作列不放進選單</b>，改成三排緊湊排列，每一排都可以<b>左右滑動</b>查看被藏起來的部分：
     <ul>
-      <li><b>功能</b>：💰 資金帳、📦 庫存、📖 使用說明、📈 指標說明、亮暗色切換、⚙ 設定。</li>
-      <li><b>練習操作</b>：換股（股票選單與代碼欄）、+5日、+20日、⏹ 終止練習、成果／PDF。</li>
-    </ul>
-    點選任一功能後選單會自動收合；點選單外的空白處或按「✕」也能關閉。</li>
-  <li>畫面下方固定保留最常用的操作：張數、買進、賣出／放空、平倉、下一日，以及可左右滑動的損益統計列。</li>
+      <li>第一排：張數、買進、賣出／放空、平倉、下一日、+5日、+20日、⏹ 終止練習（練習結束後會多出「成果／PDF」）。</li>
+      <li>第二排：股票下拉選單、其他代碼欄與「換股」。</li>
+      <li>第三排：可用資金與各項損益統計。</li>
+    </ul></li>
   <li>在手機上開啟任何說明、庫存或資金帳頁面時，右上角會出現「<b>← 返回</b>」，一鍵回到練習。</li>
   <li><b>全螢幕 ⛶</b>：右上角的「⛶」按鈕可切換全螢幕（再按一次離開）。電腦與 Android 瀏覽器都支援；<b>iPhone 的 Safari 不支援網頁全螢幕</b>，會出現提示，建議改用「分享 → 加入主畫面」，從主畫面圖示開啟就會是全螢幕。</li>
   <li>圖表可用右上角的「＋」「－」「半年」縮放，手指在圖上左右拖曳可平移，點按圖上位置會顯示該日數值。</li>
@@ -613,9 +619,12 @@
 <div id="inv" class="doc" hidden><div class="hwrap" style="grid-template-columns:1fr"><main id="invMain"></main></div></div>
 
 <div id="bottom">
+  <div class="brow" id="rowStock">
   <div class="grp" id="swBox"><label>股票</label><select id="swSel" title="切換已查看過的股票（● 表示已有交易）"></select>
     <input id="swCode" type="text" placeholder="其他代碼" title="輸入其他股票代碼後按「換股」，即可在目前日期買進該股" style="width:84px">
     <button id="bSwitch" title="載入並切換到輸入的股票">換股</button></div>
+  </div>
+  <div class="brow" id="rowTrade">
   <div class="grp"><label>張數</label><input id="lots" type="number" min="1" value="1" style="width:60px"></div>
   <button id="bBuy" class="buy">買進 <kbd>B</kbd></button>
   <button id="bSell" class="sell">賣出／放空 <kbd>S</kbd></button>
@@ -626,6 +635,7 @@
   <button id="bN20">+20日</button>
   <button id="bStop" title="立即以今天收盤價平倉並結算">⏹ 終止練習</button>
   <button id="bResult" hidden>📄 成果／PDF</button>
+  </div>
   <div class="stat">
     <div><span>可用資金</span> <b id="sCash">-</b></div>
     <div><span>本檔持倉</span> <b id="sPos">-</b></div>
@@ -1611,8 +1621,7 @@ document.addEventListener("keydown", e => {
 /* ============================================================ 手機：漢堡選單與全螢幕 */
 // 窄螢幕時，把次要按鈕搬進漢堡選單（保留原本的 id 與事件）；寬螢幕時搬回原位。
 const compactMQ = matchMedia("(max-width: 760px), (max-height: 500px)");
-const MENU_ITEMS = [["menuFeat", ["btnCash", "btnInv", "btnHelp", "btnGuide", "btnTheme", "btnSetup"]],
-                    ["menuPlay", ["swBox", "bN5", "bN20", "bStop", "bResult"]]];
+const MENU_ITEMS = [["menuFeat", ["btnCash", "btnInv", "btnHelp", "btnGuide", "btnTheme", "btnSetup"]]];
 const anchors = {};
 function placeMenuItems() {
   for (const [boxId, ids] of MENU_ITEMS) for (const id of ids) {
