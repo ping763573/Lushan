@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>台股交易練習</title>
 <style>
   :root { --bg:#14171c; --panel:#1c2027; --line:#2c323c; --txt:#d8dde6; --dim:#8b93a1; --btn:#262b34;
@@ -82,19 +82,62 @@
   .doc td button { padding:2px 8px; white-space:nowrap; }
   .doc td.r { white-space:nowrap; }
   @media (max-width:760px) { .doc .hwrap { grid-template-columns:1fr; } .doc nav { display:none; } }
+  /* ---- 手機／窄螢幕：漢堡選單、全螢幕鍵 ---- */
+  @supports (height:100dvh) { html, body { height:100dvh; } }
+  #btnMenu, #btnBack { display:none; }
+  #menuBackdrop { position:fixed; inset:0; z-index:29; background:#0006; }
+  #menuBackdrop[hidden], #menuPanel[hidden] { display:none; }
+  #menuPanel { position:fixed; left:8px; right:8px; z-index:30; background:var(--panel); border:1px solid var(--line);
+               border-radius:12px; padding:10px; box-shadow:0 10px 30px #0008; overflow:auto; }
+  #menuPanel .mtitle { color:var(--dim); font-size:12px; margin:6px 2px; }
+  #menuPanel .mgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #menuPanel .mgrid > * { min-width:0; }
+  #menuPanel button { padding:10px 8px; text-align:center; }
+  #menuPanel #swBox { grid-column:1 / -1; flex-wrap:nowrap; }
+  #menuPanel #swBox select { flex:1; min-width:0; }
+  #menuPanel #swBox input { flex:0 0 84px; }
+  @media (max-width:760px), (max-height:500px) {
+    #btnMenu { display:inline-block; font-size:18px; line-height:1; padding:6px 11px; }
+    body.help-mode #btnBack { display:inline-block; }
+    #btnFull .lbl { display:none; }
+    #topbar { gap:6px; padding:4px 8px; }
+    #title { font-size:13px; flex:1 1 0; min-width:0; }
+    #status { font-size:11px; flex-basis:100%; order:9; margin-top:-2px; }
+    #topbar button { padding:5px 10px; }
+    #bottom { padding:6px 8px calc(6px + env(safe-area-inset-bottom)); gap:6px 8px; }
+    #bottom { font-size:13px; gap:6px; }
+    #bottom button { padding:7px 8px; white-space:nowrap; }
+    #bottom input[type=number] { width:48px !important; padding:5px 4px; }
+    #bottom kbd, #bottom > span { display:none; }
+    .stat { margin-left:0; flex-basis:100%; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; gap:12px; font-size:12px; padding-bottom:2px; }
+    #setup { max-height:55vh; overflow:auto; }
+    #result .card { padding:16px; }
+    .doc { font-size:15px; }
+    #flash { bottom:110px !important; }
+  }
+  @media (max-height:500px) { #status { display:none; } }
 </style>
+
 </head>
 <body>
 
 <div id="topbar">
   <div id="title">📈 台股交易練習</div>
   <div id="status"></div>
+  <button id="btnBack" title="返回練習">← 返回</button>
   <button id="btnCash" title="查詢資金餘額與買賣交易紀錄">💰 資金帳</button>
   <button id="btnInv" title="查詢目前所有已購買股票的資訊">📦 庫存</button>
   <button id="btnHelp" title="開啟／關閉使用說明">📖 使用說明</button>
   <button id="btnGuide" title="開啟／關閉技術指標運用說明">📈 指標說明</button>
   <button id="btnTheme" title="切換暗色／亮色">☀ 亮色</button>
   <button id="btnSetup">⚙ 設定</button>
+  <button id="btnFull" title="切換全螢幕"><span>⛶</span><span class="lbl"> 全螢幕</span></button>
+  <button id="btnMenu" aria-label="選單" aria-expanded="false">☰</button>
+</div>
+<div id="menuBackdrop" hidden></div>
+<div id="menuPanel" hidden>
+  <div class="mtitle">功能</div><div class="mgrid" id="menuFeat"></div>
+  <div class="mtitle" style="margin-top:12px">練習操作</div><div class="mgrid" id="menuPlay"></div>
 </div>
 
 <div id="setup">
@@ -194,6 +237,20 @@
   <li><b>買賣標記</b>：買進＝紅色向上三角形，賣出／放空＝綠色向下三角形，標在成交那一天。</li>
   <li><b>圖表只顯示到「今天」為止</b>，看不到未來資料。</li>
   <li>每個圖區左上角有資訊：價格區顯示日期、開高低收、漲跌幅與各均線值；其他區顯示成交量與指標值。</li>
+</ul>
+<h3>手機操作與全螢幕</h3>
+<ul>
+  <li><b>漢堡選單 ☰</b>：手機（或橫放的窄螢幕）上，次要功能都收進右上角的「☰」選單，讓圖表有最大空間。選單分兩區：
+    <ul>
+      <li><b>功能</b>：💰 資金帳、📦 庫存、📖 使用說明、📈 指標說明、亮暗色切換、⚙ 設定。</li>
+      <li><b>練習操作</b>：換股（股票選單與代碼欄）、+5日、+20日、⏹ 終止練習、成果／PDF。</li>
+    </ul>
+    點選任一功能後選單會自動收合；點選單外的空白處或按「✕」也能關閉。</li>
+  <li>畫面下方固定保留最常用的操作：張數、買進、賣出／放空、平倉、下一日，以及可左右滑動的損益統計列。</li>
+  <li>在手機上開啟任何說明、庫存或資金帳頁面時，右上角會出現「<b>← 返回</b>」，一鍵回到練習。</li>
+  <li><b>全螢幕 ⛶</b>：右上角的「⛶」按鈕可切換全螢幕（再按一次離開）。電腦與 Android 瀏覽器都支援；<b>iPhone 的 Safari 不支援網頁全螢幕</b>，會出現提示，建議改用「分享 → 加入主畫面」，從主畫面圖示開啟就會是全螢幕。</li>
+  <li>圖表可用右上角的「＋」「－」「半年」縮放，手指在圖上左右拖曳可平移，點按圖上位置會顯示該日數值。</li>
+  <li>電腦版畫面不變，按鈕仍排在上方列；視窗縮小到手機寬度時會自動切換成選單版面，放大後自動還原。</li>
 </ul>
 <h3>縮放與移動</h3>
 <table>
@@ -556,7 +613,7 @@
 <div id="inv" class="doc" hidden><div class="hwrap" style="grid-template-columns:1fr"><main id="invMain"></main></div></div>
 
 <div id="bottom">
-  <div class="grp"><label>股票</label><select id="swSel" title="切換已查看過的股票（● 表示已有交易）"></select>
+  <div class="grp" id="swBox"><label>股票</label><select id="swSel" title="切換已查看過的股票（● 表示已有交易）"></select>
     <input id="swCode" type="text" placeholder="其他代碼" title="輸入其他股票代碼後按「換股」，即可在目前日期買進該股" style="width:84px">
     <button id="bSwitch" title="載入並切換到輸入的股票">換股</button></div>
   <div class="grp"><label>張數</label><input id="lots" type="number" min="1" value="1" style="width:60px"></div>
@@ -848,7 +905,7 @@ async function switchTo(code) {
     if (G !== g) return;                       // 載入期間已重新開始練習
     if (S.at[g.day] < 0) throw new Error(`${code} 在 ${g.dates[g.day]} 以前沒有交易資料（尚未上市？）`);
     addStock(S); g.active = code; syncActive(); refresh();
-    $("swCode").value = "";
+    $("swCode").value = ""; closeMenu();
   } catch (e) { $("status").textContent = "⚠ " + e.message; alert(e.message); }
   finally { btn.disabled = !(G && !G.done); }
 }
@@ -1034,8 +1091,8 @@ function renderCash() {
 
 /* ---- 資金不足提示 ---- */
 let flashTimer = 0;
-function flash(msg) {
-  const el = $("flash"); el.textContent = msg; el.style.display = "block";
+function flash(msg, bg = "#c62828") {
+  const el = $("flash"); el.textContent = msg; el.style.background = bg; el.style.display = "block";
   clearTimeout(flashTimer); flashTimer = setTimeout(() => el.style.display = "none", 4000);
 }
 
@@ -1527,7 +1584,7 @@ document.querySelectorAll(".doc .helpBack").forEach(b => b.onclick = () => showV
   const b = e.target.closest("[data-code]");
   if (b) { selectStock(b.dataset.code); showView(null); }
 }));
-$("swSel").onchange = e => selectStock(e.target.value);
+$("swSel").onchange = e => { selectStock(e.target.value); closeMenu(); };
 $("bSwitch").onclick = () => switchTo($("swCode").value);
 $("swCode").addEventListener("keydown", e => { if (e.key === "Enter") switchTo($("swCode").value); });
 document.querySelectorAll(".doc nav").forEach(nav => nav.addEventListener("click", e => {
@@ -1538,6 +1595,7 @@ document.querySelectorAll(".doc nav").forEach(nav => nav.addEventListener("click
 }));
 
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("menuPanel").hidden) { closeMenu(); return; }
   if (document.body.classList.contains("help-mode")) { // 說明頁中停用交易快捷鍵，Esc 返回
     if (e.key === "Escape") showView(null);
     return;
@@ -1549,6 +1607,57 @@ document.addEventListener("keydown", e => {
   else if (k === "s") trade(-1);
   else if (k === "f") flatten();
 });
+
+/* ============================================================ 手機：漢堡選單與全螢幕 */
+// 窄螢幕時，把次要按鈕搬進漢堡選單（保留原本的 id 與事件）；寬螢幕時搬回原位。
+const compactMQ = matchMedia("(max-width: 760px), (max-height: 500px)");
+const MENU_ITEMS = [["menuFeat", ["btnCash", "btnInv", "btnHelp", "btnGuide", "btnTheme", "btnSetup"]],
+                    ["menuPlay", ["swBox", "bN5", "bN20", "bStop", "bResult"]]];
+const anchors = {};
+function placeMenuItems() {
+  for (const [boxId, ids] of MENU_ITEMS) for (const id of ids) {
+    const el = $(id);
+    if (compactMQ.matches) {
+      if (!anchors[id]) { anchors[id] = document.createComment(id); el.before(anchors[id]); }
+      $(boxId).appendChild(el);
+    } else if (anchors[id]) { anchors[id].replaceWith(el); delete anchors[id]; }
+  }
+  if (!compactMQ.matches) closeMenu();
+}
+function openMenu() {
+  const p = $("menuPanel");
+  p.style.top = ($("topbar").getBoundingClientRect().bottom + 4) + "px";
+  p.style.maxHeight = `calc(100dvh - ${p.style.top} - 8px)`;
+  p.hidden = $("menuBackdrop").hidden = false;
+  $("btnMenu").setAttribute("aria-expanded", "true"); $("btnMenu").textContent = "✕";
+}
+function closeMenu() {
+  $("menuPanel").hidden = $("menuBackdrop").hidden = true;
+  $("btnMenu").setAttribute("aria-expanded", "false"); $("btnMenu").textContent = "☰";
+}
+$("btnMenu").onclick = () => $("menuPanel").hidden ? openMenu() : closeMenu();
+$("menuBackdrop").onclick = closeMenu;
+$("menuPanel").addEventListener("click", e => { if (e.target.closest("button")) closeMenu(); }); // 點選功能後自動收合
+$("btnBack").onclick = () => showView(null);
+compactMQ.addEventListener("change", placeMenuItems);
+placeMenuItems();
+
+/* 全螢幕切換（iPhone Safari 不支援網頁全螢幕，會提示改用「加入主畫面」） */
+const fsRoot = document.documentElement;
+const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function refreshFullBtn() { $("btnFull").querySelector(".lbl").textContent = fsActive() ? " 離開全螢幕" : " 全螢幕"; }
+function toggleFull() {
+  const req = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  const warn = () => flash("此瀏覽器不支援網頁全螢幕（iPhone 請用 Safari「分享 → 加入主畫面」後開啟）", "#37474f");
+  if (!req) return warn();
+  try {
+    const r = fsActive() ? exit.call(document) : req.call(fsRoot);
+    if (r && r.catch) r.catch(warn);
+  } catch { warn(); }
+}
+$("btnFull").onclick = toggleFull;
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, refreshFullBtn));
 </script>
 </body>
 </html>
