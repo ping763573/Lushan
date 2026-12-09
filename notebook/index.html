@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Gemini Notebook 教學指南｜AI 輔助教材製作實務（2026 完整版）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Bauhaus style palette & tokens */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --surface-white: #ffffff;
+
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans TC', 'Space Grotesk', sans-serif;
+      --font-body: 'Noto Sans TC', 'Inter', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans TC', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --border-light: 1px solid var(--outline-variant);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      --positive: #156e3f;
+      --on-positive: #ffffff;
+      --focus: #0055ff;
+      --focus-ring: 3px solid var(--focus);
+
+      /* Type scale */
+      --display-size: clamp(1.85rem, 1.3rem + 2.4vw, 3.25rem);
+      --headline-size: clamp(1.35rem, 1.1rem + 1.1vw, 2rem);
+      --subhead-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.18vw, 1.05rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+    :focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Main Container */
+    .page-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      min-height: 100dvh;
+    }
+
+    /* Fullscreen Mode Enhancements */
+    :fullscreen .page-grid,
+    :-webkit-full-screen .page-grid {
+      max-width: 100%;
+      width: 100%;
+      height: 100dvh;
+      padding: var(--space-md) var(--space-xl);
+      background-color: var(--background);
+      overflow-y: auto;
+    }
+
+    /* Top Header */
+    .deck-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule-heavy);
+    }
+    .brand-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-tag {
+      display: inline-block;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      letter-spacing: 0.05em;
+    }
+    .brand-tag--orientation {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-white);
+      color: var(--on-surface);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn--primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn--blue:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--red {
+      background: var(--secondary);
+      color: #ffffff;
+    }
+
+    /* Slide Index Strip (12 slides) */
+    .slide-nav-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .slide-rail {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .slide-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      min-height: 44px;
+      padding: 4px 6px;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .slide-pill:hover {
+      background: var(--surface-container-high);
+      transform: translateY(-2px);
+    }
+    .slide-pill.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+      font-weight: 700;
+    }
+    .slide-pill__num {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .slide-pill__name {
+      font-size: 0.74rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border: var(--border-medium);
+      background: var(--surface-white);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--tertiary);
+      width: 8.33%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Main Slide Stage */
+    .deck-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .slide {
+      display: none;
+      border: var(--border-thick);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-white);
+      padding: var(--space-lg) var(--space-xl);
+      position: relative;
+      flex: 1;
+    }
+    .slide.is-visible {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: slideEnter var(--dur-short) var(--ease-out) both;
+    }
+    .deck-stage.is-overview .slide {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .slide--accent-yellow { border-top: 10px solid var(--primary-container); }
+    .slide--accent-blue   { border-top: 10px solid var(--tertiary); }
+    .slide--accent-red    { border-top: 10px solid var(--secondary); }
+    .slide--accent-black  { border-top: 10px solid var(--primary); }
+
+    .slide-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-medium);
+    }
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .kicker--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .kicker--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .kicker--red {
+      background: var(--secondary);
+      color: #ffffff;
+    }
+    .slide-time {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    /* Headlines & Typography */
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .slide-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.18;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .slide-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 78ch;
+      margin: 0 0 var(--space-md) 0;
+    }
+    mark.hl {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+    }
+    p { margin: 0 0 var(--space-sm) 0; }
+    p:last-child { margin-bottom: 0; }
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Desktop Landscape Grids */
+    .grid-2-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .b-block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .b-block--white { background: var(--surface-white); }
+    .b-block--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .b-block--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .b-block--black {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .b-block--red-edge { border-left: 8px solid var(--secondary); }
+    .b-block--blue-edge { border-left: 8px solid var(--tertiary); }
+
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .b-block--blue .figure-label,
+    .b-block--black .figure-label {
+      color: var(--on-primary);
+      opacity: 0.9;
+    }
+
+    /* Pill Tags for Studio Features */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: var(--space-xs);
+    }
+    .chip-tag {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border: var(--border-medium);
+      background: var(--surface-white);
+    }
+    .chip-tag--new {
+      background: var(--primary-container);
+    }
+
+    /* Tables */
+    .b-table-wrap {
+      overflow-x: auto;
+      border: var(--border-thick);
+      background: var(--surface-white);
+    }
+    table.b-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+    .b-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--border-thick);
+    }
+    .b-table td {
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--border-light);
+      vertical-align: top;
+    }
+    .b-table tr:last-child td { border-bottom: 0; }
+    .num-col {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Workflow Flow Steps */
+    .flow-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-block: var(--space-md);
+    }
+    .flow-step {
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .flow-step__num {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2px var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Segmented Tabs */
+    .seg-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .seg-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    .seg-btn:hover { background: var(--surface-container-high); }
+    .seg-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    /* Timeline Bar */
+    .timeline-bar {
+      display: grid;
+      grid-template-columns: 15fr 10fr 35fr 40fr 10fr 25fr 30fr 15fr;
+      gap: 3px;
+      border: var(--border-thick);
+      background: var(--outline);
+      margin-bottom: var(--space-md);
+    }
+    .tl-seg {
+      min-height: 52px;
+      border: 0;
+      padding: 4px;
+      background: var(--surface-white);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .tl-seg:hover { background: var(--surface-container-high); }
+    .tl-seg.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tl-seg--lab { background: var(--surface-container-low); }
+    .tl-seg--break { background: var(--surface-container-high); }
+
+    /* Form Controls */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+    .b-input {
+      width: 100%;
+      min-height: 42px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-white);
+      font-size: var(--body-size);
+    }
+
+    /* Prompt & URL Box */
+    .prompt-box {
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      font-family: var(--font-body);
+      white-space: pre-wrap;
+      line-height: 1.55;
+      margin-bottom: var(--space-sm);
+      font-size: 0.93rem;
+    }
+    .url-box {
+      border: var(--border-medium);
+      background: var(--surface-white);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      word-break: break-all;
+      margin-block: var(--space-xs);
+    }
+    .copy-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--positive);
+    }
+    .inline-error {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--error);
+    }
+
+    /* Checklist & Quiz */
+    .check-list {
+      display: grid;
+      gap: var(--space-xs);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      background: var(--surface-white);
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .check-item.is-done { background: var(--primary-container); }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .quiz-card {
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      margin-bottom: var(--space-sm);
+    }
+    .quiz-opts {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 42px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      background: var(--surface-white);
+      text-align: left;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .quiz-opt:hover { background: var(--surface-container-high); }
+    .quiz-opt.is-correct { background: var(--positive); color: var(--on-positive); font-weight: 700; }
+    .quiz-opt.is-wrong { background: var(--error); color: var(--on-error); }
+
+    .ratio-bar {
+      display: flex;
+      height: 34px;
+      border: var(--border-thick);
+      overflow: hidden;
+      margin-block: var(--space-xs);
+    }
+    .ratio-seg-mem {
+      background: var(--primary);
+      color: var(--on-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .ratio-seg-inf {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .deck-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--rule-heavy);
+    }
+    .footer-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .nav-pair {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* ============================================================
+       RESPONSIVE ORIENTATION & DEVICE ADAPTATION
+       - Desktop / Tablet Landscape: 橫式投影片寬幅網格播放
+       - Mobile Portrait: 手機直式單欄垂直流暢播放 + 觸控滑動切換
+       ============================================================ */
+    @media (max-width: 1140px) {
+      .slide-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    /* 手機直式模式專屬最佳化 (Portrait Mode on Mobile) */
+    @media (max-width: 768px) and (orientation: portrait), (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-sm);
+      }
+      .deck-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-xs);
+      }
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: var(--space-xs);
+      }
+      .header-actions .btn {
+        padding: 4px 8px;
+        font-size: 0.72rem;
+      }
+
+      /* 直式模式下改為橫向可滑動單列目錄，不佔據垂直高度 */
+      .slide-rail {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: var(--space-xs);
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .slide-pill {
+        flex: 0 0 105px;
+        scroll-snap-align: start;
+      }
+
+      /* 直式投影片卡片：垂直堆疊、舒適閱讀留白 */
+      .slide {
+        padding: var(--space-md);
+        box-shadow: var(--offset-shadow-sm);
+      }
+      .slide.is-visible {
+        justify-content: flex-start;
+      }
+      .grid-2-asym,
+      .grid-2-equal,
+      .grid-3,
+      .grid-4,
+      .flow-row,
+      .field-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: var(--space-md);
+      }
+      .timeline-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .b-block {
+        padding: var(--space-md);
+      }
+      .deck-footer {
+        position: sticky;
+        bottom: 0;
+        background: var(--background);
+        padding-block: var(--space-xs);
+        z-index: 20;
+      }
+      .nav-pair {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .footer-meta {
+        display: none;
+      }
+    }
+
+    /* 手機橫式模式 (Landscape on Mobile) */
+    @media (max-height: 540px) and (orientation: landscape) {
+      .page-grid { padding: var(--space-xs) var(--space-md); gap: var(--space-xs); }
+      .slide { padding: var(--space-md); }
+      .slide-rail { display: flex; overflow-x: auto; }
+      .slide-pill { flex: 0 0 110px; min-height: 36px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid" id="app-root">
+
+    <!-- Top Header -->
+    <header class="deck-header">
+      <div class="brand-cluster">
+        <span class="brand-tag">WORKSHOP SLIDES · 2026</span>
+        <h1 class="brand-title">Gemini Notebook 教學指南</h1>
+        <span class="brand-tag brand-tag--orientation" id="orientation-badge">偵測裝置版面中</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn--blue" id="btn-fullscreen" onclick="toggleFullscreen()" title="快捷鍵：F">⛶ 全螢幕切換</button>
+        <button type="button" class="btn btn--primary" id="btn-mode-toggle" onclick="toggleViewMode()">切換：全覽捲動</button>
+        <span class="brand-tag" id="slide-counter-badge">01 / 12</span>
+      </div>
+    </header>
+
+    <!-- Slide Navigation Rail + Progress -->
+    <nav class="slide-nav-wrap" aria-label="投影片目錄">
+      <div class="slide-rail" id="slide-rail">
+        <button type="button" class="slide-pill is-active" data-slide="0" onclick="goToSlide(0)">
+          <span class="slide-pill__num">01</span>
+          <span class="slide-pill__name">課程總覽</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="1" onclick="goToSlide(1)">
+          <span class="slide-pill__num">02</span>
+          <span class="slide-pill__name">配速與認知</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="2" onclick="goToSlide(2)">
+          <span class="slide-pill__num">03</span>
+          <span class="slide-pill__name">能力與限制</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="3" onclick="goToSlide(3)">
+          <span class="slide-pill__num">04</span>
+          <span class="slide-pill__name">安裝與網址</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="4" onclick="goToSlide(4)">
+          <span class="slide-pill__num">05</span>
+          <span class="slide-pill__name">2026 新功能</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="5" onclick="goToSlide(5)">
+          <span class="slide-pill__num">06</span>
+          <span class="slide-pill__name">網頁與儀表板</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="6" onclick="goToSlide(6)">
+          <span class="slide-pill__num">07</span>
+          <span class="slide-pill__name">實作1：提問</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="7" onclick="goToSlide(7)">
+          <span class="slide-pill__num">08</span>
+          <span class="slide-pill__name">實作2：架構</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="8" onclick="goToSlide(8)">
+          <span class="slide-pill__num">09</span>
+          <span class="slide-pill__name">實作2：指令</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="9" onclick="goToSlide(9)">
+          <span class="slide-pill__num">10</span>
+          <span class="slide-pill__name">實作3：命題</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="10" onclick="goToSlide(10)">
+          <span class="slide-pill__num">11</span>
+          <span class="slide-pill__name">實作4：整合</span>
+        </button>
+        <button type="button" class="slide-pill" data-slide="11" onclick="goToSlide(11)">
+          <span class="slide-pill__num">12</span>
+          <span class="slide-pill__name">查核與作業</span>
+        </button>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </nav>
+
+    <!-- Main Slide Deck Stage -->
+    <main class="deck-stage" id="deck-stage">
+
+      <!-- SLIDE 01: COVER & THESIS -->
+      <section class="slide slide--accent-yellow is-visible" id="slide-0" aria-labelledby="s0-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker kicker--yellow">SLIDE 01 · 工作坊開場</span>
+            <span class="slide-time">講師：方誠 ｜ 上課日期：2026／12／04 ｜ 時長：3 小時</span>
+          </div>
+
+          <h2 class="display-title" id="s0-title">從資料到文本：<br><mark class="hl">Gemini Notebook</mark> 教學指南</h2>
+          <p class="slide-lede">核心原則：<strong>「AI 加速，老師把關」</strong>。Google 已於 2026 年 7 月正式將 NotebookLM 整併更名為 <strong>Gemini Notebook</strong>，結合來源分類記事、1 分鐘精簡影片、互動式報告與對話生成互動網頁／儀表板，打造全能教學工作台。</p>
+
+          <div class="flow-row">
+            <div class="flow-step">
+              <span class="flow-step__num">STEP 01 · 人機協作起點</span>
+              <h3>提供資料與目標</h3>
+              <p><strong>人：</strong>設定目標、提供已授權教材（PDF、EPUB、網頁、手機錄音與拍照入庫），建立來源分類。</p>
+            </div>
+            <div class="flow-step">
+              <span class="flow-step__num">STEP 02 · AI 加速產出</span>
+              <h3>AI 產出初稿</h3>
+              <p><strong>AI：</strong>整理資料、生成講義初稿、改寫風格、轉換格式（互動式報告、1 分鐘精簡影片、互動網頁）。</p>
+            </div>
+            <div class="flow-step">
+              <span class="flow-step__num">STEP 03 · 專業檢核</span>
+              <h3>人查核修正</h3>
+              <p><strong>人：</strong>點擊來源引用編號對照原文核對數據與名詞；不滿意就調整指令，再來一輪。</p>
+            </div>
+            <div class="flow-step b-block--yellow">
+              <span class="flow-step__num">STEP 04 · 教學負責</span>
+              <h3>老師定稿負責</h3>
+              <p><strong>人：</strong>判斷品質並對最終成果負責，匯出為 PPTX 簡報、DOCX 講義、試題卷或互動網頁。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-block b-block--black">
+          <div class="grid-2-equal" style="gap: var(--space-md);">
+            <div>
+              <div class="figure-label">第一次課程：從資料到文本（今日重點）</div>
+              <strong>實作 1 提問 → 實作 2 建立文本 → 實作 3 命題 → 實作 4 資料擴充與整合</strong>
+            </div>
+            <div>
+              <div class="figure-label">第二次課程：從文本到多媒體教材</div>
+              <strong>實作 5 教學腳本 → 實作 6 簡報 → 實作 7 語音與影片（1 分鐘精簡／解說片）</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: SCHEDULE & COGNITIVE MAPPING -->
+      <section class="slide slide--accent-blue" id="slide-1" aria-labelledby="s1-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker kicker--blue">SLIDE 02 · 課程架構與配速</span>
+            <span class="slide-time">第一次課程 0:00 – 3:00 ｜ 點擊時間軸區塊查看細節</span>
+          </div>
+
+          <h2 class="slide-title" id="s1-title">三小時緊湊實作，對應從「感知」到「反思」的教學認知</h2>
+          <p class="slide-lede">第一次課程聚焦文本建立與檢核（實作 1 至 4），第二次課程則延伸至多媒體教學腳本、簡報與影音合成（實作 5 至 7）。</p>
+
+          <div class="timeline-bar" role="tablist" aria-label="課程時間軸">
+            <button type="button" class="tl-seg is-active" onclick="selectSchedule(0)">開場<br>0:00–0:15</button>
+            <button type="button" class="tl-seg" onclick="selectSchedule(1)">安裝與新功能<br>0:15–0:25</button>
+            <button type="button" class="tl-seg tl-seg--lab" onclick="selectSchedule(2)">實作 1 提問<br>0:25–1:00</button>
+            <button type="button" class="tl-seg tl-seg--lab" onclick="selectSchedule(3)">實作 2 文本<br>1:00–1:40</button>
+            <button type="button" class="tl-seg tl-seg--break" onclick="selectSchedule(4)">休息<br>1:40–1:50</button>
+            <button type="button" class="tl-seg tl-seg--lab" onclick="selectSchedule(5)">實作 3 命題<br>1:50–2:15</button>
+            <button type="button" class="tl-seg tl-seg--lab" onclick="selectSchedule(6)">實作 4 整合<br>2:15–2:45</button>
+            <button type="button" class="tl-seg" onclick="selectSchedule(7)">查核與作業<br>2:45–3:00</button>
+          </div>
+        </div>
+
+        <div class="grid-2-asym">
+          <div class="b-block b-block--white b-block--blue-edge" id="schedule-detail">
+            <span class="kicker kicker--blue" id="sched-tag">0:00 – 0:15 · 15 分鐘</span>
+            <h3 id="sched-name" style="margin-top: var(--space-sm);">工作坊開場與核心觀念</h3>
+            <p id="sched-desc">建立「AI 加速，老師把關」的教材編製心法，理解 AI 的優勢與四項原生限制，確立人工查核流程。</p>
+            <div class="figure-label" id="sched-cog">認知對應：整體架構導覽</div>
+          </div>
+
+          <div class="b-block">
+            <h3>認知歷程 × 實作任務對照</h3>
+            <table class="b-table">
+              <thead>
+                <tr>
+                  <th>認知層次</th>
+                  <th>對應實作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>感知</strong> Know What</td>
+                  <td>實作 1：RAG 提問與來源分類記事</td>
+                </tr>
+                <tr>
+                  <td><strong>規劃</strong> Task breakdown</td>
+                  <td>實作 2：任務拆解（章節架構與互動報告）</td>
+                </tr>
+                <tr>
+                  <td><strong>記憶與推理</strong></td>
+                  <td>實作 3：記憶題與推論題</td>
+                </tr>
+                <tr>
+                  <td><strong>反思</strong> Reflection</td>
+                  <td>實作 4 ＋ 查核與修正</td>
+                </tr>
+                <tr>
+                  <td><strong>行動</strong> Output</td>
+                  <td>匯出 DOCX / PPTX / 互動網頁與儀表板</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: CAPABILITIES, FEATURES & LIMITATIONS -->
+      <section class="slide slide--accent-red" id="slide-2" aria-labelledby="s2-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker">SLIDE 03 · 能力、特色與限制</span>
+            <span class="slide-time">專為學術研究與教學設計 ｜ 能力與限制並存，所有產出皆須查核</span>
+          </div>
+
+          <h2 class="slide-title" id="s2-title">六大專注自有資料特色，伴隨四項結構性限制</h2>
+          <p class="slide-lede">不同於一般聊天型 AI，Gemini Notebook 採 RAG 檢索增強生成架構，先檢索你上傳的來源再生成並附引用。</p>
+        </div>
+
+        <div class="grid-2-equal">
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="b-block b-block--white">
+              <h3>Gemini Notebook 六大核心特色</h3>
+              <div class="grid-2-equal" style="gap: var(--space-xs); margin-top: var(--space-xs); font-size: 0.92rem;">
+                <div><strong>1. 以來源為基礎：</strong>只依上傳資料回答，不只依賴預訓練知識。</div>
+                <div><strong>2. 筆記本格式：</strong>依專案管理資訊、分類來源與整理記事。</div>
+                <div><strong>3. 多角色觀點：</strong>可依學生、專家、批判性思考者等角色回應。</div>
+                <div><strong>4. 來源引用：</strong>回答附上資料出處編號，可一鍵回到原文追蹤。</div>
+                <div><strong>5. 自動摘要：</strong>快速提取錄音、網頁、影片與長文關鍵資訊。</div>
+                <div><strong>6. 分享協作：</strong>多人可在同一個筆記本協作共備教材。</div>
+              </div>
+            </div>
+
+            <div class="b-table-wrap">
+              <table class="b-table">
+                <thead>
+                  <tr>
+                    <th>工具定位階段</th>
+                    <th>適用工具</th>
+                    <th>使用時機</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>蒐集資料</strong></td>
+                    <td>一般 AI 介面、搜尋</td>
+                    <td>資料不足時，先請 AI 協助蒐集背景資料。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>分析與輸出</strong></td>
+                    <td><mark class="hl">Gemini Notebook</mark></td>
+                    <td>已有足夠資料，需要依據來源產出結構化報告、簡報或網頁。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>進階運用</strong></td>
+                    <td>Claude</td>
+                    <td>熟悉 Notebook 後的進階延伸，指令執行佳、能主動提建議。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="b-block b-block--red-edge">
+            <h3>AI 的四大限制與把關對策（點擊切換）</h3>
+            <div class="seg-bar" style="margin-top: var(--space-sm);">
+              <button type="button" class="seg-btn is-active" onclick="selectLimit(0)">1. 輸出長度有限</button>
+              <button type="button" class="seg-btn" onclick="selectLimit(1)">2. 偏好摘要</button>
+              <button type="button" class="seg-btn" onclick="selectLimit(2)">3. 注意力有限</button>
+              <button type="button" class="seg-btn" onclick="selectLimit(3)">4. 圖像與資訊出錯</button>
+            </div>
+            <div class="b-block b-block--white" id="limit-panel">
+              <div class="figure-label" id="limit-label">限制 01 · 單次輸出字數上限</div>
+              <h3 id="limit-title">一次要求整章長文，結尾常被截斷</h3>
+              <p id="limit-desc">模型單次生成有字數上限，若不拆分任務，後半部概念常會草草收尾或中斷。</p>
+              <div class="b-block b-block--yellow" style="padding: var(--space-sm) var(--space-md); margin-top: var(--space-sm);">
+                <strong>老師把關重點：</strong><span id="limit-check">把整章拆解為獨立小節（如 6-1、6-2）分單元生成，並檢查結尾是否完整、有無被截斷。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: INSTALLATION & OFFICIAL URLS (WEB & APP) -->
+      <section class="slide slide--accent-blue" id="slide-3" aria-labelledby="s3-install-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker kicker--blue">SLIDE 04 · 安裝方式與官方網址</span>
+            <span class="slide-time">跨裝置雲端同步 ｜ 網頁版免安裝 × 手機 App 版隨時錄音與拍照入庫</span>
+          </div>
+
+          <h2 class="slide-title" id="s3-install-title">Gemini Notebook 安裝方式與官方入口（App 版與網頁版）</h2>
+          <p class="slide-lede">2026 年 7 月起原 <strong>NotebookLM</strong> 正式整併更名為 <strong>Gemini Notebook</strong>，舊版網址與原有筆記本資料皆會自動導向並完整保留，支援桌機與手機跨平台無縫同步。</p>
+        </div>
+
+        <div class="grid-2-equal">
+          <!-- Web Version -->
+          <div class="b-block b-block--white b-block--blue-edge">
+            <span class="kicker kicker--blue">WEB 版 · 電腦／筆電／平板瀏覽器</span>
+            <h3 style="margin-top: var(--space-sm);">網頁版免安裝（支援建立桌面獨立 App 捷徑）</h3>
+            <p>課堂備課、來源分類整理與生成互動式網頁／儀表板推薦使用電腦網頁版，完整支援大螢幕雙欄對照。</p>
+            <div class="url-box" id="url-web">https://notebooklm.google.com</div>
+            <div class="copy-row" style="margin-bottom: var(--space-sm);">
+              <a href="https://notebooklm.google.com" target="_blank" rel="noopener noreferrer" class="btn btn--blue">前往網頁版 ↗</a>
+              <button type="button" class="btn" onclick="copyTextFromId('url-web', 'status-url-web')">複製網址</button>
+              <span class="inline-status" id="status-url-web"></span>
+            </div>
+            <div class="b-block" style="padding: var(--space-sm) var(--space-md);">
+              <strong>桌機安裝為獨立視窗 App（PWA 步驟）：</strong>
+              <ol style="margin: 4px 0 0 0; padding-left: 1.25rem; font-size: 0.92rem;">
+                <li>使用 Chrome 或 Edge 瀏覽器開啟上述官方網址並登入 Google 帳號。</li>
+                <li>點擊網址列右側的<strong>「安裝應用程式」圖示</strong>（或選單 → 投放、儲存與分享 → 安裝網頁應用程式）。</li>
+                <li>桌面即會建立 <strong>Gemini Notebook</strong> 獨立圖示，可像一般軟體一樣單獨開啟。</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Mobile App Version -->
+          <div class="b-block b-block--white">
+            <span class="kicker kicker--yellow">APP 版 · iOS 與 Android 行動裝置</span>
+            <h3 style="margin-top: var(--space-sm);">手機／平板 App 版（2026 新增筆記本內錄音與照相）</h3>
+            <p><strong>2026 新亮點：</strong>在手機 App 筆記本內可直接點擊<strong>「錄音（最長 1 小時）」</strong>錄下課堂講解，或使用<strong>「照相功能」</strong>拍攝黑板筆記與紙本講義，錄音轉錄稿與照片文字會<strong>直接進入該筆記本的來源檔</strong>！</p>
+
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+              <div class="b-block" style="padding: var(--space-sm) var(--space-md);">
+                <strong>1. iOS / iPadOS 版（需 iOS 17.0 以上）</strong>
+                <div class="url-box" id="url-ios">https://apps.apple.com/app/gemini-notebook/id6737527615</div>
+                <div class="copy-row">
+                  <a href="https://apps.apple.com/app/gemini-notebook/id6737527615" target="_blank" rel="noopener noreferrer" class="btn btn--primary">App Store 下載 ↗</a>
+                  <button type="button" class="btn" onclick="copyTextFromId('url-ios', 'status-url-ios')">複製連結</button>
+                  <span class="inline-status" id="status-url-ios"></span>
+                </div>
+              </div>
+
+              <div class="b-block" style="padding: var(--space-sm) var(--space-md);">
+                <strong>2. Android 版（需 Android 10 以上）</strong>
+                <div class="url-box" id="url-android">https://play.google.com/store/apps/details?id=com.google.android.apps.labs.language.tailwind</div>
+                <div class="copy-row">
+                  <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.labs.language.tailwind" target="_blank" rel="noopener noreferrer" class="btn btn--primary">Google Play 下載 ↗</a>
+                  <button type="button" class="btn" onclick="copyTextFromId('url-android', 'status-url-android')">複製連結</button>
+                  <span class="inline-status" id="status-url-android"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: 2026 LATEST FEATURES, QUOTAS & COMPLIANCE -->
+      <section class="slide slide--accent-black" id="slide-4" aria-labelledby="s4-new-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker">SLIDE 05 · 2026 最新功能演進與合規守則</span>
+            <span class="slide-time">1 分鐘精簡影片 × 互動式報告 × 來源分類記事 × App 錄音拍照</span>
+          </div>
+
+          <h2 class="slide-title" id="s4-new-title">2026 Gemini Notebook 最新功能全覽與配額機制</h2>
+          <p class="slide-lede">從來源採集、分類管理到多元互動產出，2026 年迎來全方位教學工具進化。</p>
+        </div>
+
+        <div class="grid-2-asym">
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="b-block b-block--white">
+              <h3>2026 年六大核心新功能與用法</h3>
+              <ul style="margin: var(--space-xs) 0 0 0; padding-left: 1.25rem; font-size: 0.93rem;">
+                <li><strong>影片摘要新推出「精簡格式（Brief）」：</strong>相較於深入的解說格式（Explainer），精簡格式可快速產生約 <strong>1 分鐘左右</strong> 的精華短片，搭配關鍵圖卡，最適合課前暖身與重點導讀。</li>
+                <li><strong>報告新推出「互動式報告（Interactive Reports）」：</strong>報告不再只是純文字，內嵌可點擊展開的觀念節點與即時隨堂小測驗，學生可邊閱讀邊互動檢核。</li>
+                <li><strong>來源檔新增「分類」與「記事」功能：</strong>可為多份來源設定主題分類標籤快速篩選，並針對個別來源撰寫「來源記事」記錄重點與查核備註（記事亦可整合進對話引用）。</li>
+                <li><strong>對話框直接生成「互動式網頁」與「儀表板」：</strong>在中央對話框輸入指令即可直接建構可篩選、可點擊的教學網頁與數據儀表板（詳見下一張投影片）。</li>
+                <li><strong>手機 App 版新增「錄音與照相」直接入庫：</strong>在 App 筆記本內錄製講解（最長 1 小時）或拍攝黑板講義，自動轉錄並直接加入成為筆記本來源檔。</li>
+                <li><strong>Audio Overview 互動模式與多格式匯出：</strong>聽 Podcast 時可隨時插話提問，並支援 EPUB 匯入與 PPTX / DOCX / XLSX 原生匯出。</li>
+              </ul>
+            </div>
+
+            <div class="b-table-wrap">
+              <table class="b-table">
+                <thead>
+                  <tr>
+                    <th>方案等級（2026 最新規則）</th>
+                    <th>筆記本與來源上限</th>
+                    <th>用量額度與重置機制</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>免費版（Google 帳號）</strong></td>
+                    <td>100 本筆記本 ／ 每本 50 來源（單檔 50 萬字或 200MB）</td>
+                    <td>採<strong>運算量計費</strong>，每 <strong>5 小時</strong>動態重置（設每週上限）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Google AI Plus / Pro</strong></td>
+                    <td>200–500 本筆記本 ／ 每本 100–300 來源</td>
+                    <td>標準免費版 <strong>2 倍至 4 倍</strong>運算額度</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Google AI Ultra</strong></td>
+                    <td>500 本筆記本 ／ 每本 500–600 來源</td>
+                    <td>AI Pro 方案的 <strong>5 倍或 20 倍</strong>額度</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="b-block b-block--yellow">
+            <span class="kicker">UPLOAD COMPLIANCE</span>
+            <h3 style="margin-top: var(--space-sm);">上傳教材前先檢查三守則</h3>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-sm);">
+              <div class="b-block b-block--white" style="padding: var(--space-sm) var(--space-md);">
+                <strong>1. 著作權把關</strong>
+                <p>只上傳自己創作或已取得授權的教材；使用坊間教科書前請確認使用範圍，手機翻拍書籍亦須遵守授權規範。</p>
+              </div>
+              <div class="b-block b-block--white" style="padding: var(--space-sm) var(--space-md);">
+                <strong>2. 個人資料保護</strong>
+                <p>不上傳或錄入含有學生姓名、成績、聯絡方式的檔案。</p>
+              </div>
+              <div class="b-block b-block--white" style="padding: var(--space-sm) var(--space-md);">
+                <strong>3. 服務條款</strong>
+                <p>上傳前先了解所用帳號的資料使用規範（教育機構版預設不訓練公開模型）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06: CHAT BOX INTERACTIVE WEB PAGES & DASHBOARDS -->
+      <section class="slide slide--accent-yellow" id="slide-5" aria-labelledby="s5-webapp-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker kicker--yellow">SLIDE 06 · 2026 旗艦新功能實戰</span>
+            <span class="slide-time">無須寫程式 ｜ 在對話框直接生成「互動式網頁」與「數據儀表板」</span>
+          </div>
+
+          <h2 class="slide-title" id="s5-webapp-title">對話框一鍵生成：互動式教學網頁與數據儀表板運用</h2>
+          <p class="slide-lede">2026 年 Gemini Notebook 打破純文字與靜態報告限制，教師只要勾選來源並在<strong>中央對話框</strong>輸入結構化指令，即可即時生成具備分頁切換、動態圖表、計算模擬與隨堂檢測的互動式網頁或儀表板。</p>
+
+          <div class="flow-row">
+            <div class="flow-step">
+              <span class="flow-step__num">STEP 01</span>
+              <h3>勾選分類來源</h3>
+              <p>透過「來源分類」篩選本次單元講義或數據表，確保僅勾選相關來源，避免雜訊干擾。</p>
+            </div>
+            <div class="flow-step b-block--yellow">
+              <span class="flow-step__num">STEP 02</span>
+              <h3>對話框下達規格</h3>
+              <p>在對話框明確指定「生成互動式網頁」或「儀表板」，定義分頁模組、篩選器與視覺圖表。</p>
+            </div>
+            <div class="flow-step">
+              <span class="flow-step__num">STEP 03</span>
+              <h3>畫布即時預覽調校</h3>
+              <p>在右側預覽視窗實際點擊測試按鈕與圖表；若版面或數據需微調，直接用自然語言追問修改。</p>
+            </div>
+            <div class="flow-step">
+              <span class="flow-step__num">STEP 04</span>
+              <h3>發布分享或嵌入</h3>
+              <p>核對數據無誤後，一鍵產生公開／班級分享連結，或匯出程式碼嵌入課程平台供學生操作。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-asym">
+          <div class="b-block b-block--white b-block--blue-edge">
+            <div class="seg-bar">
+              <button type="button" class="seg-btn is-active" onclick="selectWebAppDemo(0)">模式 A：生成互動式教學網頁</button>
+              <button type="button" class="seg-btn" onclick="selectWebAppDemo(1)">模式 B：生成數據視覺化儀表板</button>
+            </div>
+            <span class="kicker kicker--blue" id="wa-tag">模式 A · 情境模擬與概念互動網頁</span>
+            <h3 id="wa-title" style="margin-top: var(--space-sm);">把靜態單元講義轉為「可點擊探索」的互動學習網頁</h3>
+            <p id="wa-desc">適合用於因果推演、政策情境模擬或章節導覽，讓學生透過點擊不同變數觀察結果變化。</p>
+            <div class="prompt-box" id="wa-prompt">請根據目前勾選的來源，直接生成一個「互動式教學網頁」，主題為【能源危機與經濟衝擊】。
+版面與互動功能要求：
+1. 頂部設計「情境切換按鈕」（例如：荷姆茲海峽封鎖前、封鎖初期、各國政策干預後）。
+2. 中央以視覺化卡片呈現不同情境下的油價、天然氣價格與通膨傳導路徑。
+3. 底部加入 3 題「即時隨堂互動檢測」，學生點選選項後立刻顯示對錯與來源依據解析。
+4. 介面風格簡潔易讀，支援手機與電腦瀏覽。</div>
+            <div class="copy-row">
+              <button type="button" class="btn btn--primary" onclick="copyTextFromId('wa-prompt', 'wa-copy-status')">複製此生成指令</button>
+              <span class="inline-status" id="wa-copy-status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="b-block">
+            <h3>教學現場三大高價值應用場景</h3>
+            <div style="display: grid; gap: var(--space-sm); margin-top: var(--space-xs);">
+              <div class="b-block b-block--white" style="padding: var(--space-sm) var(--space-md);">
+                <strong>1. 財經與市場指標儀表板（商管／社會科）</strong>
+                <p>上傳多份財報或總經報告，指令生成包含「關鍵 KPI 卡片、趨勢對比長條圖、年份／地區篩選器」的教學儀表板，上課直接投影操作。</p>
+              </div>
+              <div class="b-block b-block--white" style="padding: var(--space-sm) var(--space-md);">
+                <strong>2. 實驗參數與公式互動模擬器（理工／通識）</strong>
+                <p>將講義中的計算公式轉為帶有「滑桿（Slider）」的互動網頁，讓學生拖曳調整參數，即時觀察數據曲線變化。</p>
+              </div>
+              <div class="b-block b-block--white" style="padding: var(--space-sm) var(--space-md);">
+                <strong>3. 結合「1 分鐘精簡影片」打造翻轉課堂包</strong>
+                <p>課前發送 <strong>1 分鐘 Brief 精簡影片</strong>讓學生掌握輪廓，課中讓學生操作 <strong>互動式網頁／儀表板</strong>進行分組探究，課後用 <strong>互動式報告</strong>複習。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07: PRACTICE 1 - SEVEN PROMPTING TECHNIQUES -->
+      <section class="slide slide--accent-blue" id="slide-6" aria-labelledby="s6-p1-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker kicker--blue">SLIDE 07 · 實作 1（0:25 – 1:00）</span>
+            <span class="slide-time">練習素材：《能源市場正陷入戰爭深淵》 ｜ 七大提問技巧完整演練</span>
+          </div>
+
+          <h2 class="slide-title" id="s6-p1-title">上傳來源並運用七大提問技巧，精準掌握資料脈絡</h2>
+          <p class="slide-lede">操作順序：點選右上角「建立筆記本」→ 左側「新增來源」上傳素材（善用<strong>來源分類</strong>與<strong>來源記事</strong>）→ 確認來源數變為「1 個來源」→ 在下方對話欄提問。</p>
+
+          <div class="seg-bar" aria-label="七大提問技巧">
+            <button type="button" class="seg-btn is-active" onclick="selectPromptTip(0)">1. 明確具體</button>
+            <button type="button" class="seg-btn" onclick="selectPromptTip(1)">2. 由淺入深</button>
+            <button type="button" class="seg-btn" onclick="selectPromptTip(2)">3. 鎖定上下文</button>
+            <button type="button" class="seg-btn" onclick="selectPromptTip(3)">4. 指定具體產出</button>
+            <button type="button" class="seg-btn" onclick="selectPromptTip(4)">5. 多角度提問</button>
+            <button type="button" class="seg-btn" onclick="selectPromptTip(5)">6. AI 動作功能</button>
+            <button type="button" class="seg-btn" onclick="selectPromptTip(6)">7. 通用提問模板</button>
+          </div>
+        </div>
+
+        <div class="grid-2-asym">
+          <div class="b-block b-block--white b-block--blue-edge">
+            <span class="kicker kicker--blue" id="ptip-tag">技巧 1 / 7 · 明確且具體</span>
+            <h3 id="ptip-title" style="margin-top: var(--space-sm);">鎖定特定事件、商品標的與量化指標</h3>
+            <p id="ptip-explain">避免籠統發問，直接點名事件、標的與想確認的量化指標，讓 RAG 快速定位段落並附帶可點擊引用。</p>
+            <div class="prompt-box" id="ptip-prompt">荷姆茲海峽關閉後，布蘭特原油與歐洲天然氣的價格各上漲了多少？</div>
+            <div class="copy-row">
+              <button type="button" class="btn btn--primary" onclick="copyTextFromId('ptip-prompt', 'ptip-copy-status')">複製此提問範例</button>
+              <span class="inline-status" id="ptip-copy-status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="b-block">
+              <h3>右側工作室（Studio）八大產出功能一覽</h3>
+              <p style="font-size: 0.9rem;">加入來源後，右側工作室可直接生成以下多模態教學資產：</p>
+              <div class="chip-row">
+                <span class="chip-tag">語音摘要（互動模式）</span>
+                <span class="chip-tag chip-tag--new">影片摘要（1分鐘精簡／解說）</span>
+                <span class="chip-tag chip-tag--new">報告（自訂／互動式報告）</span>
+                <span class="chip-tag">測驗（Quiz）</span>
+                <span class="chip-tag">簡報（PPTX 匯出）</span>
+                <span class="chip-tag">心智圖</span>
+                <span class="chip-tag">學習卡（Flashcards）</span>
+                <span class="chip-tag">資訊圖表</span>
+              </div>
+            </div>
+
+            <div class="b-block b-block--white">
+              <strong>實作 1 練習三步驟與檢查欄：</strong>
+              <ol style="margin: 4px 0 6px 0; padding-left: 1.25rem; font-size: 0.9rem;">
+                <li>先問一般性問題：「請總結這篇文章的重點」</li>
+                <li>針對指定段落要求具體產出：「請根據文中談亞洲的段落，列出三個重點」</li>
+                <li>多角度提問：「這場能源衝擊的背景、影響與可能的因應各是什麼？」</li>
+              </ol>
+              <div class="figure-label">檢查：□ 附有來源引用？ □ 能回原文核對？ □ 價格漲幅數據一致？</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08: PRACTICE 2 - ARCHITECTURE & STUDIO REPORTS -->
+      <section class="slide slide--accent-yellow" id="slide-7" aria-labelledby="s7-p2-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker kicker--yellow">SLIDE 08 · 實作 2（1:00 – 1:40）</span>
+            <span class="slide-time">建立文本：從任務拆解到右側工作室（含互動式報告）</span>
+          </div>
+
+          <h2 class="slide-title" id="s7-p2-title">先自行規劃章節架構，再進工作室生成單元講義</h2>
+          <p class="slide-lede">本位思考兩個問題：<strong>文本要多長？文本的用途是什麼？</strong>將整章拆分為獨立小節任務，能避開字數上限並維持品質。</p>
+
+          <div class="flow-row">
+            <div class="flow-step">
+              <span class="flow-step__num">左側「來源」</span>
+              <h3>1. 分類與蒐集資料</h3>
+              <p>上傳教材並設定分類標籤，勾選本節所需來源範圍。</p>
+            </div>
+            <div class="flow-step b-block--yellow">
+              <span class="flow-step__num">不在介面內 · 自行規劃</span>
+              <h3>2. 配置任務</h3>
+              <p>依專業認知，把講義細分為不同的章節任務。</p>
+            </div>
+            <div class="flow-step">
+              <span class="flow-step__num">右側工作室 / 中間對話</span>
+              <h3>3. 執行任務</h3>
+              <p>逐一生成各單元（可選自訂報告或互動式報告）。</p>
+            </div>
+            <div class="flow-step">
+              <span class="flow-step__num">「建立記事」／匯出</span>
+              <h3>4. 調校並儲存</h3>
+              <p>核對並調整指令重跑，存為記事（記事亦可再當來源引用）。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="b-block b-block--white">
+            <h3>第六章 能源危機｜章節規劃範例</h3>
+            <table class="b-table">
+              <thead>
+                <tr>
+                  <th>節次</th>
+                  <th>單元主題與評量設計</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num-col"><strong>6-1</strong></td>
+                  <td>能源危機與物資短缺引發的經濟衝擊</td>
+                </tr>
+                <tr>
+                  <td class="num-col"><strong>6-2</strong></td>
+                  <td>能源衝擊衍生的效應與財富重分配</td>
+                </tr>
+                <tr>
+                  <td class="num-col"><strong>6-3</strong></td>
+                  <td>各國政策干預與地緣政治折衝</td>
+                </tr>
+                <tr>
+                  <td class="num-col"><strong>評量</strong></td>
+                  <td>自我評量：測驗題 5–10 題（選擇或是非題）或問答題 3–5 題，需附答案</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="b-block">
+            <h3>右側工作室｜五種報告範本比較（含 2026 互動式報告）</h3>
+            <div class="seg-bar" style="margin-top: var(--space-sm);">
+              <button type="button" class="seg-btn" onclick="selectReportType(0)">簡介文件</button>
+              <button type="button" class="seg-btn is-active" onclick="selectReportType(1)">自訂報告（推薦）</button>
+              <button type="button" class="seg-btn" onclick="selectReportType(2)">互動式報告（2026新）</button>
+              <button type="button" class="seg-btn" onclick="selectReportType(3)">網誌文章</button>
+              <button type="button" class="seg-btn" onclick="selectReportType(4)">研讀指南</button>
+            </div>
+            <div class="b-block b-block--white" id="report-panel">
+              <strong id="rep-name">自訂報告（Custom Report · 撰寫講義首選）</strong>
+              <p id="rep-desc" style="margin-top: var(--space-xs);">用途：撰寫講義、個案或報告。可自由指定章節架構、目標受眾、專業領域與寫作語氣。步驟：格式選「文件」→ 點選報告編輯圖示 → 填入提示詞 → 點選「立即生成」，完成後可直接匯出為 Word (DOCX)。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09: PRACTICE 2 - INTERACTIVE PROMPT BUILDER -->
+      <section class="slide slide--accent-yellow" id="slide-8" aria-labelledby="s8-pb-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker kicker--yellow">SLIDE 09 · 實作 2 互動指令產生器</span>
+            <span class="slide-time">填入三項條件（受眾、專業領域、特定需求），立即產出講義提示詞</span>
+          </div>
+
+          <h2 class="slide-title" id="s8-pb-title">自訂報告提示詞組裝器：把教學規格寫進指令</h2>
+          <p class="slide-lede">在工作室「請說明要建立的報告」欄位輸入三項條件與五條撰寫規則，即可讓 AI 產出通順、無贅詞的段落式教材初稿。</p>
+        </div>
+
+        <div class="grid-2-asym">
+          <div class="b-block b-block--white">
+            <div class="field-grid">
+              <div class="field-group">
+                <label class="field-label" for="pb-chapter">單元／章節名稱</label>
+                <input class="b-input" id="pb-chapter" type="text" value="6-1 能源危機與物資短缺引發的經濟衝擊" oninput="buildLecturePrompt()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="pb-words">目標篇幅（字數）</label>
+                <input class="b-input" id="pb-words" type="number" min="500" max="8000" step="500" value="3000" oninput="buildLecturePrompt()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="pb-audience">受眾對象</label>
+                <input class="b-input" id="pb-audience" type="text" value="不具商學背景的大一新生" oninput="buildLecturePrompt()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="pb-domain">專業領域</label>
+                <input class="b-input" id="pb-domain" type="text" value="商業經濟" oninput="buildLecturePrompt()">
+              </div>
+            </div>
+            <div class="field-group" style="margin-top: var(--space-sm);">
+              <label class="field-label" for="pb-need">特定需求與語氣</label>
+              <input class="b-input" id="pb-need" type="text" value="強調數據分析與重點整理，語氣親切易懂，以通順的段落呈現" oninput="buildLecturePrompt()">
+            </div>
+            <div style="margin-top: var(--space-sm);">
+              <button type="button" class="btn" onclick="resetLecturePrompt()">恢復課程預設範例</button>
+            </div>
+          </div>
+
+          <div class="b-block">
+            <h3>即時組裝的「自訂報告」提示詞</h3>
+            <div class="prompt-box" id="pb-output"></div>
+            <div class="copy-row">
+              <button type="button" class="btn btn--primary" onclick="copyTextFromId('pb-output', 'pb-copy-status')">複製完整講義指令</button>
+              <span class="inline-status" id="pb-copy-status" aria-live="polite"></span>
+            </div>
+            <p style="margin-top: var(--space-xs); font-size: var(--label-size); color: var(--on-surface-variant);">調校檢查：是否遺漏原文重點？是否為通順段落文章而非條列？專有名詞首現是否有白話解釋？數據與專有名詞是否與原文一致？</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: PRACTICE 3 - QUIZ DESIGN & SHORTCUTS -->
+      <section class="slide slide--accent-blue" id="slide-9" aria-labelledby="s9-qz-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker kicker--blue">SLIDE 10 · 實作 3（1:50 – 2:15）</span>
+            <span class="slide-time">兩階段命題、試題／答案卷分離與「指令代號」快捷設定</span>
+          </div>
+
+          <h2 class="slide-title" id="s9-qz-title">兩階段對話命題：先控管記憶與推論配比，再依規則出題</h2>
+          <p class="slide-lede">預先規劃各節題數（如 6-1 10 題、6-2 5 題、6-3 5 題），並可設定<strong>「指令代號」</strong>，之後只要輸入 <code>單選 6-1-1</code> 即可一鍵執行。</p>
+
+          <div class="seg-bar">
+            <button type="button" class="seg-btn is-active" onclick="selectQuizType(0)">1. 單選題（代號：單選）</button>
+            <button type="button" class="seg-btn" onclick="selectQuizType(1)">2. 是非題（代號：是非）</button>
+            <button type="button" class="seg-btn" onclick="selectQuizType(2)">3. 問答題（代號：問答）</button>
+            <button type="button" class="seg-btn" onclick="selectQuizType(3)">4. 試卷分離（代號：試卷）</button>
+            <button type="button" class="seg-btn" onclick="selectQuizType(4)">5. 代號啟用指令（一鍵複製）</button>
+          </div>
+        </div>
+
+        <div class="grid-2-asym">
+          <div class="b-block b-block--white b-block--blue-edge">
+            <h3 id="qz-title">單選題命題規則與階段指令</h3>
+            <div class="ratio-bar" id="qz-ratio-bar">
+              <div class="ratio-seg-mem" id="qz-mem-seg" style="width: 40%;">記憶題 4 題 (40%)</div>
+              <div class="ratio-seg-inf" id="qz-inf-seg" style="width: 60%;">推論題 6 題 (60%)</div>
+            </div>
+            <ul id="qz-rules" style="margin: var(--space-xs) 0 var(--space-sm) 0; padding-left: 1.25rem; font-size: 0.92rem;"></ul>
+            <div class="prompt-box" id="qz-prompt"></div>
+            <div class="copy-row">
+              <button type="button" class="btn btn--primary" onclick="copyTextFromId('qz-prompt', 'qz-copy-status')">複製此指令內容</button>
+              <span class="inline-status" id="qz-copy-status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="b-block">
+              <h3>試卷與答案卷分離結構</h3>
+              <div class="grid-2-equal" style="gap: var(--space-sm); margin-top: var(--space-xs);">
+                <div class="b-block b-block--white" style="padding: var(--space-sm) var(--space-md);">
+                  <span class="kicker">A 試題卷</span>
+                  <p style="margin-top: var(--space-xs);">包含標題、作答說明、配分、題號、題目與選項；<strong>不含答案、解析與分類</strong>。</p>
+                </div>
+                <div class="b-block b-block--white" style="padding: var(--space-sm) var(--space-md);">
+                  <span class="kicker kicker--blue">B 答案卷</span>
+                  <p style="margin-top: var(--space-xs);">題號與順序完全一致；列分類、正確答案、解析與核心概念（問答題另列評分重點）。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="b-block b-block--yellow">
+              <h3>實作 3 演練目標與檢查欄</h3>
+              <p style="font-size: 0.92rem;">練習配置：單選題 10 題（記憶 4、推論 6）、是非題 5 題（記憶 2、推論 3）、問答題 2 題（記憶 1、推論 1）。</p>
+              <div class="b-block b-block--white" style="padding: var(--space-xs) var(--space-md); font-size: 0.88rem; margin-top: 4px;">
+                □ 答案是否與原文一致？ □ 推論題是否真的需要推論，而非直接抄原文？ □ 題目是否絕無出現「根據來源」等字眼？
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: PRACTICE 4 - REVERSE ENGINEERING & FAIR INTEGRATION -->
+      <section class="slide slide--accent-red" id="slide-10" aria-labelledby="s10-int-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker">SLIDE 11 · 實作 4（2:15 – 2:45）</span>
+            <span class="slide-time">逆向工程：資料擴充與整合 ｜ 避免權重洗牌與細節蒸發</span>
+          </div>
+
+          <h2 class="slide-title" id="s10-int-title">逆向工程更新舊講義：先抓過時關鍵字，再同時上傳公平整合</h2>
+          <p class="slide-lede">適用三大場景：<strong>數據與法規資料自動更新</strong>、<strong>個案擴充（從無到有）</strong>、<strong>舊換新（以新資料更新舊講義）</strong>。善用「來源分類」區隔舊講義與新資料。</p>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="b-block b-block--white">
+            <h3>步驟 1：找出核心關鍵字與易過時內容</h3>
+            <div class="prompt-box" id="s10-kw-prompt">請閱讀目前的來源（舊講義），列出 5 至 10 個核心關鍵字，並用一句話說明每個關鍵字在這份講義中的意義。另外請標出哪些內容容易過時，例如數據、法規、個案。</div>
+            <div class="copy-row" style="margin-bottom: var(--space-sm);">
+              <button type="button" class="btn" onclick="copyTextFromId('s10-kw-prompt', 's10-kw-status')">複製關鍵字診斷指令</button>
+              <span class="inline-status" id="s10-kw-status" aria-live="polite"></span>
+            </div>
+
+            <h3>步驟 2：搜尋可信新來源（Fast / Deep Research）</h3>
+            <div class="prompt-box" id="s10-search-tpl">【主題關鍵字】的最新統計數據與政策，近三年，官方或學術來源</div>
+            <div class="copy-row" style="margin-bottom: var(--space-sm);">
+              <button type="button" class="btn" onclick="copyTextFromId('s10-search-tpl', 's10-search-status')">複製搜尋描述</button>
+              <span class="inline-status" id="s10-search-status" aria-live="polite"></span>
+              <span style="font-size: 0.8rem; color: var(--on-surface-variant);">Fast 適合快速取件；Deep 產出深度報告，受 5 小時動態額度控管。</span>
+            </div>
+
+            <h3>整合三大陷阱（點擊對照原因）</h3>
+            <div class="seg-bar" style="margin-top: var(--space-xs);">
+              <button type="button" class="seg-btn is-active" onclick="selectTrap(0)">陷阱 1：未下明確指令</button>
+              <button type="button" class="seg-btn" onclick="selectTrap(1)">陷阱 2：分階段整合</button>
+              <button type="button" class="seg-btn" onclick="selectTrap(2)">陷阱 3：重複投入資料</button>
+            </div>
+            <div class="b-block b-block--red-edge" id="trap-box" style="padding: var(--space-sm) var(--space-md);">
+              <strong id="trap-title">陷阱 1：未下明確指令就整合</strong>
+              <p id="trap-desc" style="margin-top: 4px;">當多份資料同時放入卻未指定誰是主軸，AI 會將「各份資料都提到的共有重點」放大為主軸，導致各自獨特的關鍵細節被稀釋。</p>
+            </div>
+          </div>
+
+          <div class="b-block">
+            <h3>步驟 3：同時上傳並下達公平整合指令</h3>
+            <p>1. <strong>同時上傳並分類</strong>舊講義與新資料。 2. 明確指定<strong>保留誰的架構</strong>與<strong>從誰補充細節</strong>。 3. 要求列出<strong>更新清單</strong>方便人工查核。</p>
+            <div class="prompt-box" id="s10-merge-prompt">請以【舊講義】的章節架構與寫作風格為基礎，從【新資料】中找出更新或新增的內容，補充到對應段落。
+1. 保留舊講義原有的章節架構與重點，不得刪減。
+2. 新舊資料有衝突時，以新資料為準，並在該段落末註明「已更新」與更新內容。
+3. 新資料中舊講義沒有的重要內容，另列於章末「新增內容」。
+最後請列出「更新清單」，說明哪些段落被修改，以及修改前後的差異。</div>
+            <div class="copy-row">
+              <button type="button" class="btn btn--primary" onclick="copyTextFromId('s10-merge-prompt', 's10-merge-status')">複製公平整合指令</button>
+              <span class="inline-status" id="s10-merge-status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: VERIFICATION CHECKLIST, MINI QUIZ & HOMEWORK -->
+      <section class="slide slide--accent-black" id="slide-11" aria-labelledby="s11-chk-title">
+        <div>
+          <div class="slide-top-meta">
+            <span class="kicker">SLIDE 12 · 查核觀念與課後作業（2:45 – 3:00）</span>
+            <span class="slide-time">AI 的產出是初稿，不是定稿 ｜ 最終成果由老師負責</span>
+          </div>
+
+          <h2 class="slide-title" id="s11-chk-title">六大人工查核檢核表與下次課程預告</h2>
+          <p class="slide-lede">系統介面提醒：「Gemini Notebook 可能會出錯，請查證回覆內容。」勾選以下查核項目記錄你的把關進度（自動保存於本機）。</p>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="b-block b-block--white">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs);">
+              <h3 style="margin: 0;">實作 1–4 人工查核清單</h3>
+              <span class="kicker kicker--blue" id="chk-progress-badge">已完成 0 / 6</span>
+            </div>
+            <ul class="check-list" id="verify-checklist">
+              <li class="check-item" onclick="toggleChecklistItem(0, event)">
+                <input type="checkbox" id="chk-0" onchange="onCheckboxChange(0)">
+                <label for="chk-0"><strong>事實、數據與名詞（實作 1–4）：</strong>與原文或可信官方來源完全一致。</label>
+              </li>
+              <li class="check-item" onclick="toggleChecklistItem(1, event)">
+                <input type="checkbox" id="chk-1" onchange="onCheckboxChange(1)">
+                <label for="chk-1"><strong>引用追溯（實作 1）：</strong>回答附有來源引用，且能回到原文段落核對。</label>
+              </li>
+              <li class="check-item" onclick="toggleChecklistItem(2, event)">
+                <input type="checkbox" id="chk-2" onchange="onCheckboxChange(2)">
+                <label for="chk-2"><strong>內容完整性（實作 2）：</strong>長資料後段與重要細節沒有被摘要省略或截斷。</label>
+              </li>
+              <li class="check-item" onclick="toggleChecklistItem(3, event)">
+                <input type="checkbox" id="chk-3" onchange="onCheckboxChange(3)">
+                <label for="chk-3"><strong>受眾與語氣（實作 2）：</strong>符合學生程度與教學需求，無多餘贅詞。</label>
+              </li>
+              <li class="check-item" onclick="toggleChecklistItem(4, event)">
+                <input type="checkbox" id="chk-4" onchange="onCheckboxChange(4)">
+                <label for="chk-4"><strong>試題品質（實作 3）：</strong>答案正確、推論題確實需推論、題幹不含「根據來源」。</label>
+              </li>
+              <li class="check-item" onclick="toggleChecklistItem(5, event)">
+                <input type="checkbox" id="chk-5" onchange="onCheckboxChange(5)">
+                <label for="chk-5"><strong>更新資料查核（實作 4）：</strong>新來源來自官方／國際機構／學術單位，更新清單與實際修改一致。</label>
+              </li>
+            </ul>
+            <div style="margin-top: var(--space-sm); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+              <button type="button" class="btn" id="btn-reset-checks" onclick="handleResetChecks(this)">清除勾選進度</button>
+              <span class="inline-status" id="chk-status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="b-block">
+              <h3>快速觀念檢核（點選作答）</h3>
+              <div class="quiz-card" id="mini-quiz-0">
+                <strong>Q1：若想為課前暖身產出約 1 分鐘左右的精華教學短片，應選擇影片摘要的哪種格式？</strong>
+                <div class="quiz-opts">
+                  <button type="button" class="quiz-opt" onclick="answerMiniQuiz(0, 0, true)">A. 精簡格式（Brief），約 1 分鐘快速濃縮重點圖卡</button>
+                  <button type="button" class="quiz-opt" onclick="answerMiniQuiz(0, 1, false)">B. 只能透過外部剪輯軟體手動剪接，無法直接生成</button>
+                </div>
+                <div class="inline-status" id="mq-fb-0" style="margin-top: 4px;"></div>
+              </div>
+
+              <div class="quiz-card" id="mini-quiz-1" style="margin-bottom: 0;">
+                <strong>Q2：使用手機 App 版 Gemini Notebook 在課堂上即時蒐集板書與口頭講解，最便捷的做法是？</strong>
+                <div class="quiz-opts">
+                  <button type="button" class="quiz-opt" onclick="answerMiniQuiz(1, 0, false)">A. 必須先存到電腦轉成 PDF 再手動上傳</button>
+                  <button type="button" class="quiz-opt" onclick="answerMiniQuiz(1, 1, true)">B. 直接在 App 筆記本內使用「錄音」與「照相」功能，內容會直接進入來源檔</button>
+                </div>
+                <div class="inline-status" id="mq-fb-1" style="margin-top: 4px;"></div>
+              </div>
+            </div>
+
+            <div class="b-block b-block--yellow">
+              <h3>課後作業與第二次課程預告</h3>
+              <ul style="margin: 4px 0 0 0; padding-left: 1.25rem; font-size: 0.94rem;">
+                <li>準備自己的教材電子檔（約一個章節或單元，PDF、Word 或 EPUB），留意著作權並避免含學生個資。</li>
+                <li>手機安裝 <strong>Gemini Notebook App</strong>，實測在筆記本內「錄音」或「拍照」直接加入來源檔。</li>
+                <li><strong>下次課程「從文本到多媒體教材」需攜帶耳機</strong>：實作 5（撰寫口說教學腳本）、實作 6（生成教學簡報與互動網頁）、實作 7（AI 語音與 1 分鐘精簡／解說影片合成）。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Dock -->
+    <footer class="deck-footer">
+      <div class="footer-meta">
+        操作提示：支援鍵盤 ← → 切換投影片、F 鍵全螢幕切換、手機左右滑動翻頁
+      </div>
+      <div class="nav-pair">
+        <button type="button" class="btn" id="btn-prev" onclick="prevSlide()">← 上一張</button>
+        <button type="button" class="btn btn--primary" id="btn-next" onclick="nextSlide()">下一張 →</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const TOTAL_SLIDES = 12;
+    const STORAGE_KEY = 'gemini_notebook_deck_state_2026_v4';
+    let currentSlide = 0;
+    let isOverviewMode = false;
+    let checklistState = [false, false, false, false, false, false];
+    let quizAnswered = [null, null];
+
+    const scheduleData = [
+      {
+        tag: '0:00 – 0:15 · 15 分鐘',
+        name: '工作坊開場與核心觀念',
+        desc: '建立「AI 加速，老師把關」的人機協作心法（人設定目標與定稿負責；AI 整理初稿與轉換格式），認識 2026 年 Gemini Notebook 定位與四項原生限制。',
+        cog: '認知對應：整體架構導覽'
+      },
+      {
+        tag: '0:15 – 0:25 · 10 分鐘',
+        name: '安裝方式、2026 新功能與互動網頁／儀表板',
+        desc: '完成網頁版 PWA 或手機 App 安裝（體驗 App 內錄音與照相入庫），掌握 1 分鐘精簡影片、互動式報告、來源分類記事，以及對話框直接生成互動網頁與儀表板。',
+        cog: '認知對應：工具就緒與新功能定位'
+      },
+      {
+        tag: '0:25 – 1:00 · 35 分鐘',
+        name: '實作 1：七大提問技巧與來源分類記事',
+        desc: '上傳《能源市場正陷入戰爭深淵》，設定來源分類與記事後，練習「明確具體、由淺入深、上下文鎖定、指定產出、多角度、AI 動作、通用模板」七大提問技巧。',
+        cog: '認知對應：感知（Know What）— 提問並了解資料'
+      },
+      {
+        tag: '1:00 – 1:40 · 40 分鐘',
+        name: '實作 2：建立文本與互動報告',
+        desc: '先自行拆解章節架構（6-1 至 6-3 與自我評量），再透過右側工作室「自訂報告」或「互動式報告」產出單元講義初稿並匯出 DOCX。',
+        cog: '認知對應：規劃（Know How / Task breakdown）'
+      },
+      {
+        tag: '1:40 – 1:50 · 10 分鐘',
+        name: '中場休息（10:40 – 10:50）',
+        desc: '檢視實作 1 與實作 2 已儲存的筆記本記事與來源分類，準備進入下半場命題與資料更新整合。',
+        cog: '節奏調整：分段消化與檢核'
+      },
+      {
+        tag: '1:50 – 2:15 · 25 分鐘',
+        name: '實作 3：兩階段命題與指令代號',
+        desc: '配置各節題數與記憶／推論配比，依單選、是非、問答規則生成題組，設定指令代號快速出題，並分離為 A 試題卷與 B 答案卷。',
+        cog: '認知對應：記憶與推理（Memory & Reasoning）'
+      },
+      {
+        tag: '2:15 – 2:45 · 30 分鐘',
+        name: '實作 4：逆向工程與資料擴充整合',
+        desc: '先診斷舊講義核心關鍵字與易過時數據，透過 Fast / Deep Research 尋找近三年官方或學術新來源，同時上傳並以單次指令產出更新版講義與更新清單。',
+        cog: '認知對應：反思（Reflection）＋ 查核與修正'
+      },
+      {
+        tag: '2:45 – 3:00 · 15 分鐘',
+        name: '查核觀念與課後作業',
+        desc: '總結六大查核檢核表，交代下次課程「從文本到多媒體教材」（實作 5–7，需攜帶耳機）準備事項與自有教材合規提醒。',
+        cog: '認知對應：行動（Output）定稿把關'
+      }
+    ];
+
+    const limitsData = [
+      {
+        label: '限制 01 · 輸出長度有限',
+        title: '單次輸出有字數上限，長內容容易被截斷',
+        desc: '若要求一次生成整章數萬字講義，後半段常會精簡跳過甚至突然中斷。',
+        check: '將章節拆分為小單元（如 6-1、6-2）分次生成，並逐一檢查結尾是否完整、有無被截斷。'
+      },
+      {
+        label: '限制 02 · 偏好摘要',
+        title: '模型傾向精簡壓縮，細節容易被省略',
+        desc: '預設回應習慣挑重點條列，教學所需的因果推導與具體例證常被略過。',
+        check: '在指令明確要求「涵蓋所有相關資訊、以通順段落呈現」，並回頭檢查有沒有遺漏關鍵細節。'
+      },
+      {
+        label: '限制 03 · 注意力有限',
+        title: '輸入資料太長時，中後段容易被忽略',
+        desc: '在長篇文獻或合併多份檔案時，模型對開頭印象較深，對文件後段細節的掌握度會下降。',
+        check: '查核時務必特別比對長資料的後段內容，必要時針對後段段落單獨提問補充。'
+      },
+      {
+        label: '限制 04 · 圖像與資訊可能出錯',
+        title: '圖片字型模糊、資訊錯誤，且難以重製編輯',
+        desc: 'AI 雖可讀取圖片文字並輸出圖表，但數字與專有名詞仍可能發生幻覺或誤讀，圖檔亦不便微調。',
+        check: '所有數據、價格漲幅與專有名詞，必須回到原文或官方來源逐項核對正確性。'
+      }
+    ];
+
+    const webAppDemosData = [
+      {
+        tag: '模式 A · 情境模擬與概念互動網頁',
+        title: '把靜態單元講義轉為「可點擊探索」的互動學習網頁',
+        desc: '適合用於因果推演、政策情境模擬或章節導覽，讓學生透過點擊不同變數觀察結果變化。',
+        prompt: '請根據目前勾選的來源，直接生成一個「互動式教學網頁」，主題為【能源危機與經濟衝擊】。\n版面與互動功能要求：\n1. 頂部設計「情境切換按鈕」（例如：荷姆茲海峽封鎖前、封鎖初期、各國政策干預後）。\n2. 中央以視覺化卡片呈現不同情境下的油價、天然氣價格與通膨傳導路徑。\n3. 底部加入 3 題「即時隨堂互動檢測」，學生點選選項後立刻顯示對錯與來源依據解析。\n4. 介面風格簡潔易讀，支援手機與電腦瀏覽。'
+      },
+      {
+        tag: '模式 B · 多維度數據視覺化儀表板',
+        title: '將財報、統計與市場報告轉為「可篩選的數據儀表板」',
+        desc: '適合用於商管財經分析、政策數據比較或實驗結果統計，透過互動圖表與篩選器輔助課堂講解。',
+        prompt: '請根據目前勾選的來源數據，在對話框直接生成一個「互動式數據儀表板（Dashboard）」。\n儀表板規格要求：\n1. 頂部設置 4 張核心指標 KPI 摘要卡片（顯示關鍵數值與變動幅度）。\n2. 提供「地區／類別篩選按鈕」，點擊可動態切換顯示對應的數據對比長條圖與趨勢表。\n3. 所有數據必須嚴格忠於來源文件，並在圖表下方標註來源出處。\n4. 支援全寬橫式投影顯示，文字清晰高對比。'
+      }
+    ];
+
+    const promptTipsData = [
+      {
+        tag: '技巧 1 / 7 · 明確且具體',
+        title: '鎖定特定事件、商品標的與量化指標',
+        explain: '直接問出具體對象與想追蹤的指標，能讓系統精準檢索數據段落並附上引用，方便立刻核對原文。',
+        prompt: '荷姆茲海峽關閉後，布蘭特原油與歐洲天然氣的價格各上漲了多少？'
+      },
+      {
+        tag: '技巧 2 / 7 · 從一般性問題開始，逐漸深入細節',
+        title: '先問全文總結，再逐步追問細節差異',
+        explain: '先建立對來源文章的整體輪廓，再針對各子市場或特定議題逐層展開追問，避免一開始就迷失在細節中。',
+        prompt: '先問：這篇文章的總結是什麼？\n再問：荷姆茲海峽的關閉對石油與天然氣市場各有什麼影響？'
+      },
+      {
+        tag: '技巧 3 / 7 · 針對資料上下文發問',
+        title: '指定特定段落範圍，要求歸納觀點與關鍵詞',
+        explain: '把提問範圍縮小到文中特定區域或段落（例如討論歐洲的段落），確保模型注意力集中於後段或局部細節。',
+        prompt: '先問：請根據文中討論歐洲的段落，總結作者的觀點。\n再問：這段資料提到哪些關鍵詞？'
+      },
+      {
+        tag: '技巧 4 / 7 · 引導系統生成具體產出',
+        title: '盡量使用「請生成」或「請列出」等明確指令',
+        explain: '用具體的格式指令取代開放式問句，讓 AI 直接輸出時間軸、對比清單或指定句數的重點整理。',
+        prompt: '請為這篇文章生成一個事件時間軸。\n請列出文中受衝擊最大的三個國家或地區，並各用一句話說明原因。'
+      },
+      {
+        tag: '技巧 5 / 7 · 多角度提問（背景、影響、應用）',
+        title: '從「背景、影響、應用」三維度全面剖析',
+        explain: '一次涵蓋事件前因背景、經濟衝擊與課程教學應用，快速建構完整的教學切入點。',
+        prompt: '這場能源衝擊的背景是什麼？\n這場衝擊對全球經濟與通膨有什麼影響？\n如何將這篇文章的內容應用於商管課程的教學？'
+      },
+      {
+        tag: '技巧 6 / 7 · 善用 AI 提供的動作功能',
+        title: '要求 AI 執行格式轉換與精煉濃縮動作',
+        explain: '直接指定將特定區域段落轉換為課堂教案格式，或將長文重點濃縮為一段可直接講授的簡短結論。',
+        prompt: '請將文中談亞洲的段落轉為課堂教案的格式。\n請將這篇文章的重點，總結成一段簡短的結論。'
+      },
+      {
+        tag: '技巧 7 / 7 · 通用提問模板',
+        title: '適用任何新教材的萬用三問起手式',
+        explain: '剛上傳任何新來源時，可直接套用此三題結構化模板，一次掌握文件內容、高頻關鍵詞與核心概念白話解釋。',
+        prompt: '請根據這段資料回答以下問題：\n1. 這份文件的具體內容是什麼？\n2. 哪些主題或關鍵字被頻繁提到？\n3. 如何用簡單的方式，解釋荷姆茲海峽為何對全球能源如此重要？'
+      }
+    ];
+
+    const reportTypesData = [
+      {
+        name: '簡介文件（Briefing Doc）',
+        desc: '用途：先了解資料結構。一覽整份來源的重要洞察、關鍵資訊和原句引述，適合在正式撰寫講義前用來摸清素材輪廓。'
+      },
+      {
+        name: '自訂報告（Custom Report · 撰寫講義首選）',
+        desc: '用途：撰寫講義、個案或報告。可自由指定章節架構、目標受眾、專業領域與寫作語氣。步驟：格式選「文件」→ 點選報告編輯圖示 → 填入提示詞 → 點選「立即生成」，完成後可直接匯出為 Word (DOCX)。'
+      },
+      {
+        name: '互動式報告（Interactive Report · 2026 新功能）',
+        desc: '用途：打造具備互動體驗的數位講義。報告內建可點擊展開的觀念節點、章節導覽架構與即時隨堂理解檢核，讓學生從被動閱讀轉為主動點擊探索。'
+      },
+      {
+        name: '網誌文章（Blog Post）',
+        desc: '用途：作為簡報與語音摘要的參考來源。整理深度要點，轉化成好懂、親切的文章格式，適合課前預習或二次課程影音腳本打底。'
+      },
+      {
+        name: '研讀指南（Study Guide）',
+        desc: '用途：輔助學生複習。自動產出簡答測驗、建議申論題，以及關鍵詞彙表，作為課堂自我評量的起手式。'
+      }
+    ];
+
+    const quizSpecsData = [
+      {
+        title: '單選題組｜兩階段指令與出題規範（代號：單選）',
+        memPct: 40,
+        infPct: 60,
+        memLabel: '記憶題 4 題 (40%)',
+        infLabel: '推論題 6 題 (60%)',
+        rules: [
+          '內容：只使用來源中的內容，平均分布在各段落，考重要概念不考冷僻細節。',
+          '題幹：簡短，一題只考一概念，用日常用語，避免雙重否定，不出現「根據來源」等字眼。',
+          '選項：4 選項僅 1 正解，長度與句型一致；誤導選項似是而非；不用「以上皆是／皆非」與極端字眼；正解平均分布 A–D。',
+          '解析：說明答對理由與主要錯誤選項錯在哪裡，100 字以內；輸出前逐題自我檢查並修正。'
+        ],
+        prompt: '請根據目前選取的來源研擬單選題題組，對象為【商管學院大學生】。\n請先詢問我要出幾題，以及記憶題與推論題的配比，等我回覆後再開始命題。\n題目分類：每題標註「記憶」或「推論」。\n記憶題：考基本定義、名詞、分類。推論題：考概念之間的差異、因果關係，或判斷敘述是否正確。\n內容：只使用來源中的內容；題目平均分布在各段落；考重要概念，不考冷僻細節，除非來源特別強調。\n題幹：簡短，一題只考一個概念，使用日常用語，避免雙重否定，不出現「根據來源」等字眼。\n選項：4 個選項，只有 1 個正確答案；長度與句型一致；錯誤選項要似是而非；不用極端字眼，不用「以上皆是」「以上皆非」；正確答案平均分布在 A 至 D。\n解析：說明答對的理由與主要錯誤選項錯在哪裡，100 字以內。\n輸出前請逐題自我檢查並修正，只輸出最終版本。\n格式：題號、題幹、(A) 至 (D) 選項，接著是「答案」「分類」與「解析」。'
+      },
+      {
+        title: '是非題組｜兩階段指令與出題規範（代號：是非）',
+        memPct: 40,
+        infPct: 60,
+        memLabel: '記憶題 4 題 (40%)',
+        infLabel: '推論題 6 題 (60%)',
+        rules: [
+          '題幹：寫成一個完整的敘述句，一題只考一個概念；避免雙重否定，不用「絕對」「完全」等極端字眼，不出現「根據來源」。',
+          '答案：正確與錯誤題數大致各半；錯誤敘述要似是而非，可用相關但不正確的概念或常見誤解。',
+          '解析：說明為什麼對或錯；若為錯誤敘述，要同時寫出正確說法，100 字以內。'
+        ],
+        prompt: '請根據目前選取的來源研擬是非題題組，對象為【商管學院大學生】。\n請先詢問我要出幾題，以及記憶題與推論題的配比，等我回覆後再開始命題。\n題目分類：每題標註「記憶」或「推論」。\n記憶題：考基本定義、名詞、分類。推論題：考概念之間的差異、因果關係。\n內容：只使用來源中的內容；題目平均分布在各段落；考重要概念，不考冷僻細節，除非來源特別強調。\n題幹：寫成一個完整的敘述句，一題只考一個概念；避免雙重否定，不用「絕對」「完全」等極端字眼，不出現「根據來源」等字眼。\n答案：正確與錯誤的題數大致各半；錯誤敘述要似是而非，可使用相關但不正確的概念或常見誤解。\n解析：說明為什麼對或錯；錯誤敘述要同時寫出正確說法，100 字以內。\n輸出前請逐題自我檢查並修正，只輸出最終版本。\n格式：題號、敘述句，接著是「答案（是或非）」「分類」與「解析」。'
+      },
+      {
+        title: '問答題組｜兩階段指令與評分規準（代號：問答）',
+        memPct: 40,
+        infPct: 60,
+        memLabel: '記憶題 2 題 (40%)',
+        infLabel: '推論題 3 題 (60%)',
+        rules: [
+          '題幹：問法明確，一題只問一個重點，不使用「談談」等模糊字眼，註明作答字數，不出現「根據來源」。',
+          '參考答案：以來源內容為準，用自己的話整理，不照抄原句。',
+          '評分重點：列出 2 至 4 個得分要點與建議配分，方便教師批改。'
+        ],
+        prompt: '請根據目前選取的來源研擬問答題題組，對象為【商管學院大學生】。\n請先詢問我要出幾題，以及記憶題與推論題的配比，等我回覆後再開始命題。\n題目分類：每題標註「記憶」或「推論」。\n記憶題：請學生說明基本定義、名詞、分類。推論題：請學生說明概念之間的差異、因果關係，或根據情境進行判斷。\n內容：只使用來源中的內容；題目平均分布在各段落；考重要概念，不考冷僻細節，除非來源特別強調。\n題幹：問法明確，一題只問一個重點，不使用「談談」等模糊字眼，並註明作答字數，不出現「根據來源」等字眼。\n參考答案：以來源內容為準，用自己的話整理，不照抄原句。\n評分重點：列出 2 至 4 個得分要點與建議配分。\n輸出前請逐題自我檢查並修正，只輸出最終版本。\n格式：題號、題目，接著是「分類」「參考答案」與「評分重點」。'
+      },
+      {
+        title: '試題卷與答案卷分離指令（代號：試卷）',
+        memPct: 50,
+        infPct: 50,
+        memLabel: 'A 試題卷（發給學生）',
+        infLabel: 'B 答案卷（教師留存）',
+        rules: [
+          '嚴格保持兩份文件的題號、順序與文字內容完全一致，不得增刪或改寫題目。',
+          '試題卷：含標題、作答說明、配分、題目與選項，移除所有答案、解析與分類標註。',
+          '答案卷：列出題號、分類、正確答案、解析與對應核心概念（問答題另列評分重點與配分）。'
+        ],
+        prompt: '請將以上題目整理為兩份文件。\n1. 試題卷：包含試卷標題、作答說明與配分。題號沿用原有格式，只列題目與選項，不含答案、解析與題目分類標註。\n2. 答案卷：題號與試題卷一致，列出題目分類、正確答案、解析與對應的核心概念。問答題另列評分重點與配分。\n兩份文件的題目順序與內容必須完全一致，不得增刪或改寫題目。'
+      },
+      {
+        title: '延伸應用：設定「指令代號」一鍵啟動命題',
+        memPct: 50,
+        infPct: 50,
+        memLabel: '輸入代號＋範圍（如：單選 6-1-1）',
+        infLabel: '自動套用對應規則與兩階段詢問',
+        rules: [
+          '先將單選、是非、問答、試卷四組規則貼入對話框（或存為記事作為來源）。',
+          '再貼上以下「代號啟用指令」，之後只要輸入「單選 6-1-1」或「試卷」即可快速執行！'
+        ],
+        prompt: '從現在起，請依我輸入的代號執行對應功能：\n「單選」：依上述單選題格式命題。\n「是非」：依上述是非題格式命題。\n「問答」：依上述問答題格式命題。\n「試卷」：將目前題目整理為試題卷與答案卷。\n輸入「單選」「是非」或「問答」後，請先詢問我題數與記憶題、推論題的配比，等我回覆後再命題。\n範圍由我在代號後面補充，例如「單選 6-1-1」。'
+      }
+    ];
+
+    const trapsData = [
+      {
+        title: '陷阱 1：未下明確指令就整合',
+        desc: '當多份資料同時放入卻未指定誰是主軸，AI 會將「各份資料都提到的共有重點」放大為主軸，導致各自獨特的關鍵細節被稀釋。'
+      },
+      {
+        title: '陷阱 2：分階段整合（二次投入報告）',
+        desc: '先把舊資料整合成一份報告，再拿這份報告與新資料二次整合，會造成權重重新洗牌，第一階段保留的部分細節在第二次被蒸發。'
+      },
+      {
+        title: '陷阱 3：重複投入同一份資料',
+        desc: '將同一份教材重複上傳或多次引用，會讓系統過度強調該份資料的權重，進而把新來源或其他重要資料邊緣化。'
+      }
+    ];
+
+    /* Fullscreen Toggle */
+    function toggleFullscreen() {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
+
+    function updateFullscreenButton() {
+      const btn = document.getElementById('btn-fullscreen');
+      if (!btn) return;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      btn.textContent = isFs ? '✕ 退出全螢幕' : '⛶ 全螢幕切換';
+      if (isFs) {
+        btn.classList.remove('btn--blue');
+        btn.classList.add('btn--red');
+      } else {
+        btn.classList.remove('btn--red');
+        btn.classList.add('btn--blue');
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
+    /* Orientation Detection Badge */
+    function updateOrientationBadge() {
+      const badge = document.getElementById('orientation-badge');
+      if (!badge) return;
+      const isPortrait = window.matchMedia('(orientation: portrait)').matches && window.innerWidth <= 768;
+      badge.textContent = isPortrait ? '📱 手機直式模式' : '💻 電腦橫式簡報模式';
+    }
+    window.addEventListener('resize', updateOrientationBadge);
+    window.addEventListener('orientationchange', updateOrientationBadge);
+
+    /* Navigation */
+    function goToSlide(index) {
+      if (index < 0 || index >= TOTAL_SLIDES) return;
+      currentSlide = index;
+      updateDeckUI();
+      saveAppState();
+      if (isOverviewMode) {
+        const target = document.getElementById(`slide-${index}`);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < TOTAL_SLIDES - 1) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) goToSlide(currentSlide - 1);
+    }
+
+    function toggleViewMode() {
+      isOverviewMode = !isOverviewMode;
+      updateDeckUI();
+      saveAppState();
+    }
+
+    function updateDeckUI() {
+      for (let i = 0; i < TOTAL_SLIDES; i++) {
+        const slideEl = document.getElementById(`slide-${i}`);
+        if (slideEl) {
+          slideEl.classList.toggle('is-visible', i === currentSlide);
+        }
+      }
+
+      const stage = document.getElementById('deck-stage');
+      const modeBtn = document.getElementById('btn-mode-toggle');
+      if (stage && modeBtn) {
+        stage.classList.toggle('is-overview', isOverviewMode);
+        modeBtn.textContent = isOverviewMode ? '切換：投影片模式' : '切換：全覽捲動';
+      }
+
+      const pills = document.querySelectorAll('.slide-pill');
+      pills.forEach((pill, idx) => {
+        const active = idx === currentSlide;
+        pill.classList.toggle('is-active', active);
+        if (active) {
+          pill.setAttribute('aria-current', 'step');
+          pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          pill.removeAttribute('aria-current');
+        }
+      });
+
+      const counterBadge = document.getElementById('slide-counter-badge');
+      if (counterBadge) {
+        counterBadge.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${TOTAL_SLIDES}`;
+      }
+
+      const progressFill = document.getElementById('progress-fill');
+      if (progressFill) {
+        progressFill.style.width = `${((currentSlide + 1) / TOTAL_SLIDES) * 100}%`;
+      }
+
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      if (prevBtn) prevBtn.disabled = currentSlide === 0;
+      if (nextBtn) nextBtn.disabled = currentSlide === TOTAL_SLIDES - 1;
+    }
+
+    /* Interactive Tabs */
+    function setActiveSegment(containerSelector, idx) {
+      const container = document.querySelector(containerSelector);
+      if (!container) return;
+      container.querySelectorAll('button').forEach((b, i) => {
+        b.classList.toggle('is-active', i === idx);
+      });
+    }
+
+    function selectSchedule(idx) {
+      const item = scheduleData[idx];
+      if (!item) return;
+      setActiveSegment('.timeline-bar', idx);
+      document.getElementById('sched-tag').textContent = item.tag;
+      document.getElementById('sched-name').textContent = item.name;
+      document.getElementById('sched-desc').textContent = item.desc;
+      document.getElementById('sched-cog').textContent = item.cog;
+    }
+
+    function selectLimit(idx) {
+      const item = limitsData[idx];
+      if (!item) return;
+      setActiveSegment('#slide-2 .seg-bar', idx);
+      document.getElementById('limit-label').textContent = item.label;
+      document.getElementById('limit-title').textContent = item.title;
+      document.getElementById('limit-desc').textContent = item.desc;
+      document.getElementById('limit-check').textContent = item.check;
+    }
+
+    function selectWebAppDemo(idx) {
+      const item = webAppDemosData[idx];
+      if (!item) return;
+      setActiveSegment('#slide-5 .seg-bar', idx);
+      document.getElementById('wa-tag').textContent = item.tag;
+      document.getElementById('wa-title').textContent = item.title;
+      document.getElementById('wa-desc').textContent = item.desc;
+      document.getElementById('wa-prompt').textContent = item.prompt;
+      document.getElementById('wa-copy-status').textContent = '';
+    }
+
+    function selectPromptTip(idx) {
+      const item = promptTipsData[idx];
+      if (!item) return;
+      setActiveSegment('#slide-6 .seg-bar', idx);
+      document.getElementById('ptip-tag').textContent = item.tag;
+      document.getElementById('ptip-title').textContent = item.title;
+      document.getElementById('ptip-explain').textContent = item.explain;
+      document.getElementById('ptip-prompt').textContent = item.prompt;
+      document.getElementById('ptip-copy-status').textContent = '';
+    }
+
+    function selectReportType(idx) {
+      const item = reportTypesData[idx];
+      if (!item) return;
+      setActiveSegment('#slide-7 .seg-bar', idx);
+      document.getElementById('rep-name').textContent = item.name;
+      document.getElementById('rep-desc').textContent = item.desc;
+    }
+
+    function buildLecturePrompt() {
+      const ch = document.getElementById('pb-chapter').value.trim() || '6-1 能源危機與物資短缺引發的經濟衝擊';
+      const words = document.getElementById('pb-words').value.trim() || '3000';
+      const aud = document.getElementById('pb-audience').value.trim() || '不具商學背景的大一新生';
+      const dom = document.getElementById('pb-domain').value.trim() || '商業經濟';
+      const need = document.getElementById('pb-need').value.trim() || '強調數據分析與重點整理，語氣親切易懂';
+
+      document.getElementById('pb-output').textContent =
+        `請根據來源，撰寫【${ch}】。\n受眾：【${aud}】\n專業領域：【${dom}】\n特定需求：【${need}】\n\n任務說明：\n1. 涵蓋來源中與【${ch}】主題相關的所有資訊，不得遺漏。\n2. 以通順的段落文章呈現，避免條列式與重點式。\n3. 去除贅詞與重複敘述。\n4. 專有名詞第一次出現時，請用簡短一句話解釋直覺。\n5. 篇幅約【${words}】字。`;
+    }
+
+    function resetLecturePrompt() {
+      document.getElementById('pb-chapter').value = '6-1 能源危機與物資短缺引發的經濟衝擊';
+      document.getElementById('pb-words').value = '3000';
+      document.getElementById('pb-audience').value = '不具商學背景的大一新生';
+      document.getElementById('pb-domain').value = '商業經濟';
+      document.getElementById('pb-need').value = '強調數據分析與重點整理，語氣親切易懂，以通順的段落呈現';
+      document.getElementById('pb-copy-status').textContent = '已恢復課程預設值';
+      buildLecturePrompt();
+    }
+
+    function selectQuizType(idx) {
+      const item = quizSpecsData[idx];
+      if (!item) return;
+      setActiveSegment('#slide-9 .seg-bar', idx);
+      document.getElementById('qz-title').textContent = item.title;
+      const memSeg = document.getElementById('qz-mem-seg');
+      const infSeg = document.getElementById('qz-inf-seg');
+      memSeg.style.width = `${item.memPct}%`;
+      memSeg.textContent = item.memLabel;
+      infSeg.style.width = `${item.infPct}%`;
+      infSeg.textContent = item.infLabel;
+
+      const rulesList = document.getElementById('qz-rules');
+      rulesList.innerHTML = '';
+      item.rules.forEach(r => {
+        const li = document.createElement('li');
+        li.textContent = r;
+        rulesList.appendChild(li);
+      });
+      document.getElementById('qz-prompt').textContent = item.prompt;
+      document.getElementById('qz-copy-status').textContent = '';
+    }
+
+    function selectTrap(idx) {
+      const item = trapsData[idx];
+      if (!item) return;
+      setActiveSegment('#slide-10 .seg-bar', idx);
+      document.getElementById('trap-title').textContent = item.title;
+      document.getElementById('trap-desc').textContent = item.desc;
+    }
+
+    /* Clipboard */
+    function copyTextFromId(sourceId, statusId) {
+      const src = document.getElementById(sourceId);
+      const status = document.getElementById(statusId);
+      if (!src) return;
+      const text = src.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (status) status.textContent = '✓ 已複製';
+        }).catch(() => fallbackCopy(text, status));
+      } else {
+        fallbackCopy(text, status);
+      }
+    }
+
+    function fallbackCopy(text, statusEl) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (statusEl) statusEl.textContent = '✓ 已複製';
+      } catch (e) {
+        if (statusEl) statusEl.textContent = '請手動複製';
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* Checklist & Mini Quiz */
+    function toggleChecklistItem(idx, evt) {
+      if (evt && evt.target && (evt.target.tagName === 'INPUT' || evt.target.tagName === 'LABEL')) return;
+      const box = document.getElementById(`chk-${idx}`);
+      if (!box) return;
+      box.checked = !box.checked;
+      onCheckboxChange(idx);
+    }
+
+    function onCheckboxChange(idx) {
+      const box = document.getElementById(`chk-${idx}`);
+      if (!box) return;
+      checklistState[idx] = Boolean(box.checked);
+      renderChecklistUI();
+      saveAppState();
+    }
+
+    function renderChecklistUI() {
+      let doneCount = 0;
+      const items = document.querySelectorAll('#verify-checklist .check-item');
+      for (let i = 0; i < checklistState.length; i++) {
+        const box = document.getElementById(`chk-${i}`);
+        if (box) box.checked = Boolean(checklistState[i]);
+        if (items[i]) items[i].classList.toggle('is-done', Boolean(checklistState[i]));
+        if (checklistState[i]) doneCount++;
+      }
+      document.getElementById('chk-progress-badge').textContent = `已完成 ${doneCount} / ${checklistState.length}`;
+    }
+
+    function handleResetChecks(btn) {
+      const status = document.getElementById('chk-status');
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = '再點一次確認清除';
+        status.textContent = '請再次點擊確認';
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = '清除勾選進度';
+      checklistState = [false, false, false, false, false, false];
+      renderChecklistUI();
+      status.textContent = '已清除檢核進度';
+      saveAppState();
+    }
+
+    function answerMiniQuiz(qIdx, optIdx, isCorrect) {
+      quizAnswered[qIdx] = { optIdx, isCorrect };
+      renderMiniQuizUI();
+      saveAppState();
+    }
+
+    function renderMiniQuizUI() {
+      for (let q = 0; q < quizAnswered.length; q++) {
+        const ans = quizAnswered[q];
+        const card = document.getElementById(`mini-quiz-${q}`);
+        const fb = document.getElementById(`mq-fb-${q}`);
+        if (!card) continue;
+        card.querySelectorAll('.quiz-opt').forEach((btn, idx) => {
+          btn.classList.remove('is-correct', 'is-wrong');
+          if (ans && ans.optIdx === idx) {
+            btn.classList.add(ans.isCorrect ? 'is-correct' : 'is-wrong');
+          }
+        });
+        if (!ans) {
+          fb.textContent = '';
+        } else if (ans.isCorrect) {
+          fb.className = 'inline-status';
+          fb.textContent = q === 0
+            ? '✓ 正確：影片摘要選擇「精簡格式（Brief）」即可產生約 1 分鐘精華短片。'
+            : '✓ 正確：手機 App 版在筆記本內錄音與照相，檔案會直接進入該筆記本的來源檔。';
+        } else {
+          fb.className = 'inline-error';
+          fb.textContent = '✕ 再想一下：請參考 SLIDE 04 與 SLIDE 05 的 2026 新功能說明後再試一次。';
+        }
+      }
+    }
+
+    /* LocalStorage Persistence */
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentSlide,
+          isOverviewMode,
+          checklistState,
+          quizAnswered
+        }));
+      } catch (e) {}
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (typeof saved.currentSlide === 'number' && saved.currentSlide >= 0 && saved.currentSlide < TOTAL_SLIDES) {
+          currentSlide = saved.currentSlide;
+        }
+        if (typeof saved.isOverviewMode === 'boolean') isOverviewMode = saved.isOverviewMode;
+        if (Array.isArray(saved.checklistState) && saved.checklistState.length === 6) {
+          checklistState = saved.checklistState.map(Boolean);
+        }
+        if (Array.isArray(saved.quizAnswered) && saved.quizAnswered.length === 2) {
+          quizAnswered = saved.quizAnswered;
+        }
+      } catch (e) {}
+    }
+
+    /* Touch Swipe Support for Portrait Mobile */
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      if (isOverviewMode || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    /* Init */
+    function initApp() {
+      buildLecturePrompt();
+      selectQuizType(0);
+      loadAppState();
+      updateOrientationBadge();
+      updateDeckUI();
+      renderChecklistUI();
+      renderMiniQuizUI();
+
+      document.addEventListener('keydown', e => {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'ArrowRight') nextSlide();
+        else if (e.key === 'ArrowLeft') prevSlide();
+        else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
