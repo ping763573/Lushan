@@ -132,9 +132,9 @@
       </div>
     </div>
 
-    <!-- 七大互動分頁導覽 (手機橫向滑動 + 桌面一排顯示) -->
+    <!-- 八大互動分頁導覽 (手機橫向滑動 + 桌面一排顯示) -->
     <nav class="bg-[#F2ECE1] border-t border-[#E5DFD2]" aria-label="教學章節導覽">
-      <div class="max-w-6xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div class="max-w-6xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto md:flex-wrap no-scrollbar">
         <button type="button" onclick="switchMainTab('tab1')" data-tab="tab1" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-forest text-white shadow-sm">
           🚀 官方註冊與權限教學
         </button>
@@ -149,6 +149,9 @@
         </button>
         <button type="button" onclick="switchMainTab('tab5')" data-tab="tab5" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
           ✨ 生活指令產生器
+        </button>
+        <button type="button" onclick="switchMainTab('tab8')" data-tab="tab8" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
+          📋 指令速查表
         </button>
         <button type="button" onclick="switchMainTab('tab6')" data-tab="tab6" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
           🧩 15 大 Skill 技能庫
@@ -1246,6 +1249,26 @@
     </section>
 
     <!-- =========================================================
+         分頁 8：📋 Muse 指令速查表
+         ========================================================= -->
+    <section id="tab8" class="tab-panel hidden animate-fadeIn space-y-6">
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-forest">📋 Muse 指令速查表</h2>
+            <p class="text-sm sm:text-base text-inkMuted mt-1">10 種指令公式與範例，依任務挑一句就能用。範例可先修改再複製。</p>
+          </div>
+          <button type="button" onclick="copyAllCheats()" class="min-h-[44px] px-4 py-2 rounded-xl bg-warmOrange hover:bg-warmOrangeDark active:scale-95 text-white text-sm font-bold transition-all cursor-pointer">
+            複製整份速查表
+          </button>
+        </div>
+        <div id="cheat-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 由 JS 渲染 10 張指令卡片 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
          分頁 6：🧩 15 大 Skill 技能庫（完整保留原分頁四內容）
          ========================================================= -->
     <section id="tab6" class="tab-panel hidden animate-fadeIn space-y-6">
@@ -1510,7 +1533,7 @@
     });
 
     // ---------------------------------------------------------
-    // 3. 七大主分頁切換邏輯
+    // 3. 八大主分頁切換邏輯
     // ---------------------------------------------------------
     function switchMainTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach((panel) => {
@@ -2144,6 +2167,56 @@
     }
 
     // ---------------------------------------------------------
+    // 分頁 8：Muse 指令速查表
+    // ---------------------------------------------------------
+    const cheatSheetData = [
+      { title: '直接交辦', when: '任務明確時', formula: '目標 ＋ 範圍 ＋ 輸出格式', example: '整理今天的未讀信，挑出最需要回覆的 5 封，用表格列出寄件人、主旨和待辦。' },
+      { title: '先看選項', when: '想保留選擇權時', formula: '提供 N 個選項 → 我選定 → 再執行', example: '推薦 5 間桃園聚餐餐廳，列出人均預算及停車資訊。我選定後再幫我訂位。' },
+      { title: '整理素材', when: '筆記或訊息零散時', formula: '原始內容 → 指定成果 ＋ 必備欄位', example: '把這段筆記整理成會議紀錄，列出決議、待辦、負責人和截止日。缺漏標待確認。' },
+      { title: '條件觸發', when: '要定期追蹤時', formula: '檢查頻率 ＋ 觸發條件 ＋ 行動', example: '每天查一次這款耳機的含運價。低於 NT$3,000 就通知我，附上連結。只通知。' },
+      { title: '撰寫文案', when: '要寫給特定讀者時', formula: '內容 ＋ 受眾 ＋ 語氣 ＋ 行動', example: '用活潑口吻寫一篇給年輕上班族的手搖飲新品貼文，100 字內，結尾邀請試喝。' },
+      { title: '先補資訊', when: '條件還不完整時', formula: '先問 N 個關鍵問題 → 再開始', example: '規劃日本旅行前，先問我 3 個會影響行程的問題。等我回答後再排行程。' },
+      { title: '講懂難題', when: '需要理解新概念時', formula: '主題 ＋ 聽眾程度 ＋ 例子', example: '用國中生聽得懂的方式解釋複利，舉一個存錢的例子。' },
+      { title: '比較決策', when: '要在幾個選項中取捨時', formula: '比較對象 ＋ 評估標準 ＋ 優先順序', example: '比較這兩款手機的相機、續航和價格。我最重視夜拍，請給推薦和取捨理由。' },
+      { title: '安排計畫', when: '要把目標排進日程時', formula: '目標 ＋ 期間／頻率 ＋ 限制', example: '幫我排一週運動計畫，每週 3 天、每次 30 分鐘、免器材，列出每天的動作。' },
+      { title: '確認再執行', when: '付款、寄信或提交表單前', formula: '先交預覽 ＋ 確認後才執行', example: '先列出商品、含運總額和配送資訊。等我確認後再付款。' }
+    ];
+
+    function renderCheatSheet() {
+      const grid = document.getElementById('cheat-grid');
+      if (!grid) return;
+      grid.innerHTML = cheatSheetData.map((c, i) => `
+        <div class="rounded-2xl bg-morning border border-[#E5DFD2] p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-extrabold text-forest">${i + 1}. ${c.title}</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-warmSand text-warmOrangeDark text-xs font-bold">${c.when}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-forestLight px-3 py-2">
+            <p class="text-sm font-bold text-ink">${c.formula}</p>
+            <button type="button" onclick="copyCheatFormula(${i})" class="min-h-[36px] px-3 rounded-lg bg-white border border-forest/25 text-forest text-xs font-bold cursor-pointer shrink-0" aria-label="複製「${c.title}」公式">複製公式</button>
+          </div>
+          <textarea id="cheat-example-${i}" rows="3" aria-label="「${c.title}」範例指令" class="w-full flex-1 rounded-xl bg-white border border-[#D4CBB8] p-3 text-sm sm:text-base text-ink leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest">${c.example}</textarea>
+          <button type="button" onclick="copyCheatExample(${i})" class="min-h-[44px] w-full rounded-xl bg-forest hover:bg-forestDark active:scale-95 text-white text-sm font-bold transition-all cursor-pointer">複製範例指令</button>
+        </div>
+      `).join('');
+    }
+
+    function copyCheatFormula(i) {
+      copyText(cheatSheetData[i].formula, `已複製「${cheatSheetData[i].title}」公式`);
+    }
+
+    function copyCheatExample(i) {
+      copyFromElement(`cheat-example-${i}`, `已複製「${cheatSheetData[i].title}」指令！貼給 Muse 即可使用`);
+    }
+
+    function copyAllCheats() {
+      const body = cheatSheetData.map((c, i) =>
+        `${i + 1}. ${c.title}\n適用：${c.when}\n公式：${c.formula}\n範例：「${document.getElementById(`cheat-example-${i}`).value}」`
+      ).join('\n\n');
+      copyText(`Muse 指令速查表\n\n${body}`, '已複製整份指令速查表');
+    }
+
+    // ---------------------------------------------------------
     // 10. 頁面初始化
     // ---------------------------------------------------------
     document.addEventListener('DOMContentLoaded', () => {
@@ -2152,6 +2225,7 @@
       updatePromptOutput();
       renderSkills();
       renderMissionChecklist();
+      renderCheatSheet();
     });
   </script>
 </body>
