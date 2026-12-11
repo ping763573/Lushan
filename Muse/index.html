@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muse AI 教學指南｜台灣版全攻略（含註冊、安全設定、AI Agent 比較與 15 大技能）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            morning: '#FAF8F2',
+            forest: '#2D6A4F',
+            forestDark: '#1B4332',
+            forestLight: '#E3EFE5',
+            warmOrange: '#D97706',
+            warmOrangeDark: '#B45309',
+            warmSand: '#F6EFE2',
+            ink: '#1F2937',
+            inkMuted: '#4B5563'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    body {
+      background-color: #FAF8F2;
+      color: #1F2937;
+      overflow-x: hidden;
+    }
+    /* 隱藏橫向捲軸但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 模擬全螢幕模式（當環境限制 Fullscreen API 時自動啟用） */
+    body.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 9999;
+      background-color: #FAF8F2;
+    }
+    /* 柔和淡入動畫 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-morning text-ink antialiased selection:bg-forest selection:text-white">
+
+  <!-- Toast 通知提示框 -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
+
+  <!-- 頂部固定導覽列 (Sticky Header) -->
+  <header class="sticky top-0 z-50 bg-morning/95 backdrop-blur-md border-b border-[#E5DFD2] shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌與標題 -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-forest text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold text-forest leading-tight tracking-tight">Muse AI 教學指南｜台灣版全攻略</h1>
+          <p class="text-xs sm:text-sm text-inkMuted font-medium">註冊領 10 億代幣・安全防線・Agent 比較・15 大技能</p>
+        </div>
+      </div>
+
+      <!-- 右側操作區：作者邀請碼快捷複製膠囊 + 全螢幕切換鍵 -->
+      <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
+        <!-- 作者邀請碼膠囊 -->
+        <div class="flex items-center bg-warmSand border border-warmOrange/40 rounded-xl px-3 py-1.5 gap-2 shadow-2xs">
+          <div class="text-xs sm:text-sm leading-tight">
+            <span class="text-inkMuted font-medium">作者邀請碼：</span>
+            <span class="font-extrabold text-warmOrange tracking-wider text-sm sm:text-base">4F61ZZ</span>
+            <span class="hidden lg:inline text-xs font-bold text-forest bg-forestLight px-2 py-0.5 rounded-md ml-1">48h內領10億代幣</span>
+          </div>
+          <button
+            type="button"
+            onclick="copyInviteCode(this)"
+            class="min-h-[36px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-warmOrange hover:bg-warmOrangeDark active:scale-95 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 shadow-2xs"
+            aria-label="一鍵複製作者邀請碼 4F61ZZ"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span class="btn-label">複製</span>
+          </button>
+        </div>
+
+        <!-- 全螢幕切換鍵 -->
+        <button
+          id="fullscreen-toggle-btn"
+          type="button"
+          onclick="toggleFullscreenMode()"
+          class="min-h-[44px] px-3.5 py-2 rounded-xl bg-forest hover:bg-forestDark active:scale-95 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 shadow-sm"
+          aria-label="切換全螢幕顯示"
+        >
+          <svg id="fs-icon-enter" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+          </svg>
+          <svg id="fs-icon-exit" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+          </svg>
+          <span id="fs-btn-text">全螢幕</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 七大互動分頁導覽 (手機橫向滑動 + 桌面一排顯示) -->
+    <nav class="bg-[#F2ECE1] border-t border-[#E5DFD2]" aria-label="教學章節導覽">
+      <div class="max-w-6xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="switchMainTab('tab1')" data-tab="tab1" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-forest text-white shadow-sm">
+          🚀 官方註冊與權限教學
+        </button>
+        <button type="button" onclick="switchMainTab('tab2')" data-tab="tab2" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
+          🛡️ 安全設定與防線
+        </button>
+        <button type="button" onclick="switchMainTab('tab3')" data-tab="tab3" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
+          ⚖️ 與其他 AI Agent 比較
+        </button>
+        <button type="button" onclick="switchMainTab('tab4')" data-tab="tab4" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
+          📱 FB 發文與傳照片
+        </button>
+        <button type="button" onclick="switchMainTab('tab5')" data-tab="tab5" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
+          ✨ 生活指令產生器
+        </button>
+        <button type="button" onclick="switchMainTab('tab6')" data-tab="tab6" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
+          🧩 15 大 Skill 技能庫
+        </button>
+        <button type="button" onclick="switchMainTab('tab7')" data-tab="tab7" class="main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight">
+          ✅ 首航任務清單
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 主內容區塊 -->
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+
+    <!-- =========================================================
+         分頁 1：🚀 官方註冊與權限教學（含新手必看注意事項）
+         ========================================================= -->
+    <section id="tab1" class="tab-panel animate-fadeIn space-y-8">
+      <!-- Hero 橫幅 -->
+      <div class="rounded-3xl bg-gradient-to-br from-forest to-forestDark text-white p-6 sm:p-8 shadow-md relative overflow-hidden">
+        <div class="max-w-3xl space-y-3 relative z-10">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs sm:text-sm font-semibold tracking-wide">
+            Meta 個人 AI 代理人（AI Agent）台灣實戰全攻略
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">
+            Muse 不是只聊天，它會幫你把事情做完
+          </h2>
+          <p class="text-sm sm:text-base text-white/90 leading-relaxed">
+            只要像跟助理說話一樣交代目標，Muse 就能透過專屬雲端虛擬電腦（Muse Secure VM）在背景執行任務，甚至<strong>關掉 App 也能繼續跑</strong>，完成後向你回報結果。
+          </p>
+        </div>
+      </div>
+
+      <!-- 1. 官方網址與正版下載辨識 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+            <span>🌐</span> 官方網址與正版下載辨識（防山寨必看）
+          </h3>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-forestLight text-forest">
+            認明 Meta Platforms, Inc. 官方發布
+          </span>
+        </div>
+
+        <!-- 三大官方入口卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-warmSand/75 border border-warmOrange/30 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded bg-warmOrange text-white text-xs font-bold mb-1.5">快速入門與邀請入口</span>
+              <h4 class="font-extrabold text-base text-ink">Muse 官方加入入口</h4>
+              <p class="text-sm font-mono text-forest font-bold mt-1 break-all">https://muse.ai/join</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="https://muse.ai/join" target="_blank" rel="noopener noreferrer" class="min-h-[40px] flex-1 px-3 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs sm:text-sm font-bold text-center flex items-center justify-center gap-1 transition-colors">
+                開啟網址 ↗
+              </a>
+              <button type="button" onclick="copyText('https://muse.ai/join', '已複製官方入口網址 https://muse.ai/join')" class="min-h-[40px] px-3 py-2 rounded-xl bg-white border border-[#D4CBB8] hover:bg-morning text-ink text-xs sm:text-sm font-bold cursor-pointer">
+                複製
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-morning border border-[#E5DFD2] p-4 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded bg-forest text-white text-xs font-bold mb-1.5">官方網站首頁</span>
+              <h4 class="font-extrabold text-base text-ink">Muse AI 官網</h4>
+              <p class="text-sm font-mono text-forest font-bold mt-1 break-all">https://muse.ai</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="https://muse.ai" target="_blank" rel="noopener noreferrer" class="min-h-[40px] flex-1 px-3 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs sm:text-sm font-bold text-center flex items-center justify-center gap-1 transition-colors">
+                開啟網址 ↗
+              </a>
+              <button type="button" onclick="copyText('https://muse.ai', '已複製官網網址 https://muse.ai')" class="min-h-[40px] px-3 py-2 rounded-xl bg-white border border-[#D4CBB8] hover:bg-morning text-ink text-xs sm:text-sm font-bold cursor-pointer">
+                複製
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-morning border border-[#E5DFD2] p-4 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded bg-forest text-white text-xs font-bold mb-1.5">各平台官方下載頁</span>
+              <h4 class="font-extrabold text-base text-ink">Meta 官方下載中心</h4>
+              <p class="text-sm font-mono text-forest font-bold mt-1 break-all">https://ai.meta.com/muse/download/</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="https://ai.meta.com/muse/download/" target="_blank" rel="noopener noreferrer" class="min-h-[40px] flex-1 px-3 py-2 rounded-xl bg-forest hover:bg-forestDark text-white text-xs sm:text-sm font-bold text-center flex items-center justify-center gap-1 transition-colors">
+                開啟網址 ↗
+              </a>
+              <button type="button" onclick="copyText('https://ai.meta.com/muse/download/', '已複製 Meta 官方下載網址')" class="min-h-[40px] px-3 py-2 rounded-xl bg-white border border-[#D4CBB8] hover:bg-morning text-ink text-xs sm:text-sm font-bold cursor-pointer">
+                複製
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 各平台正版辨識要點 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+          <div class="rounded-2xl bg-forestLight/65 border border-forest/20 p-4 text-sm space-y-1">
+            <div class="font-extrabold text-forest">🍎 iPhone / iPad 正版辨識</div>
+            <p class="text-ink leading-relaxed">App Store 搜尋「<strong>Muse from Meta</strong>」（需 iOS 18.0 / iPadOS 18.0 以上，開發者為 <code class="bg-white px-1.5 py-0.5 rounded text-xs font-bold">Meta Platforms, Inc.</code>）。</p>
+          </div>
+          <div class="rounded-2xl bg-forestLight/65 border border-forest/20 p-4 text-sm space-y-1">
+            <div class="font-extrabold text-forest">🤖 Android 正版辨識</div>
+            <p class="text-ink leading-relaxed">Google Play 搜尋「<strong>Muse from Meta</strong>」（核對套件網址 <code class="bg-white px-1.5 py-0.5 rounded text-xs font-bold">com.facebook.aura</code>，避免下載同名山寨 App）。</p>
+          </div>
+          <div class="rounded-2xl bg-forestLight/65 border border-forest/20 p-4 text-sm space-y-1">
+            <div class="font-extrabold text-forest">💻 Mac / 網頁免安裝版</div>
+            <p class="text-ink leading-relaxed">提供 Mac 桌面版，或直接用電腦瀏覽器開啟 <code class="bg-white px-1.5 py-0.5 rounded text-xs font-bold">muse.ai/join</code> 免安裝立即使用。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 詳細註冊與 48 小時領取「10 億枚代幣」步驟 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+            <span>🎁</span> 詳細註冊與 48 小時領取「10 億枚代幣」步驟
+          </h3>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">
+            關鍵時限：加入後 48 小時內兌換，逾時入口消失！
+          </span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Step 1 -->
+          <div class="flex gap-4 items-start p-4 rounded-2xl bg-morning border border-[#EBE5D8]">
+            <div class="w-10 h-10 rounded-full bg-forest text-white font-extrabold flex items-center justify-center shrink-0 text-lg">1</div>
+            <div class="space-y-1">
+              <h4 class="font-extrabold text-base sm:text-lg text-ink">下載並建立帳號（支援免綁社群登入）</h4>
+              <p class="text-sm sm:text-base text-inkMuted leading-relaxed">
+                從上方官方管道安裝 App 或開啟 <code class="bg-white px-1.5 py-0.5 rounded font-bold text-ink">muse.ai/join</code>。可使用現有 Facebook / Instagram 的 Meta 帳號一鍵登入；<strong>若不想連結社群帳號，也可用電子郵件或手機號碼獨立註冊</strong>。
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="flex gap-4 items-start p-4 sm:p-5 rounded-2xl bg-warmSand/85 border-2 border-warmOrange/50 shadow-2xs">
+            <div class="w-10 h-10 rounded-full bg-warmOrange text-white font-extrabold flex items-center justify-center shrink-0 text-lg">2</div>
+            <div class="space-y-3 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="font-extrabold text-base sm:text-lg text-ink">48 小時內兌換作者邀請碼（雙方各得 10 億枚免費代幣）</h4>
+                <span class="px-2.5 py-0.5 rounded-md bg-warmOrange text-white text-xs font-bold">突破每週基礎額度</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                <div class="bg-white rounded-xl p-3.5 border border-warmOrange/25">
+                  <div class="font-extrabold text-forest mb-1">📱 手機 App 兌換路徑：</div>
+                  <p class="text-ink leading-relaxed">打開 Muse → 點選「<strong>設定</strong>」→「<strong>一般</strong>」→ 點選「<strong>兌換邀請代碼 / 兌換推介代碼</strong>」→ 輸入 <strong class="text-warmOrange text-base">4F61ZZ</strong> → 確認送出。</p>
+                </div>
+                <div class="bg-white rounded-xl p-3.5 border border-warmOrange/25">
+                  <div class="font-extrabold text-forest mb-1">💻 網頁版兌換路徑：</div>
+                  <p class="text-ink leading-relaxed">進入「<strong>設定</strong>」→「<strong>一般</strong>」→ 在用量／訂閱區塊點選「<strong>Redeem invite code</strong>」→ 輸入 <strong class="text-warmOrange text-base">4F61ZZ</strong>。</p>
+                </div>
+              </div>
+
+              <!-- 超大高亮複製區 -->
+              <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-3.5 border border-warmOrange/40">
+                <div>
+                  <span class="text-xs text-inkMuted block">作者專屬邀請碼（限加入後 48 小時內輸入）</span>
+                  <span class="text-2xl font-extrabold text-warmOrange tracking-widest">4F61ZZ</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyText('4F61ZZ', '已複製作者邀請碼 4F61ZZ！請於註冊後 48 小時內至「設定 > 一般 > 兌換邀請代碼」領取 10 億代幣')"
+                  class="min-h-[46px] px-5 py-2.5 rounded-xl bg-warmOrange hover:bg-warmOrangeDark active:scale-95 text-white text-sm sm:text-base font-extrabold transition-all cursor-pointer inline-flex items-center gap-2 shadow-sm"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  一鍵複製 4F61ZZ 領 10 億代幣
+                </button>
+              </div>
+
+              <!-- 領取規則 4 重點 -->
+              <ul class="text-xs sm:text-sm text-ink space-y-1.5 bg-white/70 rounded-xl p-3.5 border border-[#E6D9BE]">
+                <li>① <strong>嚴格限時 48 小時</strong>：必須在帳號建立後 48 小時內兌換，逾期兌換入口將自動消失。</li>
+                <li>② <strong>雙方各得 10 億枚代幣</strong>：成功兌換後邀請人與新用戶可依官方活動規則各獲得 10 億枚免費代幣，大幅延長額度。</li>
+                <li>③ <strong>名額與次數上限</strong>：每組邀請碼最多供 <strong>30 位朋友</strong>使用（用完失效，已領取獎勵不會消失）；每人限兌換一次且不可兌換自己的碼。</li>
+                <li>④ <strong>查詢代幣餘額</strong>：兌換完成後入口會自動隱藏，可至「主畫面左上角兩條線 → 齒輪設定 → 訂閱卡片」確認餘額，或直接問 Muse「<strong>幫我查還剩多少代幣</strong>」。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 連接器（Connectors）與 4 級權限設定教學 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="space-y-2">
+          <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+            <span>🔐</span> 連接器（Connectors）與 4 級權限設定教學
+          </h3>
+          <p class="text-sm sm:text-base text-inkMuted leading-relaxed">
+            <strong>兩種串接服務方式：</strong>① 手動前往「<strong>設定 → 連接器</strong>」開啟 Gmail、Google 行事曆、雲端硬碟或台灣在地服務；② 直接在聊天室輸入 <code class="px-2 py-0.5 rounded bg-forestLight text-forest font-bold">Connect my Gmail</code> 依引導授權。若 FB / IG / Threads 綁在同一個 Meta 帳號管理中心，系統會自動連動。
+          </p>
+        </div>
+
+        <!-- 4 種核准層級詳解 -->
+        <div class="space-y-3">
+          <h4 class="font-extrabold text-base text-ink">📋 4 種核准層級（Approval Levels）權限怎麼選？</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-2xl bg-forestLight border-2 border-forest/30 p-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-forest text-base">允許一次</span>
+                <span class="px-2 py-0.5 rounded bg-forest text-white text-xs font-bold">強烈建議</span>
+              </div>
+              <p class="text-xs sm:text-sm text-ink leading-relaxed">
+                僅放行當下這 1 步操作。<strong>寄信、下單、發公開貼文等寫入動作務必選此項</strong>。
+              </p>
+            </div>
+            <div class="rounded-2xl bg-morning border border-[#E5DFD2] p-4 space-y-1.5">
+              <span class="font-extrabold text-ink text-base block">允許此任務</span>
+              <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+                僅在當前進行的單一任務期間，自動放行同類型的讀取或查詢動作。
+              </p>
+            </div>
+            <div class="rounded-2xl bg-morning border border-[#E5DFD2] p-4 space-y-1.5">
+              <span class="font-extrabold text-ink text-base block">允許此網站</span>
+              <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+                對你指定的信任網站（例如特定比價網）的讀取動作長期放行。
+              </p>
+            </div>
+            <div class="rounded-2xl bg-red-50 border border-red-200 p-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-red-900 text-base">一律允許</span>
+                <span class="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-bold">新手慎用</span>
+              </div>
+              <p class="text-xs sm:text-sm text-red-800 leading-relaxed">
+                對整個連接器長期授權。<strong>新手務必慎用</strong>，避免誤將回覆訊息與敏感交易/地址傳送一併放行。
+              </p>
+            </div>
+          </div>
+
+          <!-- 新手黃金權限設定提示框 -->
+          <div class="rounded-2xl bg-warmSand border border-warmOrange/35 p-4 flex items-start gap-3">
+            <span class="text-xl shrink-0">🏅</span>
+            <p class="text-sm text-ink leading-relaxed">
+              <strong>新手黃金權限設定：</strong>進入「<strong>設定 → 權限</strong>」維持預設詢問（或設為「<strong>一律詢問</strong>」），Gmail 與 Google 雲端硬碟初期僅開放<strong>「唯讀權限」</strong>（只讀不寄），等熟悉操作流程後再逐步放寬。
+            </p>
+          </div>
+        </div>
+
+        <!-- 台灣首波 11 家在地合作品牌一覽表 -->
+        <div class="space-y-2 pt-2">
+          <h4 class="font-extrabold text-base text-ink">🇹🇼 台灣首波 11 家在地合作品牌一覽表</h4>
+          <div class="overflow-x-auto rounded-2xl border border-[#E5DFD2]">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-forest text-white text-xs sm:text-sm">
+                  <th class="py-3 px-4 font-bold whitespace-nowrap">領域分類</th>
+                  <th class="py-3 px-4 font-bold">台灣首波合作品牌（共 11 家）</th>
+                  <th class="py-3 px-4 font-bold">可代辦的實用任務</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E5DFD2] text-xs sm:text-sm">
+                <tr class="bg-morning/50 hover:bg-forestLight/40 transition-colors">
+                  <td class="py-3.5 px-4 font-extrabold text-forest whitespace-nowrap align-top">🛒 電商購物 (5)</td>
+                  <td class="py-3.5 px-4 font-bold text-ink align-top">momo購物網、PChome 24h購物、蝦皮購物、91APP、華碩（ASUS）</td>
+                  <td class="py-3.5 px-4 text-inkMuted align-top">跨平台網購比價、查詢現貨與商品規格、設定到價降價追蹤提醒</td>
+                </tr>
+                <tr class="bg-white hover:bg-forestLight/40 transition-colors">
+                  <td class="py-3.5 px-4 font-extrabold text-forest whitespace-nowrap align-top">✈️ 航空與旅遊 (4)</td>
+                  <td class="py-3.5 px-4 font-bold text-ink align-top">長榮航空、Agoda、KKday、Klook</td>
+                  <td class="py-3.5 px-4 text-inkMuted align-top">查詢機票與託運行李規定、飯店住宿比價、搜尋在地行程與交通票券</td>
+                </tr>
+                <tr class="bg-morning/50 hover:bg-forestLight/40 transition-colors">
+                  <td class="py-3.5 px-4 font-extrabold text-forest whitespace-nowrap align-top">🍽️ 餐飲與體驗 (2)</td>
+                  <td class="py-3.5 px-4 font-bold text-ink align-top">FunNow、inline</td>
+                  <td class="py-3.5 px-4 text-inkMuted align-top">搜尋餐廳空位、即時線上訂位與候位、生活休閒體驗預訂</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Muse 剛開始用要注意什麼？（尤其是新手 6 大心法） -->
+      <div class="rounded-3xl bg-forestLight/75 border border-forest/25 p-5 sm:p-7 space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+            <span>🌱</span> Muse 剛開始用要注意什麼？（新手 6 大心法）
+          </h3>
+          <p class="text-sm text-inkMuted">掌握這 6 個起手習慣，能避免 90% 的新手踩雷與無效消耗代幣：</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-forest/15 shadow-2xs space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-full bg-forest text-white text-xs font-extrabold items-center justify-center">1</span>
+            <h4 class="font-extrabold text-base text-ink">認明官方版本再下載</h4>
+            <p class="text-sm text-inkMuted leading-relaxed">商店內有許多名稱相近的第三方應用，務必確認開發者為 <strong>Meta Platforms, Inc.</strong>，並於 48 小時內輸入 <code class="text-warmOrange font-bold">4F61ZZ</code>。</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-forest/15 shadow-2xs space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-full bg-warmOrange text-white text-xs font-extrabold items-center justify-center">2</span>
+            <h4 class="font-extrabold text-base text-ink">先跟 Muse「自我介紹」</h4>
+            <p class="text-sm text-inkMuted leading-relaxed">告訴它你的職業、常用地點、預算習慣與文案風格，讓它建立長期記憶，之後不用每次從頭說明。</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-forest/15 shadow-2xs space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-full bg-forest text-white text-xs font-extrabold items-center justify-center">3</span>
+            <h4 class="font-extrabold text-base text-ink">下指令務必加「煞車條件」</h4>
+            <p class="text-sm text-inkMuted leading-relaxed">善用「5 要素工作單」，並在最後加上「<strong>先列選項、不要下單 / 停在付款頁前</strong>」，把結帳權留在手上。</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-forest/15 shadow-2xs space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-full bg-warmOrange text-white text-xs font-extrabold items-center justify-center">4</span>
+            <h4 class="font-extrabold text-base text-ink">從「單一低風險小任務」練手</h4>
+            <p class="text-sm text-inkMuted leading-relaxed">先請它查資料、做圖卡或設提醒，熟悉它的操作節奏後，再交辦跨平台比價或長期追蹤任務。</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-forest/15 shadow-2xs space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-full bg-forest text-white text-xs font-extrabold items-center justify-center">5</span>
+            <h4 class="font-extrabold text-base text-ink">Skill 技能一次裝 1 個並實測</h4>
+            <p class="text-sm text-inkMuted leading-relaxed">上班族優先裝 <code class="bg-morning px-1 rounded font-bold">DOCX</code>、<code class="bg-morning px-1 rounded font-bold">Copywriting</code>、<code class="bg-morning px-1 rounded font-bold">Frontend Design</code>，避免一次塞滿 15 個造成套件衝突。</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-forest/15 shadow-2xs space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-full bg-warmOrange text-white text-xs font-extrabold items-center justify-center">6</span>
+            <h4 class="font-extrabold text-base text-ink">善用背景執行與活動紀錄</h4>
+            <p class="text-sm text-inkMuted leading-relaxed">任務送出後關掉 App 也能在雲端繼續跑；完成後可隨時點開「<strong>活動紀錄（Activity Log）</strong>」檢查它實際執行了哪些步驟。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         分頁 2：🛡️ 安全設定與防線（Muse AI 相關安全設定注意事項）
+         ========================================================= -->
+    <section id="tab2" class="tab-panel hidden animate-fadeIn space-y-8">
+      <!-- 互動式「上路前 10 分鐘安全檢查清單」 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-forest flex items-center gap-2">
+              <span>🛡️</span> 上路前 10 分鐘安全檢查清單
+            </h2>
+            <p class="text-sm text-inkMuted mt-1">
+              AI 代理人能幫你操作帳號與瀏覽網頁，正式委派任務前請先勾選完成這 6 項關鍵防護（自動儲存進度）：
+            </p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-forestLight text-forest font-extrabold text-sm">
+            防護完成度：<span id="sec-progress-text">0 / 6</span>
+          </div>
+        </div>
+
+        <!-- 安全進度條 -->
+        <div class="w-full h-3 rounded-full bg-[#E5DFD2] overflow-hidden">
+          <div id="sec-progress-bar" class="h-full bg-forest transition-all duration-300 rounded-full" style="width: 0%;"></div>
+        </div>
+
+        <div id="security-checklist-items" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- 由 JS 渲染並同步 localStorage -->
+        </div>
+      </div>
+
+      <!-- 5 大安全防線詳解卡片 -->
+      <div class="space-y-4">
+        <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+          <span>🔒</span> Muse AI 相關安全設定注意事項（5 大防線詳解）
+        </h3>
+
+        <div class="grid grid-cols-1 gap-4">
+          <!-- 防線一 -->
+          <div class="rounded-2xl bg-white border border-[#E5DFD2] p-5 sm:p-6 shadow-2xs space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-forest text-white text-xs font-bold">防線一</span>
+              <h4 class="text-lg font-extrabold text-ink">先把帳號門鎖好（2FA + Passkey + App 鎖定）</h4>
+            </div>
+            <p class="text-sm sm:text-base text-inkMuted leading-relaxed">
+              前往 Muse「<strong>設定 → 最下方 Meta 帳號 → 密碼和帳號安全</strong>」，務必開啟<strong>雙重驗證（2FA）</strong>與 <strong>Passkey 通行金鑰</strong>；同時在 Muse 設定中開啟「<strong>應用程式鎖定（App Lock）</strong>」，避免手機借人時被直接喚起 AI 代理人操作連動帳號。
+            </p>
+          </div>
+
+          <!-- 防線二 -->
+          <div class="rounded-2xl bg-warmSand/80 border border-warmOrange/35 p-5 sm:p-6 shadow-2xs space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-warmOrange text-white text-xs font-bold">防線二・隱私必關</span>
+              <h4 class="text-lg font-extrabold text-ink">關閉「協助改善我們的 AI 模型」</h4>
+            </div>
+            <p class="text-sm sm:text-base text-ink leading-relaxed">
+              新帳號預設開啟互動資料訓練回傳！務必前往「<strong>設定 → 資料控制項 → 關閉『協助改善我們的 AI 模型』</strong>」。官方說明關閉後完全不影響任何 AI 代理功能，且<strong>設定變更會溯及既往套用至先前的對話紀錄</strong>。
+            </p>
+          </div>
+
+          <!-- 防線三 -->
+          <div class="rounded-2xl bg-white border border-[#E5DFD2] p-5 sm:p-6 shadow-2xs space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-forest text-white text-xs font-bold">防線三</span>
+              <h4 class="text-lg font-extrabold text-ink">盤點社群連動與授權邊界（用完即斷開）</h4>
+            </div>
+            <p class="text-sm sm:text-base text-inkMuted leading-relaxed">
+              進入「<strong>設定 → 連接器</strong>」，檢查同屬 Meta 帳號管理中心自動連動的 <strong>Facebook / Messenger / Threads / Instagram</strong>，不想讓 AI 碰的帳號或粉專請立即點擊「<strong>取消連結</strong>」；Gmail 與 Google Drive 在階段性任務完成後，也應養成取消授權的習慣。
+            </p>
+          </div>
+
+          <!-- 防線四 -->
+          <div class="rounded-2xl bg-white border border-[#E5DFD2] p-5 sm:p-6 shadow-2xs space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-forest text-white text-xs font-bold">防線四</span>
+              <h4 class="text-lg font-extrabold text-ink">防範提示詞注入（Prompt Injection）與個資紅線</h4>
+            </div>
+            <p class="text-sm sm:text-base text-inkMuted leading-relaxed">
+              雖然 Muse 運行於獨立雲端虛擬機（<strong>Muse Secure VM</strong>），並具備安全憑證儲存空間與獨立安全代理 <strong>Sentinel</strong> 監控異常行為，但外部網頁或陌生信件仍可能隱藏惡意指令（Prompt Injection）。<strong>絕對不可</strong>在聊天室直接輸入密碼、身分證字號、信用卡號或錢包助記詞；最終付款與送出鍵一律自己操作。
+            </p>
+          </div>
+
+          <!-- 防線五 -->
+          <div class="rounded-2xl bg-red-50/90 border-2 border-red-200 p-5 sm:p-6 shadow-2xs space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-bold">防線五・紅色警戒</span>
+              <h4 class="text-lg font-extrabold text-red-950">記憶管理、切勿誤觸「重設 Muse」與雙重備份</h4>
+            </div>
+            <ul class="text-sm sm:text-base text-red-900 space-y-1.5 leading-relaxed">
+              <li>• <strong>局部刪除記憶</strong>：若只想刪除特定隱私資訊，請使用「<strong>忘記技能（Forget Skill）</strong>」要求 Muse 忘記某個主題即可。</li>
+              <li>• <strong>紅色警戒「重設 Muse」</strong>：資料控制項中的「<strong>重設 Muse（Reset Muse）</strong>」<strong>不是</strong>清除當前對話！按下會<strong>永久刪除</strong>所有聊天紀錄、雲端檔案、長期記憶與排定任務，且<strong>完全無法復原</strong>。</li>
+              <li>• <strong>定期匯出備份</strong>：重要資料請定期透過「<strong>設定 → 資料控制項 → 下載你的代理資料</strong>」匯出備份檔案與記憶。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         分頁 3：⚖️ 與其他 AI Agent 比較
+         ========================================================= -->
+    <section id="tab3" class="tab-panel hidden animate-fadeIn space-y-8">
+      <!-- 1. Muse AI 核心優點 vs 限制客觀盤點 -->
+      <div class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-forest flex items-center gap-2">
+          <span>⚖️</span> Muse AI 核心優點 vs 限制客觀盤點
+        </h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- 5 大核心優勢 -->
+          <div class="rounded-3xl bg-forestLight/80 border border-forest/25 p-5 sm:p-6 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-forest text-white text-xs font-extrabold">Muse AI 5 大核心優勢</span>
+            </div>
+            <ul class="space-y-3 text-sm sm:text-base text-ink">
+              <li class="bg-white rounded-2xl p-3.5 border border-forest/15">
+                <strong class="text-forest block mb-0.5">① 免費入門門檻極低</strong>
+                搭配作者邀請碼 <code class="text-warmOrange font-extrabold">4F61ZZ</code>（48h 內兌換）可領取 10 億枚免費代幣，零月費就能深度實戰。
+              </li>
+              <li class="bg-white rounded-2xl p-3.5 border border-forest/15">
+                <strong class="text-forest block mb-0.5">② 專屬雲端 VM 支援離線背景執行</strong>
+                具備獨立雲端虛擬電腦，交辦後<strong>關掉手機 App 照樣在背景追票、盯價</strong>，完成才通知。
+              </li>
+              <li class="bg-white rounded-2xl p-3.5 border border-forest/15">
+                <strong class="text-forest block mb-0.5">③ 台灣首波串接 11 家在地生活服務</strong>
+                直接打通 momo、PChome、蝦皮、長榮航空、Agoda、inline、FunNow 等台灣常用平台。
+              </li>
+              <li class="bg-white rounded-2xl p-3.5 border border-forest/15">
+                <strong class="text-forest block mb-0.5">④ 原生打通 FB / IG / Threads 社群工作流</strong>
+                寫文案、配相簿照片、預覽確認後一鍵發佈與回傳連結，社群經營最順手。
+              </li>
+              <li class="bg-white rounded-2xl p-3.5 border border-forest/15">
+                <strong class="text-forest block mb-0.5">⑤ 開放標準 SKILL.md 生態與雙重安全隔離</strong>
+                支援標準技能包擴充，並採 Secure VM 隔離環境搭配 Sentinel 安全代理即時監控。
+              </li>
+            </ul>
+          </div>
+
+          <!-- 4 項限制與缺點 -->
+          <div class="rounded-3xl bg-warmSand/80 border border-warmOrange/30 p-5 sm:p-6 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-warmOrange text-white text-xs font-extrabold">Muse AI 4 項限制與缺點</span>
+            </div>
+            <ul class="space-y-3 text-sm sm:text-base text-ink">
+              <li class="bg-white rounded-2xl p-3.5 border border-warmOrange/20">
+                <strong class="text-warmOrangeDark block mb-0.5">① 遇圖形驗證碼（CAPTCHA）需人工接手</strong>
+                台灣合作服務功能分批上線中，當網站跳出複雜驗證碼或強防爬蟲機制時，仍需手動接手確認。
+              </li>
+              <li class="bg-white rounded-2xl p-3.5 border border-warmOrange/20">
+                <strong class="text-warmOrangeDark block mb-0.5">② 重度本機程式開發不如桌面型 IDE 代理</strong>
+                面對數百個本機程式碼檔案或大型軟體重構，深度不如 Claude Cowork、Claude Code 或 Cursor。
+              </li>
+              <li class="bg-white rounded-2xl p-3.5 border border-warmOrange/20">
+                <strong class="text-warmOrangeDark block mb-0.5">③ 預設開啟模型訓練回傳與社群連動</strong>
+                新帳號預設開啟資料改善回傳且連動同中心 Meta 帳號，新手若未先做安全設定有隱私與誤授權風險。
+              </li>
+              <li class="bg-white rounded-2xl p-3.5 border border-warmOrange/20">
+                <strong class="text-warmOrangeDark block mb-0.5">④ 基礎免費週額度有上限</strong>
+                若未在註冊 48 小時內輸入 <code class="text-warmOrange font-extrabold">4F61ZZ</code> 領取 10 億代幣，重度執行網頁任務時較快觸及每週重置上限。
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 五大主流 AI Agent 橫向差別比較表 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+            <span>📊</span> 五大主流 AI Agent 橫向差別比較表
+          </h3>
+          <span class="text-xs text-inkMuted font-medium">← 手機可左右滑動檢視完整欄位 →</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-[#E5DFD2]">
+          <table class="w-full min-w-[880px] text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-forest text-white">
+                <th class="py-3.5 px-4 font-bold w-32">比較維度</th>
+                <th class="py-3.5 px-4 font-extrabold bg-forestDark">Meta Muse AI</th>
+                <th class="py-3.5 px-4 font-bold">ChatGPT Work / Operator</th>
+                <th class="py-3.5 px-4 font-bold">Claude Cowork / Computer Use</th>
+                <th class="py-3.5 px-4 font-bold">Google Gemini</th>
+                <th class="py-3.5 px-4 font-bold">Manus AI</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E5DFD2]">
+              <tr class="bg-morning/40">
+                <td class="py-3.5 px-4 font-extrabold text-ink">核心定位</td>
+                <td class="py-3.5 px-4 font-bold text-forest bg-forestLight/35">生活與社群全能雲端助理</td>
+                <td class="py-3.5 px-4 text-ink">通用推理與網頁操作代理</td>
+                <td class="py-3.5 px-4 text-ink">深度寫作、本機檔案與寫程式專家</td>
+                <td class="py-3.5 px-4 text-ink">Google 生態系整合與多模態搜尋</td>
+                <td class="py-3.5 px-4 text-ink">全自動多步驟商業研究與交付代理</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="py-3.5 px-4 font-extrabold text-ink">運行與背景執行</td>
+                <td class="py-3.5 px-4 font-bold text-forest bg-forestLight/35">專屬雲端 VM，關 App 仍背景執行</td>
+                <td class="py-3.5 px-4 text-ink">雲端瀏覽器沙盒（多數需在線確認）</td>
+                <td class="py-3.5 px-4 text-ink">本機桌面環境為主，仰賴電腦開機</td>
+                <td class="py-3.5 px-4 text-ink">雲端即時回應＋排程研究任務</td>
+                <td class="py-3.5 px-4 text-ink">獨立雲端沙盒，支援背景長任務</td>
+              </tr>
+              <tr class="bg-morning/40">
+                <td class="py-3.5 px-4 font-extrabold text-ink">台灣在地生活串接</td>
+                <td class="py-3.5 px-4 font-bold text-forest bg-forestLight/35">極強（首波 11 家電商/旅遊/餐飲）</td>
+                <td class="py-3.5 px-4 text-inkMuted">一般網頁操作，無專屬台灣合作</td>
+                <td class="py-3.5 px-4 text-inkMuted">偏重桌面軟體與工具串接（MCP）</td>
+                <td class="py-3.5 px-4 text-ink">強在 Google 地圖、航班與搜尋</td>
+                <td class="py-3.5 px-4 text-inkMuted">以全球公開網頁研究與網站建置為主</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="py-3.5 px-4 font-extrabold text-ink">本機檔案與寫程式</td>
+                <td class="py-3.5 px-4 text-ink bg-forestLight/35">中上（支援 SKILL.md 產出文件/網頁）</td>
+                <td class="py-3.5 px-4 text-ink">強（Codex / 數據分析沙盒）</td>
+                <td class="py-3.5 px-4 font-bold text-ink">最強（直接讀寫本機資料夾與專案）</td>
+                <td class="py-3.5 px-4 text-ink">中上（整合 Colab 與 Drive 檔案）</td>
+                <td class="py-3.5 px-4 text-ink">強（雲端自動寫程式與部署網頁）</td>
+              </tr>
+              <tr class="bg-morning/40">
+                <td class="py-3.5 px-4 font-extrabold text-ink">社群平台整合</td>
+                <td class="py-3.5 px-4 font-bold text-forest bg-forestLight/35">原生打通 FB / IG / Threads 發文</td>
+                <td class="py-3.5 px-4 text-inkMuted">需透過瀏覽器操作，易受登入限制</td>
+                <td class="py-3.5 px-4 text-inkMuted">無原生社群發文整合</td>
+                <td class="py-3.5 px-4 text-inkMuted">整合 YouTube 與 Google 服務</td>
+                <td class="py-3.5 px-4 text-inkMuted">無原生社群發文整合</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="py-3.5 px-4 font-extrabold text-ink">免費門檻與計費</td>
+                <td class="py-3.5 px-4 font-bold text-warmOrange bg-forestLight/35">免費註冊＋輸入 4F61ZZ 領 10 億代幣</td>
+                <td class="py-3.5 px-4 text-ink">進階代理多需 Plus / Pro 付費訂閱</td>
+                <td class="py-3.5 px-4 text-ink">Cowork / 桌面代理需付費方案</td>
+                <td class="py-3.5 px-4 text-ink">免費版可用，進階功能需 AI Pro</td>
+                <td class="py-3.5 px-4 text-ink">每日有限額，重度任務消耗點數較快</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. 互動式「哪款 AI Agent 最適合你？」情境推薦器 -->
+      <div class="rounded-3xl bg-forestLight/80 border border-forest/25 p-5 sm:p-7 space-y-5">
+        <div class="space-y-1">
+          <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+            <span>🎯</span> 互動式「哪款 AI Agent 最適合你？」情境推薦器
+          </h3>
+          <p class="text-sm text-inkMuted">點擊你最常遇到的工作或生活場景，立即獲得首選工具與搭配策略：</p>
+        </div>
+
+        <!-- 5 個情境按鈕 -->
+        <div class="flex flex-wrap gap-2.5" id="agent-rec-buttons">
+          <button type="button" onclick="selectAgentScenario('rec1')" data-rec="rec1" class="rec-btn min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-forest text-white shadow-xs">
+            🛒 台灣網購比價 / 高鐵追票 / 餐廳訂位
+          </button>
+          <button type="button" onclick="selectAgentScenario('rec2')" data-rec="rec2" class="rec-btn min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-ink border border-forest/20 hover:bg-forestLight">
+            📣 FB / IG 社群自動發文與圖卡經營
+          </button>
+          <button type="button" onclick="selectAgentScenario('rec3')" data-rec="rec3" class="rec-btn min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-ink border border-forest/20 hover:bg-forestLight">
+            💻 本機大量文件整理與程式除錯
+          </button>
+          <button type="button" onclick="selectAgentScenario('rec4')" data-rec="rec4" class="rec-btn min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-ink border border-forest/20 hover:bg-forestLight">
+            📧 Google 雲端硬碟 / Gmail / 行事曆辦公
+          </button>
+          <button type="button" onclick="selectAgentScenario('rec5')" data-rec="rec5" class="rec-btn min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-ink border border-forest/20 hover:bg-forestLight">
+            📑 跨國深度研究與商業簡報製作
+          </button>
+        </div>
+
+        <!-- 推薦結果顯示卡 -->
+        <div id="agent-rec-result" class="rounded-2xl bg-white border border-forest/20 p-5 sm:p-6 shadow-xs space-y-3 animate-fadeIn">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         分頁 4：📱 FB 發文與傳照片（完整保留原分頁二內容）
+         ========================================================= -->
+    <section id="tab4" class="tab-panel hidden animate-fadeIn space-y-8">
+      <!-- 四大生活與工作應用領域一覽 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest">
+            內容不只社群，生活和工作都能幫
+          </h2>
+          <span class="px-3 py-1 rounded-full bg-warmSand text-warmOrange font-bold text-xs sm:text-sm">
+            重點：你說目標，它給結果，不是只給答案
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-morning p-4 border border-[#E5DFD2]">
+            <div class="text-2xl mb-1">📝</div>
+            <h3 class="font-extrabold text-forest text-base mb-1">查與寫</h3>
+            <p class="text-sm text-inkMuted">查資料、寫文案、做文件、簡報與表格</p>
+          </div>
+          <div class="rounded-2xl bg-morning p-4 border border-[#E5DFD2]">
+            <div class="text-2xl mb-1">🗓️</div>
+            <h3 class="font-extrabold text-forest text-base mb-1">安排生活</h3>
+            <p class="text-sm text-inkMuted">排行程、回信、訂餐廳、規劃旅行、比價購物</p>
+          </div>
+          <div class="rounded-2xl bg-forestLight p-4 border border-forest/25">
+            <div class="text-2xl mb-1">📣</div>
+            <h3 class="font-extrabold text-forest text-base mb-1">社群經營</h3>
+            <p class="text-sm text-ink">想貼文、做圖卡、發 Facebook / Instagram</p>
+          </div>
+          <div class="rounded-2xl bg-morning p-4 border border-[#E5DFD2]">
+            <div class="text-2xl mb-1">⏰</div>
+            <h3 class="font-extrabold text-forest text-base mb-1">持續追蹤</h3>
+            <p class="text-sm text-inkMuted">設提醒、定期檢查、自動追蹤進度</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 實戰範例：請 Muse 幫你發 Facebook 貼文 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-6">
+        <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+          <span>📘</span> 實戰範例：請 Muse 幫你發 Facebook 貼文
+        </h3>
+
+        <!-- 開口講清楚 4 件事互動檢核卡 -->
+        <div class="space-y-3">
+          <p class="text-sm sm:text-base font-bold text-ink">開口只要講清楚這 4 件事（點擊可勾選確認）：</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start gap-3 p-4 rounded-2xl bg-warmSand/70 border border-warmOrange/30 cursor-pointer hover:bg-warmSand transition-colors">
+              <input type="checkbox" checked class="mt-1 w-5 h-5 accent-forest rounded" />
+              <div>
+                <span class="font-extrabold text-ink block">1. 做什麼</span>
+                <span class="text-sm text-inkMuted">發文、留言、回覆或排程</span>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-2xl bg-warmSand/70 border border-warmOrange/30 cursor-pointer hover:bg-warmSand transition-colors">
+              <input type="checkbox" checked class="mt-1 w-5 h-5 accent-forest rounded" />
+              <div>
+                <span class="font-extrabold text-ink block">2. 發在哪裡</span>
+                <span class="text-sm text-inkMuted">個人動態、社團或粉絲專頁</span>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-2xl bg-warmSand/70 border border-warmOrange/30 cursor-pointer hover:bg-warmSand transition-colors">
+              <input type="checkbox" checked class="mt-1 w-5 h-5 accent-forest rounded" />
+              <div>
+                <span class="font-extrabold text-ink block">3. 內容是什麼</span>
+                <span class="text-sm text-inkMuted">文案內容 ＋ 要搭配的照片</span>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-2xl bg-warmSand/70 border border-warmOrange/30 cursor-pointer hover:bg-warmSand transition-colors">
+              <input type="checkbox" checked class="mt-1 w-5 h-5 accent-forest rounded" />
+              <div>
+                <span class="font-extrabold text-ink block">4. 什麼時候發</span>
+                <span class="text-sm text-inkMuted">現在立刻發，或指定排程時間</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 安全發文 4 階段流程圖 -->
+        <div class="rounded-2xl bg-forestLight/70 border border-forest/20 p-4 sm:p-5 space-y-3">
+          <h4 class="font-extrabold text-forest text-sm sm:text-base">🔒 安全發文 4 階段流程（絕對不會未經允許亂發）：</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="bg-white rounded-xl p-3 border border-forest/15 shadow-2xs">
+              <span class="text-xs font-bold text-warmOrange block mb-1">階段 1</span>
+              <span class="text-sm font-bold text-ink">先準備文案和圖片給你看</span>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-forest/15 shadow-2xs">
+              <span class="text-xs font-bold text-warmOrange block mb-1">階段 2</span>
+              <span class="text-sm font-bold text-ink">你檢查後按下「確認同意」</span>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-forest/15 shadow-2xs">
+              <span class="text-xs font-bold text-warmOrange block mb-1">階段 3</span>
+              <span class="text-sm font-bold text-ink">它才真正發佈到 FB</span>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-forest/15 shadow-2xs">
+              <span class="text-xs font-bold text-warmOrange block mb-1">階段 4</span>
+              <span class="text-sm font-bold text-ink">回傳貼文連結給你確認</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 可編輯範例句框 -->
+        <div class="space-y-2">
+          <label for="fb-post-sample" class="block text-sm font-extrabold text-ink">
+            ✍️ 可直接修改的 FB 發文範例句：
+          </label>
+          <textarea
+            id="fb-post-sample"
+            rows="2"
+            class="w-full rounded-2xl border border-[#D4CBB8] bg-morning p-4 text-sm sm:text-base text-ink focus:outline-none focus:ring-2 focus:ring-forest"
+          >用這張照片發到 Facebook，文案寫：今天的課程花絮，謝謝大家參加！</textarea>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="copyFromElement('fb-post-sample', '已複製 FB 發文指令！貼到 Muse 並附上照片即可使用')"
+              class="min-h-[44px] px-5 py-2.5 rounded-xl bg-forest hover:bg-forestDark text-white text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-2 shadow-xs"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              一鍵複製發文指令
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 要用自己的照片？三種講法教學切換器 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-5">
+        <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+          <span>🖼️</span> 要用自己的照片？三種講法都可以
+        </h3>
+
+        <!-- 切換按鈕 -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="switchPhotoMethod('pm1')" data-pm="pm1" class="photo-method-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-forest text-white">
+            方法一：直接傳附件（最準）
+          </button>
+          <button type="button" onclick="switchPhotoMethod('pm2')" data-pm="pm2" class="photo-method-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+            方法二：用描述讓它找
+          </button>
+          <button type="button" onclick="switchPhotoMethod('pm3')" data-pm="pm3" class="photo-method-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+            方法三：從 iPhone 相簿分享（5 步驟）
+          </button>
+        </div>
+
+        <!-- 方法一內容 -->
+        <div id="pm1" class="photo-method-panel rounded-2xl bg-warmSand/70 border border-warmOrange/30 p-5 space-y-3 animate-fadeIn">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-warmOrange text-white text-xs font-bold">推薦最準確</span>
+            <h4 class="font-extrabold text-lg text-ink">方法一：直接在對話框傳送附件</h4>
+          </div>
+          <ol class="list-decimal list-inside space-y-2 text-sm sm:text-base text-ink">
+            <li>在 Muse 聊天輸入框旁點選「<strong>附件（＋或迴紋針圖示）</strong>」。</li>
+            <li>選擇「<strong>從相簿選照片</strong>」並挑好你想發佈的圖片。</li>
+            <li>連同指示一起送出：「<strong>用這張照片發文，文案寫……</strong>」</li>
+          </ol>
+        </div>
+
+        <!-- 方法二內容 -->
+        <div id="pm2" class="photo-method-panel hidden rounded-2xl bg-forestLight/70 border border-forest/25 p-5 space-y-3 animate-fadeIn">
+          <h4 class="font-extrabold text-lg text-forest">方法二：用口語描述讓 Muse 幫你找照片</h4>
+          <p class="text-sm sm:text-base text-ink leading-relaxed">
+            如果你已經授權相簿存取，可以直接說出<strong>拍攝時間、地點、照片裡有什麼人或景物</strong>（例如：「找昨天下午在咖啡廳拍的那張拿鐵和筆電照片」），Muse 找到後會先傳給你看、請你確認是哪一張，不會自己亂挑直接發出去。
+          </p>
+        </div>
+
+        <!-- 方法三內容 -->
+        <div id="pm3" class="photo-method-panel hidden rounded-2xl bg-warmSand/70 border border-warmOrange/30 p-5 space-y-3 animate-fadeIn">
+          <h4 class="font-extrabold text-lg text-ink">方法三：從 iPhone 相簿直接分享給 Muse（5 步驟）</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <div class="bg-white rounded-xl p-3.5 border border-[#E5DFD2]">
+              <span class="text-xs font-extrabold text-warmOrange block mb-1">步驟 1</span>
+              <p class="text-sm font-medium text-ink">打開 iPhone 相簿選好照片，點擊左下角「分享」圖示。</p>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-[#E5DFD2]">
+              <span class="text-xs font-extrabold text-warmOrange block mb-1">步驟 2</span>
+              <p class="text-sm font-medium text-ink">在中間那排彩色 App 圖示列往左滑，尋找 <strong>Muse</strong>。</p>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-[#E5DFD2]">
+              <span class="text-xs font-extrabold text-warmOrange block mb-1">步驟 3</span>
+              <p class="text-sm font-medium text-ink">若找不到，滑到最右邊點「<strong>更多（•••）</strong>」。</p>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-[#E5DFD2]">
+              <span class="text-xs font-extrabold text-warmOrange block mb-1">步驟 4</span>
+              <p class="text-sm font-medium text-ink">把 <strong>Muse</strong> 的開關打開，並點右上角「<strong>完成</strong>」。</p>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-[#E5DFD2]">
+              <span class="text-xs font-extrabold text-warmOrange block mb-1">步驟 5</span>
+              <p class="text-sm font-medium text-ink">回到分享選單點 Muse，再補一句你要它做什麼即可。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         分頁 5：✨ 生活指令產生器（完整保留原分頁三內容）
+         ========================================================= -->
+    <section id="tab5" class="tab-panel hidden animate-fadeIn space-y-8">
+      <!-- Muse 提示詞 5 個指令要素 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest">
+            ✨ Muse 提示詞黃金公式：5 個指令要素
+          </h2>
+          <p class="text-sm sm:text-base text-inkMuted">
+            把任務拆清楚，Muse 的執行準確率會大幅提升，而且永遠把付款決定權留在你手上！
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="rounded-2xl bg-forestLight p-4 border border-forest/20">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-forest text-white text-xs font-bold mb-1.5">1. 任務</span>
+            <p class="text-sm font-bold text-ink">幫我查／比較／追蹤</p>
+            <p class="text-xs text-inkMuted mt-1">明確說出動作目標</p>
+          </div>
+          <div class="rounded-2xl bg-warmSand p-4 border border-warmOrange/25">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-warmOrange text-white text-xs font-bold mb-1.5">2. 條件</span>
+            <p class="text-sm font-bold text-ink">日期、地點、人數、預算、規格</p>
+            <p class="text-xs text-inkMuted mt-1">篩選精準度關鍵</p>
+          </div>
+          <div class="rounded-2xl bg-forestLight p-4 border border-forest/20">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-forest text-white text-xs font-bold mb-1.5">3. 範圍</span>
+            <p class="text-sm font-bold text-ink">只查這幾個平台</p>
+            <p class="text-xs text-inkMuted mt-1">例如 momo、PChome、Agoda</p>
+          </div>
+          <div class="rounded-2xl bg-warmSand p-4 border border-warmOrange/25">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-warmOrange text-white text-xs font-bold mb-1.5">4. 輸出</span>
+            <p class="text-sm font-bold text-ink">列成表格欄位與排序</p>
+            <p class="text-xs text-inkMuted mt-1">一眼看懂最低價與差異</p>
+          </div>
+          <div class="rounded-2xl bg-red-50 p-4 border border-red-200">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-red-600 text-white text-xs font-bold mb-1.5">5. 操作限制</span>
+            <p class="text-sm font-bold text-red-900">先列出選項，不要下單</p>
+            <p class="text-xs text-red-700 mt-1">保留自己確認及付款權利</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 互動式 Muse 提示詞產生器 -->
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xl font-extrabold text-forest flex items-center gap-2">
+            <span>🎛️</span> 互動式生活指令產生器（修改欄位即時生成）
+          </h3>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-forestLight text-forest">
+            支援 6 大生活情境 ＋ 通用模板
+          </span>
+        </div>
+
+        <!-- 7 個情境分頁切換 -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="prompt-scenario-tabs">
+          <button type="button" onclick="switchScenario('sc1')" data-sc="sc1" class="sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-forest text-white">
+            1. 網購比價與到價提醒
+          </button>
+          <button type="button" onclick="switchScenario('sc2')" data-sc="sc2" class="sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+            2. 長榮航空機票查詢
+          </button>
+          <button type="button" onclick="switchScenario('sc3')" data-sc="sc3" class="sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+            3. Agoda 訂房比價
+          </button>
+          <button type="button" onclick="switchScenario('sc4')" data-sc="sc4" class="sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+            4. 日本 JR 周遊券訂票
+          </button>
+          <button type="button" onclick="switchScenario('sc5')" data-sc="sc5" class="sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+            5. 台灣高鐵追票
+          </button>
+          <button type="button" onclick="switchScenario('sc6')" data-sc="sc6" class="sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+            6. 一次排完東京自由行
+          </button>
+          <button type="button" onclick="switchScenario('sc7')" data-sc="sc7" class="sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+            7. 通用五行自訂模板
+          </button>
+        </div>
+
+        <!-- 產生器雙欄區塊：左表單 / 右即時預覽 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- 左側輸入區 -->
+          <div class="lg:col-span-6 space-y-4 bg-morning p-5 rounded-2xl border border-[#E5DFD2]">
+            <!-- 情境 1：網購比價與到價提醒 -->
+            <div id="sc1-form" class="sc-form space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-forest text-base">🛒 網購比價與到價提醒</h4>
+                <div class="inline-flex rounded-xl bg-white p-1 border border-[#DCD5C7]">
+                  <button type="button" id="sc1-mode-compare" onclick="setSc1Mode('compare')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-forest text-white cursor-pointer">比價模式</button>
+                  <button type="button" id="sc1-mode-alert" onclick="setSc1Mode('alert')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-inkMuted cursor-pointer">到價提醒</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">商品型號與規格</label>
+                <input type="text" id="sc1-product" oninput="updatePromptOutput()" value="華碩Zenbook 14，記憶體32GB、容量1TB" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">目標價（到價提醒用）</label>
+                  <input type="text" id="sc1-target" oninput="updatePromptOutput()" value="新台幣32,000元" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">追蹤截止日</label>
+                  <input type="text" id="sc1-deadline" oninput="updatePromptOutput()" value="12月31日" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">比價平台範圍</label>
+                <input type="text" id="sc1-platforms" oninput="updatePromptOutput()" value="momo購物網、PChome 24h購物、蝦皮購物" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+            </div>
+
+            <!-- 情境 2：長榮航空機票查詢 -->
+            <div id="sc2-form" class="sc-form hidden space-y-4">
+              <h4 class="font-extrabold text-forest text-base">✈️ 長榮航空機票查詢</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">出發與回程日期</label>
+                  <input type="text" id="sc2-dates" oninput="updatePromptOutput()" value="1月22至25日" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">人數</label>
+                  <input type="text" id="sc2-pax" oninput="updatePromptOutput()" value="1人" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">航線</label>
+                <input type="text" id="sc2-route" oninput="updatePromptOutput()" value="桃園飛東京成田" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">去程希望時段</label>
+                  <input type="text" id="sc2-outtime" oninput="updatePromptOutput()" value="中午前" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">回程希望時段</label>
+                  <input type="text" id="sc2-intime" oninput="updatePromptOutput()" value="下午" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 情境 3：Agoda 訂房比價 -->
+            <div id="sc3-form" class="sc-form hidden space-y-4">
+              <h4 class="font-extrabold text-forest text-base">🏨 Agoda 訂房比價</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">住宿地區</label>
+                  <input type="text" id="sc3-area" oninput="updatePromptOutput()" value="東京上野" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">入住日期與晚數</label>
+                  <input type="text" id="sc3-stay" oninput="updatePromptOutput()" value="1月22日入住、住3晚" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">入住人數</label>
+                  <input type="text" id="sc3-pax" oninput="updatePromptOutput()" value="1人" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">每晚預算上限</label>
+                  <input type="text" id="sc3-budget" oninput="updatePromptOutput()" value="新台幣4,000元" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 情境 4：日本 JR 周遊券訂票 -->
+            <div id="sc4-form" class="sc-form hidden space-y-4">
+              <h4 class="font-extrabold text-forest text-base">🚄 日本 JR 周遊券訂票</h4>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">票券名稱</label>
+                <input type="text" id="sc4-pass" oninput="updatePromptOutput()" value="Kansai WIDE Area Pass" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">購買人數</label>
+                  <input type="text" id="sc4-pax" oninput="updatePromptOutput()" value="1位大人" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">開始使用日</label>
+                  <input type="text" id="sc4-date" oninput="updatePromptOutput()" value="1月10日" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-medium">
+                🔒 安全鎖定：系統將自動加上「付款由我自己操作，不要輸入任何信用卡資料」。
+              </div>
+            </div>
+
+            <!-- 情境 5：台灣高鐵追票 -->
+            <div id="sc5-form" class="sc-form hidden space-y-4">
+              <h4 class="font-extrabold text-forest text-base">🚅 台灣高鐵追票</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">搭乘日期</label>
+                  <input type="text" id="sc5-date" oninput="updatePromptOutput()" value="12月25日" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">起訖站</label>
+                  <input type="text" id="sc5-route" oninput="updatePromptOutput()" value="台北到左營" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">出發時段</label>
+                <input type="text" id="sc5-time" oninput="updatePromptOutput()" value="晚上7點後" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">開始追蹤日</label>
+                  <input type="text" id="sc5-start" oninput="updatePromptOutput()" value="12月22日" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">停止追蹤時間</label>
+                  <input type="text" id="sc5-stop" oninput="updatePromptOutput()" value="12月25日下午5點" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 情境 6：一次排完東京自由行 -->
+            <div id="sc6-form" class="sc-form hidden space-y-4">
+              <h4 class="font-extrabold text-forest text-base">🗾 一次排完東京自由行</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">人數</label>
+                  <input type="text" id="sc6-pax" oninput="updatePromptOutput()" value="1人" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">旅行日期</label>
+                  <input type="text" id="sc6-dates" oninput="updatePromptOutput()" value="1月22至25日" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">總預算</label>
+                  <input type="text" id="sc6-budget" oninput="updatePromptOutput()" value="新台幣4萬元" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-inkMuted mb-1">新幹線往返京都日期</label>
+                  <input type="text" id="sc6-shinkansen" oninput="updatePromptOutput()" value="1月23日" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 情境 7：通用五行自訂模板 -->
+            <div id="sc7-form" class="sc-form hidden space-y-3">
+              <h4 class="font-extrabold text-forest text-base">🧩 通用五行自訂模板（空白欄位自動隱藏）</h4>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">【任務】要做什麼</label>
+                <input type="text" id="sc7-task" oninput="updatePromptOutput()" value="幫我搜尋並比較本週末台北大安區適合 4 人聚餐的義式餐廳" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">【條件】時間/人數/預算/偏好</label>
+                <input type="text" id="sc7-cond" oninput="updatePromptOutput()" value="週六晚上7點、4位大人、每人預算800至1,200元、希望有素食選項" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">【範圍】指定平台或工具</label>
+                <input type="text" id="sc7-scope" oninput="updatePromptOutput()" value="只查 inline 與 FunNow 目前還有空位的店家" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">【輸出】呈現格式</label>
+                <input type="text" id="sc7-output" oninput="updatePromptOutput()" value="列成表格（含店名、距離捷運站步行時間、招牌菜、可訂位時段）" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-inkMuted mb-1">【停在哪】安全操作限制</label>
+                <input type="text" id="sc7-limit" oninput="updatePromptOutput()" value="先列選項給我，不要下單或直接送出訂位" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-white text-sm font-medium" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側即時生成結果區 -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="rounded-2xl bg-forestLight/80 border border-forest/30 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-extrabold text-forest flex items-center gap-1.5">
+                  <span>📋</span> 即時生成提示詞預覽
+                </span>
+                <span class="text-xs text-forest font-semibold">可直接手動微調文字</span>
+              </div>
+              <textarea
+                id="prompt-preview-box"
+                rows="8"
+                class="w-full rounded-xl bg-white border border-forest/25 p-4 text-sm sm:text-base text-ink leading-relaxed focus:outline-none focus:ring-2 focus:ring-forest"
+              ></textarea>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onclick="copyFromElement('prompt-preview-box', '已複製完整提示詞！現在可以貼給 Muse 執行了')"
+                  class="min-h-[44px] flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-forest hover:bg-forestDark active:scale-95 text-white text-sm font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-2 shadow-sm"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  一鍵複製提示詞
+                </button>
+                <button
+                  type="button"
+                  onclick="resetCurrentScenario()"
+                  class="min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-morning text-inkMuted border border-[#D4CBB8] text-sm font-bold transition-all cursor-pointer"
+                >
+                  恢復預設範例
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         分頁 6：🧩 15 大 Skill 技能庫（完整保留原分頁四內容）
+         ========================================================= -->
+    <section id="tab6" class="tab-panel hidden animate-fadeIn space-y-6">
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="space-y-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-forest">
+            🧩 15 大實用 Skill 技能推薦庫
+          </h2>
+          <p class="text-sm sm:text-base text-inkMuted leading-relaxed">
+            Muse 採用開放標準 <strong>SKILL.md</strong> 技能架構，建議<strong>一次裝 1 個、用熟再裝下一個</strong>，避免一次塞滿全部造成衝突。點擊卡片即可一鍵複製安裝指令！
+          </p>
+        </div>
+
+        <!-- 篩選列與搜尋框 -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+          <!-- 分類篩選按鈕 -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" onclick="filterSkills('all')" data-cat="all" class="skill-cat-btn min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-forest text-white">
+              全部 (15)
+            </button>
+            <button type="button" onclick="filterSkills('design')" data-cat="design" class="skill-cat-btn min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+              🎨 設計與視覺
+            </button>
+            <button type="button" onclick="filterSkills('office')" data-cat="office" class="skill-cat-btn min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+              📄 文件與簡報
+            </button>
+            <button type="button" onclick="filterSkills('marketing')" data-cat="marketing" class="skill-cat-btn min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+              📣 行銷與內容
+            </button>
+            <button type="button" onclick="filterSkills('dev')" data-cat="dev" class="skill-cat-btn min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight">
+              💻 開發與測試
+            </button>
+          </div>
+
+          <!-- 關鍵字搜尋框 -->
+          <div class="relative w-full md:w-64">
+            <input
+              type="text"
+              id="skill-search-input"
+              oninput="renderSkills()"
+              placeholder="搜尋技能名稱或用途..."
+              class="w-full min-h-[42px] pl-9 pr-3.5 py-2 rounded-xl border border-[#D4CBB8] bg-morning text-sm focus:outline-none focus:ring-2 focus:ring-forest"
+            />
+            <svg class="w-4 h-4 text-inkMuted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- 15 大技能卡片網格 -->
+        <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 由 JS 動態渲染 15 張卡片 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         分頁 7：✅ 首航任務清單（完整保留原分頁五內容並更新 4F61ZZ 與安全檢查）
+         ========================================================= -->
+    <section id="tab7" class="tab-panel hidden animate-fadeIn space-y-6">
+      <div class="rounded-3xl bg-white border border-[#E5DFD2] p-5 sm:p-7 shadow-xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-forest flex items-center gap-2">
+              <span>✅</span> 今天就動手：完成你的第一個任務清單
+            </h2>
+            <p class="text-sm sm:text-base text-inkMuted mt-1">
+              不用學指令，直接用說的——剩下的，交給 Muse 去做。（勾選進度會自動儲存在您的瀏覽器中）
+            </p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-forestLight text-forest font-extrabold text-sm">
+            首航完成度：<span id="mission-progress-text">0 / 6</span>
+          </div>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="w-full h-3.5 rounded-full bg-[#E5DFD2] overflow-hidden">
+          <div id="mission-progress-bar" class="h-full bg-warmOrange transition-all duration-300 rounded-full" style="width: 0%;"></div>
+        </div>
+
+        <!-- 6 項首航任務清單 -->
+        <div id="mission-checklist-items" class="space-y-3">
+          <!-- 由 JS 動態渲染並持久化保存 -->
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5DFD2]">
+          <p class="text-xs sm:text-sm text-inkMuted">
+            提示：註冊後請務必於 48 小時內輸入作者邀請碼 <strong class="text-warmOrange">4F61ZZ</strong>，並完成隱私與安全設定。
+          </p>
+          <button
+            type="button"
+            onclick="resetAllProgress()"
+            class="min-h-[40px] px-4 py-2 rounded-xl bg-morning hover:bg-[#EAE3D5] text-inkMuted text-xs sm:text-sm font-bold border border-[#D4CBB8] cursor-pointer"
+          >
+            重置清單勾選進度
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="max-w-6xl mx-auto px-4 py-8 mt-6 border-t border-[#E5DFD2] text-center text-xs sm:text-sm text-inkMuted space-y-2">
+    <p class="font-bold text-forest">Muse AI 教學指南｜台灣版全攻略（手機與電腦響應式互動版）</p>
+    <p>
+      官方快速入口：<a href="https://muse.ai/join" target="_blank" rel="noopener noreferrer" class="underline text-forest font-semibold">muse.ai/join</a> ｜
+      作者專屬邀請碼（48 小時內兌換領 10 億枚免費代幣）：<strong class="text-warmOrange">4F61ZZ</strong>
+    </p>
+  </footer>
+
+  <!-- =========================================================
+       JavaScript 互動邏輯引擎
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. Toast 通知與一鍵複製工具（相容 iframe 與各種瀏覽器）
+    // ---------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-700' : 'bg-forestDark';
+      toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 animate-fadeIn pointer-events-auto border border-white/15`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function copyText(text, successMsg = '已複製到剪貼簿！') {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.top = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        if (ok) {
+          showToast(successMsg);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+        }
+      } catch (err) {
+        showToast('複製失敗，請手動選取文字複製', 'error');
+      }
+    }
+
+    function copyFromElement(elementId, successMsg) {
+      const el = document.getElementById(elementId);
+      if (el) {
+        copyText(el.value, successMsg);
+      }
+    }
+
+    function copyInviteCode(btn) {
+      copyText('4F61ZZ', '已複製作者邀請碼 4F61ZZ！請於註冊後 48 小時內兌換領取 10 億代幣');
+      if (btn) {
+        const label = btn.querySelector('.btn-label');
+        if (label) {
+          const orig = label.textContent;
+          label.textContent = '已複製!';
+          setTimeout(() => { label.textContent = orig; }, 1600);
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 2. 全螢幕切換鍵（支援標準 Fullscreen API + 受限環境模擬展開）
+    // ---------------------------------------------------------
+    let isPseudoFullscreen = false;
+
+    function updateFullscreenButtonUI(active) {
+      const enterIcon = document.getElementById('fs-icon-enter');
+      const exitIcon = document.getElementById('fs-icon-exit');
+      const btnText = document.getElementById('fs-btn-text');
+      if (!enterIcon || !exitIcon || !btnText) return;
+
+      if (active) {
+        enterIcon.classList.add('hidden');
+        exitIcon.classList.remove('hidden');
+        btnText.textContent = '退出全螢幕';
+      } else {
+        enterIcon.classList.remove('hidden');
+        exitIcon.classList.add('hidden');
+        btnText.textContent = '全螢幕';
+      }
+    }
+
+    function toggleFullscreenMode() {
+      const docEl = document.documentElement;
+      const fsElement = document.fullscreenElement || document.webkitFullscreenElement;
+
+      if (fsElement || isPseudoFullscreen) {
+        // 退出全螢幕
+        if (fsElement) {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+        if (isPseudoFullscreen) {
+          isPseudoFullscreen = false;
+          document.body.classList.remove('pseudo-fullscreen');
+        }
+        updateFullscreenButtonUI(false);
+        showToast('已退出全螢幕模式');
+      } else {
+        // 進入全螢幕
+        const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (reqFs) {
+          try {
+            const promise = reqFs.call(docEl);
+            if (promise && typeof promise.then === 'function') {
+              promise
+                .then(() => {
+                  updateFullscreenButtonUI(true);
+                  showToast('已切換為全螢幕模式');
+                })
+                .catch(() => {
+                  // 若在 iframe 環境被瀏覽器阻擋，自動啟用模擬全視窗展開
+                  isPseudoFullscreen = true;
+                  document.body.classList.add('pseudo-fullscreen');
+                  updateFullscreenButtonUI(true);
+                  showToast('已切換為全視窗展開模式');
+                });
+            } else {
+              updateFullscreenButtonUI(true);
+            }
+          } catch (e) {
+            isPseudoFullscreen = true;
+            document.body.classList.add('pseudo-fullscreen');
+            updateFullscreenButtonUI(true);
+            showToast('已切換為全視窗展開模式');
+          }
+        } else {
+          isPseudoFullscreen = true;
+          document.body.classList.add('pseudo-fullscreen');
+          updateFullscreenButtonUI(true);
+          showToast('已切換為全視窗展開模式');
+        }
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const active = Boolean(document.fullscreenElement || isPseudoFullscreen);
+      updateFullscreenButtonUI(active);
+    });
+    document.addEventListener('webkitfullscreenchange', () => {
+      const active = Boolean(document.webkitFullscreenElement || isPseudoFullscreen);
+      updateFullscreenButtonUI(active);
+    });
+
+    // ---------------------------------------------------------
+    // 3. 七大主分頁切換邏輯
+    // ---------------------------------------------------------
+    function switchMainTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const target = document.getElementById(tabId);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-forest text-white shadow-sm';
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } else {
+          btn.className = 'main-tab-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-white/85 text-ink hover:bg-forestLight';
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 4. 分頁 2：安全設定檢查清單（localStorage 儲存）
+    // ---------------------------------------------------------
+    const securityChecklistData = [
+      { id: 'sec1', title: '開啟 Meta 帳號雙重驗證（2FA）與 Passkey', desc: '設定 → Meta 帳號 → 密碼和帳號安全，強化帳號防護。' },
+      { id: 'sec2', title: '開啟 Muse App 應用程式鎖定', desc: '防止手機借人時，他人直接喚起 AI 代理人操作連動服務。' },
+      { id: 'sec3', title: '關閉「協助改善我們的 AI 模型」', desc: '設定 → 資料控制項 → 關閉訓練回傳（可溯及既往套用）。' },
+      { id: 'sec4', title: '檢查連接器，取消不需 AI 管理的社群帳號', desc: '設定 → 連接器 → 取消未使用的 FB / IG / Threads 連動。' },
+      { id: 'sec5', title: '確認權限設定維持「一律詢問 / 允許一次」', desc: 'Gmail 與雲端硬碟初期僅開唯讀，敏感寫入動作逐次核准。' },
+      { id: 'sec6', title: '記住「重設 Muse」會永久刪除所有資料', desc: '刪除特定記憶請用「忘記技能」，並定期下載備份代理資料。' }
+    ];
+
+    function getSavedState(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function setSavedState(key, obj) {
+      try {
+        localStorage.setItem(key, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    function renderSecurityChecklist() {
+      const container = document.getElementById('security-checklist-items');
+      if (!container) return;
+      const saved = getSavedState('muse_sec_checklist_v1');
+
+      container.innerHTML = securityChecklistData.map((item) => {
+        const checked = Boolean(saved[item.id]);
+        return `
+          <label class="flex items-start gap-3 p-4 rounded-2xl border transition-all cursor-pointer ${checked ? 'bg-forestLight/70 border-forest/35' : 'bg-morning border-[#E5DFD2] hover:bg-warmSand/40'}">
+            <input
+              type="checkbox"
+              ${checked ? 'checked' : ''}
+              onchange="toggleSecurityCheck('${item.id}', this.checked)"
+              class="mt-1 w-5 h-5 accent-forest rounded shrink-0 cursor-pointer"
+            />
+            <div>
+              <span class="font-extrabold text-sm sm:text-base block ${checked ? 'line-through text-forest' : 'text-ink'}">${item.title}</span>
+              <span class="text-xs sm:text-sm text-inkMuted leading-relaxed">${item.desc}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      const doneCount = securityChecklistData.filter((i) => saved[i.id]).length;
+      const total = securityChecklistData.length;
+      document.getElementById('sec-progress-text').textContent = `${doneCount} / ${total}`;
+      document.getElementById('sec-progress-bar').style.width = `${Math.round((doneCount / total) * 100)}%`;
+    }
+
+    function toggleSecurityCheck(id, isChecked) {
+      const saved = getSavedState('muse_sec_checklist_v1');
+      saved[id] = isChecked;
+      setSavedState('muse_sec_checklist_v1', saved);
+      renderSecurityChecklist();
+      if (isChecked) {
+        showToast('已完成一項安全防線設定！');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. 分頁 3：AI Agent 情境推薦器
+    // ---------------------------------------------------------
+    const agentRecommendations = {
+      rec1: {
+        primary: 'Meta Muse AI（首選推薦）',
+        badge: '台灣在地串接最強・背景持續執行',
+        reason: 'Muse 台灣首波直接串接 momo、PChome、蝦皮、長榮航空、Agoda、inline、FunNow 等 11 家在地服務，且擁有獨立雲端虛擬電腦，關掉手機 App 仍能在背景自動追高鐵票或監控到價通知。',
+        combo: '實戰技巧：註冊 48 小時內先輸入作者邀請碼 4F61ZZ 領取 10 億枚免費代幣，並將 Gmail 設為唯讀、下單設為「允許一次」。'
+      },
+      rec2: {
+        primary: 'Meta Muse AI（首選推薦）',
+        badge: '原生打通 FB / IG / Threads 工作流',
+        reason: '同在 Meta 帳號管理中心即可自動連動 Facebook、Instagram 與 Threads。從構思文案、做圖卡、讀取手機相簿照片到預覽確認後一鍵發佈並回傳貼文連結，一條龍完成。',
+        combo: '實戰技巧：搭配 Copywriting 與 Canva / Frontend Design 技能包，先把發文範本存進 Muse 長期記憶。'
+      },
+      rec3: {
+        primary: 'Claude Cowork / Claude Code（首選）＋ Muse 輔助',
+        badge: '本機檔案讀寫與軟體架構最深',
+        reason: '若任務涉及直接整理電腦硬碟內數百份檔案、跨多檔案修改程式碼或進行複雜工程除錯，桌面型代理 Claude Cowork / Claude Code 具備最直接的本機存取與長上下文推理深度。',
+        combo: '搭配策略：用 Claude 處理本機程式碼專案，用 Muse 處理對外網頁查詢、社群發佈與雲端排程。'
+      },
+      rec4: {
+        primary: 'Google Gemini（生態系原生）＋ Muse（跨平台串接）',
+        badge: 'Workspace 深度整合雙搭檔',
+        reason: '若日常工作 90% 都在 Google 雲端硬碟、Docs、Sheets 與 Gmail 內部流轉，Gemini 具備免授權原生整合優勢；若需要把 Gmail 信件內容抓出來「跨平台操作台灣訂位或電商網站」，則交給 Muse 執行。',
+        combo: '安全提醒：在 Muse 連接 Gmail 時，日常建議保持「唯讀權限」，避免誤寄信件。'
+      },
+      rec5: {
+        primary: 'Manus AI 或 ChatGPT Deep Research ＋ Muse 簡報輸出',
+        badge: '多步驟商業研究與結構化報告',
+        reason: '進行跨國產業調研、大量網頁交叉比對並自動生成多頁分析報告時，Manus AI 與 ChatGPT 具備極強的長鏈條研究能力；接著可透過 Muse 安裝 PPTX / DOCX 技能包快速轉化為台灣團隊可用的簡報與圖卡。',
+        combo: '實戰技巧：利用 Muse 支援開放標準 SKILL.md 的特性，直接匯入官方文件與簡報技能包。'
+      }
+    };
+
+    function selectAgentScenario(recId) {
+      document.querySelectorAll('.rec-btn').forEach((btn) => {
+        if (btn.dataset.rec === recId) {
+          btn.className = 'rec-btn min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-forest text-white shadow-xs';
+        } else {
+          btn.className = 'rec-btn min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-ink border border-forest/20 hover:bg-forestLight';
+        }
+      });
+
+      const data = agentRecommendations[recId];
+      const box = document.getElementById('agent-rec-result');
+      if (data && box) {
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-lg sm:text-xl font-extrabold text-forest">${data.primary}</h4>
+            <span class="px-3 py-1 rounded-full bg-warmSand text-warmOrange text-xs font-extrabold">${data.badge}</span>
+          </div>
+          <p class="text-sm sm:text-base text-ink leading-relaxed">${data.reason}</p>
+          <div class="rounded-xl bg-morning p-3.5 border border-[#E5DFD2] text-xs sm:text-sm text-inkMuted font-medium">
+            💡 ${data.combo}
+          </div>
+        `;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 6. 分頁 4：照片方法切換
+    // ---------------------------------------------------------
+    function switchPhotoMethod(pmId) {
+      document.querySelectorAll('.photo-method-panel').forEach((p) => p.classList.add('hidden'));
+      const target = document.getElementById(pmId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.photo-method-btn').forEach((btn) => {
+        if (btn.dataset.pm === pmId) {
+          btn.className = 'photo-method-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-forest text-white';
+        } else {
+          btn.className = 'photo-method-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight';
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 7. 分頁 5：互動式生活指令產生器
+    // ---------------------------------------------------------
+    let currentScenario = 'sc1';
+    let sc1Mode = 'compare';
+
+    function switchScenario(scId) {
+      currentScenario = scId;
+      document.querySelectorAll('.sc-form').forEach((f) => f.classList.add('hidden'));
+      const target = document.getElementById(`${scId}-form`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.sc-tab-btn').forEach((btn) => {
+        if (btn.dataset.sc === scId) {
+          btn.className = 'sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-forest text-white';
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } else {
+          btn.className = 'sc-tab-btn min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight';
+        }
+      });
+
+      updatePromptOutput();
+    }
+
+    function setSc1Mode(mode) {
+      sc1Mode = mode;
+      const btnCompare = document.getElementById('sc1-mode-compare');
+      const btnAlert = document.getElementById('sc1-mode-alert');
+      if (mode === 'compare') {
+        btnCompare.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-forest text-white cursor-pointer';
+        btnAlert.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-inkMuted cursor-pointer';
+      } else {
+        btnAlert.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-warmOrange text-white cursor-pointer';
+        btnCompare.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-inkMuted cursor-pointer';
+      }
+      updatePromptOutput();
+    }
+
+    function updatePromptOutput() {
+      const box = document.getElementById('prompt-preview-box');
+      if (!box) return;
+      let text = '';
+
+      if (currentScenario === 'sc1') {
+        const product = document.getElementById('sc1-product').value.trim();
+        const target = document.getElementById('sc1-target').value.trim();
+        const deadline = document.getElementById('sc1-deadline').value.trim();
+        const platforms = document.getElementById('sc1-platforms').value.trim();
+
+        if (sc1Mode === 'compare') {
+          text = `幫我查「${product}」目前在${platforms}的含運費與折價券後實際最低價格。\n請依價格由低到高列成比較表格（包含平台名稱、商品頁完整名稱、是否有現貨、實付金額、優惠備註），並附上商品連結。\n先列出選項給我看，不要放入購物車或下單。`;
+        } else {
+          text = `幫我在${platforms}持續追蹤「${product}」的價格，追蹤到${deadline}為止。\n只要任一平台的含運費實付價格降到「${target}」以下且有現貨，就立刻傳訊息通知我並附上連結，不要自動下單。`;
+        }
+      } else if (currentScenario === 'sc2') {
+        const dates = document.getElementById('sc2-dates').value.trim();
+        const pax = document.getElementById('sc2-pax').value.trim();
+        const route = document.getElementById('sc2-route').value.trim();
+        const outtime = document.getElementById('sc2-outtime').value.trim();
+        const intime = document.getElementById('sc2-intime').value.trim();
+        text = `幫我在長榮航空查詢${dates}、${pax}、${route}的來回機票。\n條件：去程希望${outtime}起飛、回程希望${intime}起飛，優先看直飛航班。\n請依來回含稅總價由低到高列成表格（含航班編號、起降時間、票價等級、託運行李額度、改票手續費規定），先列選項給我看，不要訂票或輸入個資。`;
+      } else if (currentScenario === 'sc3') {
+        const area = document.getElementById('sc3-area').value.trim();
+        const stay = document.getElementById('sc3-stay').value.trim();
+        const pax = document.getElementById('sc3-pax').value.trim();
+        const budget = document.getElementById('sc3-budget').value.trim();
+        text = `幫我在 Agoda 查詢「${area}」${stay}、${pax}的飯店住宿。\n篩選條件：每晚含稅預算上限「${budget}」、旅客評分 8.5 分以上、距離最近車站步行 8 分鐘內、可免費取消。\n請依含稅總價由低到高列出前 5 間最適合的飯店表格（含飯店名稱、評分、房型、含稅總價、距離車站步行時間），先列選項給我，不要下單。`;
+      } else if (currentScenario === 'sc4') {
+        const pass = document.getElementById('sc4-pass').value.trim();
+        const pax = document.getElementById('sc4-pax').value.trim();
+        const date = document.getElementById('sc4-date').value.trim();
+        text = `幫我在 Klook 與 KKday 比較「${pass}」（${pax}、開始使用日為${date}）的台幣含稅價格、兌換方式與退改規定。\n比較完後請幫我選最划算的平台開啟預訂頁面並填好日期與人數，停在結帳付款前一頁通知我；付款由我自己操作，不要輸入任何信用卡資料。`;
+      } else if (currentScenario === 'sc5') {
+        const date = document.getElementById('sc5-date').value.trim();
+        const route = document.getElementById('sc5-route').value.trim();
+        const time = document.getElementById('sc5-time').value.trim();
+        const start = document.getElementById('sc5-start').value.trim();
+        const stop = document.getElementById('sc5-stop').value.trim();
+        text = `從${start}開始幫我在台灣高鐵官網持續追蹤「${date}、${route}、${time}出發」的標準車廂對號座空位，一直追蹤到${stop}為止。\n只要一釋出有空位的車次，立刻通知我車次編號與發車時間，由我自己完成訂位與付款。`;
+      } else if (currentScenario === 'sc6') {
+        const pax = document.getElementById('sc6-pax').value.trim();
+        const dates = document.getElementById('sc6-dates').value.trim();
+        const budget = document.getElementById('sc6-budget').value.trim();
+        const shinkansen = document.getElementById('sc6-shinkansen').value.trim();
+        text = `幫我規劃${dates}、${pax}的東京自由行完整方案，總預算控制在「${budget}」以內（含來回機票、3晚住宿、以及${shinkansen}當天東京往返京都的新幹線車票）。\n請分別查詢長榮航空機票、Agoda 上野或東京車站周邊住宿、以及新幹線班次與票價，整合成一份預算分配表與每日行程建議給我確認，所有項目都先列選項，不要下單付款。`;
+      } else if (currentScenario === 'sc7') {
+        const lines = [];
+        const t = document.getElementById('sc7-task').value.trim();
+        const c = document.getElementById('sc7-cond').value.trim();
+        const s = document.getElementById('sc7-scope').value.trim();
+        const o = document.getElementById('sc7-output').value.trim();
+        const l = document.getElementById('sc7-limit').value.trim();
+        if (t) lines.push(`【任務】${t}`);
+        if (c) lines.push(`【條件】${c}`);
+        if (s) lines.push(`【範圍】${s}`);
+        if (o) lines.push(`【輸出】${o}`);
+        if (l) lines.push(`【操作限制】${l}`);
+        text = lines.join('\n');
+      }
+
+      box.value = text;
+    }
+
+    function resetCurrentScenario() {
+      if (currentScenario === 'sc1') {
+        document.getElementById('sc1-product').value = '華碩Zenbook 14，記憶體32GB、容量1TB';
+        document.getElementById('sc1-target').value = '新台幣32,000元';
+        document.getElementById('sc1-deadline').value = '12月31日';
+        document.getElementById('sc1-platforms').value = 'momo購物網、PChome 24h購物、蝦皮購物';
+      } else if (currentScenario === 'sc2') {
+        document.getElementById('sc2-dates').value = '1月22至25日';
+        document.getElementById('sc2-pax').value = '1人';
+        document.getElementById('sc2-route').value = '桃園飛東京成田';
+        document.getElementById('sc2-outtime').value = '中午前';
+        document.getElementById('sc2-intime').value = '下午';
+      } else if (currentScenario === 'sc3') {
+        document.getElementById('sc3-area').value = '東京上野';
+        document.getElementById('sc3-stay').value = '1月22日入住、住3晚';
+        document.getElementById('sc3-pax').value = '1人';
+        document.getElementById('sc3-budget').value = '新台幣4,000元';
+      } else if (currentScenario === 'sc4') {
+        document.getElementById('sc4-pass').value = 'Kansai WIDE Area Pass';
+        document.getElementById('sc4-pax').value = '1位大人';
+        document.getElementById('sc4-date').value = '1月10日';
+      } else if (currentScenario === 'sc5') {
+        document.getElementById('sc5-date').value = '12月25日';
+        document.getElementById('sc5-route').value = '台北到左營';
+        document.getElementById('sc5-time').value = '晚上7點後';
+        document.getElementById('sc5-start').value = '12月22日';
+        document.getElementById('sc5-stop').value = '12月25日下午5點';
+      } else if (currentScenario === 'sc6') {
+        document.getElementById('sc6-pax').value = '1人';
+        document.getElementById('sc6-dates').value = '1月22至25日';
+        document.getElementById('sc6-budget').value = '新台幣4萬元';
+        document.getElementById('sc6-shinkansen').value = '1月23日';
+      } else if (currentScenario === 'sc7') {
+        document.getElementById('sc7-task').value = '幫我搜尋並比較本週末台北大安區適合 4 人聚餐的義式餐廳';
+        document.getElementById('sc7-cond').value = '週六晚上7點、4位大人、每人預算800至1,200元、希望有素食選項';
+        document.getElementById('sc7-scope').value = '只查 inline 與 FunNow 目前還有空位的店家';
+        document.getElementById('sc7-output').value = '列成表格（含店名、距離捷運站步行時間、招牌菜、可訂位時段）';
+        document.getElementById('sc7-limit').value = '先列選項給我，不要下單或直接送出訂位';
+      }
+      updatePromptOutput();
+      showToast('已恢復預設範例內容');
+    }
+
+    // ---------------------------------------------------------
+    // 8. 分頁 6：15 大 Skill 技能庫資料與渲染
+    // ---------------------------------------------------------
+    const skillsData = [
+      {
+        id: 1,
+        name: 'DOCX 文件大師',
+        slug: 'docx',
+        category: 'office',
+        catLabel: '文件與簡報',
+        level: '上班族先裝',
+        summary: '建立、編輯與美化 Word（.docx）專業報告，支援追蹤修訂、目錄、頁首頁尾與複雜表格排版。',
+        tip: '實測心得：把零散的會議紀錄丟給 Muse 並指定套用 DOCX 技能，能直接輸出格式整齊的企劃書檔案。',
+        installCmd: '請幫我安裝 Anthropic 官方的 docx 技能包（SKILL.md），之後幫我製作一份專案企劃書。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/docx'
+      },
+      {
+        id: 2,
+        name: 'PPTX 簡報架構師',
+        slug: 'pptx',
+        category: 'office',
+        catLabel: '文件與簡報',
+        level: '上班族先裝',
+        summary: '從大綱自動生成結構清晰、視覺對齊的 PowerPoint（.pptx）簡報檔，內建版面配置與圖表規範。',
+        tip: '實測心得：適合先讓 Muse 整理市場調查數據，再用 PPTX 技能直接轉成 8～10 頁簡報初稿下載修改。',
+        installCmd: '請幫我安裝 Anthropic 官方的 pptx 技能包（SKILL.md），之後用來製作提案簡報。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/pptx'
+      },
+      {
+        id: 3,
+        name: 'XLSX 試算表與財務建模',
+        slug: 'xlsx',
+        category: 'office',
+        catLabel: '文件與簡報',
+        level: '上班族先裝',
+        summary: '生成帶動態公式（SUM/VLOOKUP/IF）、自動欄寬與條件格式化的 Excel（.xlsx）財務與比價表。',
+        tip: '實測心得：比價完機票、住宿或電商商品後，請 Muse 用 XLSX 技能匯出可下載的 Excel 預算表超方便。',
+        installCmd: '請幫我安裝 Anthropic 官方的 xlsx 技能包（SKILL.md），之後用來整理數據與預算表格。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/xlsx'
+      },
+      {
+        id: 4,
+        name: 'PDF 擷取與合併工具',
+        slug: 'pdf',
+        category: 'office',
+        catLabel: '文件與簡報',
+        level: '上班族先裝',
+        summary: '精準讀取長篇 PDF 論文或合約、擷取跨頁表格、填寫 PDF 表單或分割合併檔案。',
+        tip: '實測心得：上傳英文說明書或旅遊行程 PDF 後，請它整理重點摘要與注意事項，準確率極高。',
+        installCmd: '請幫我安裝 Anthropic 官方的 pdf 技能包（SKILL.md），協助我解析與整理 PDF 文件。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/pdf'
+      },
+      {
+        id: 5,
+        name: 'Copywriting 高轉換文案寫手',
+        slug: 'copywriting',
+        category: 'marketing',
+        catLabel: '行銷與內容',
+        level: '上班族先裝',
+        summary: '針對 FB/IG 貼文、活動頁面、產品介紹與電子報撰寫具備說服力與行動呼籲（CTA）的文案。',
+        tip: '實測心得：搭配台灣口語語氣提示詞，能避免生硬的翻譯腔，直接產出適合粉專發佈的貼文。',
+        installCmd: '請幫我安裝 copywriting 技能包（SKILL.md），協助我撰寫吸引人的社群與行銷文案。',
+        repoUrl: 'https://github.com/coreyhaines31/marketingskills'
+      },
+      {
+        id: 6,
+        name: 'Frontend Design 質感網頁設計',
+        slug: 'frontend-design',
+        category: 'design',
+        catLabel: '設計與視覺',
+        level: '上班族先裝',
+        summary: '打造高審美、具備響應式排版與微互動的單頁網頁、活動報名頁與視覺圖卡介面。',
+        tip: '實測心得：不會寫程式也能請 Muse 用此技能做出活動邀請函網頁或產品一頁式介紹頁。',
+        installCmd: '請幫我安裝 Anthropic 官方的 frontend-design 技能包（SKILL.md），用來設計高質感互動網頁。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/frontend-design'
+      },
+      {
+        id: 7,
+        name: 'Canvas Design 社群圖卡與海報',
+        slug: 'canvas-design',
+        category: 'design',
+        catLabel: '設計與視覺',
+        level: '上班族先裝',
+        summary: '運用設計美學原則生成高解析度 PNG / PDF 社群圖卡、活動海報與資訊圖表。',
+        tip: '實測心得：做完圖卡後可直接銜接 FB 發文功能，請 Muse 幫你預覽並發佈到粉絲專頁。',
+        installCmd: '請幫我安裝 Anthropic 官方的 canvas-design 技能包（SKILL.md），協助製作社群圖卡與海報。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/canvas-design'
+      },
+      {
+        id: 8,
+        name: 'Theme Factory 主題配色工廠',
+        slug: 'theme-factory',
+        category: 'design',
+        catLabel: '設計與視覺',
+        level: '上班族先裝',
+        summary: '內建 10 多套專業品牌色票與字體搭配規範，一鍵統一簡報、文件與網頁的視覺風格。',
+        tip: '實測心得：做簡報或圖卡時若不知道怎麼配色，指定套用 Theme Factory 就能立刻提升專業感。',
+        installCmd: '請幫我安裝 Anthropic 官方的 theme-factory 技能包（SKILL.md），統一我的簡報與網頁視覺配色。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/theme-factory'
+      },
+      {
+        id: 9,
+        name: 'Brand Guidelines 品牌規範管家',
+        slug: 'brand-guidelines',
+        category: 'marketing',
+        catLabel: '行銷與內容',
+        level: '上班族先裝',
+        summary: '將企業或個人品牌的標準色、Logo 規則與語氣指南標準化，確保每次產出都符合品牌形象。',
+        tip: '實測心得：適合自媒體創作者或小編，把品牌設定存進去後，每次做圖寫文都不會走鐘。',
+        installCmd: '請幫我安裝 Anthropic 官方的 brand-guidelines 技能包（SKILL.md），建立我的品牌視覺與語氣規範。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/brand-guidelines'
+      },
+      {
+        id: 10,
+        name: 'SEO Audit 網站搜尋優化健檢',
+        slug: 'seo-audit',
+        category: 'marketing',
+        catLabel: '行銷與內容',
+        level: '上班族先裝',
+        summary: '自動檢查網頁標題、Meta 描述、關鍵字結構與內容缺口，給出具體的 Google 排名優化清單。',
+        tip: '實測心得：把部落格或官網網址貼給 Muse，它會逐項列出可立即改善的標題與段落建議。',
+        installCmd: '請幫我安裝 seo-audit 技能包（SKILL.md），幫我健檢網站文章的搜尋引擎優化表現。',
+        repoUrl: 'https://github.com/coreyhaines31/marketingskills'
+      },
+      {
+        id: 11,
+        name: 'Internal Comms 職場內部溝通助手',
+        slug: 'internal-comms',
+        category: 'office',
+        catLabel: '文件與簡報',
+        level: '上班族先裝',
+        summary: '快速撰寫專案週報、跨部門公告、事故檢討報告（Postmortem）與主管彙報信件。',
+        tip: '實測心得：週五下午趕週報時把本週完成事項貼給它，30 秒就能產出條理分明的彙報信。',
+        installCmd: '請幫我安裝 Anthropic 官方的 internal-comms 技能包（SKILL.md），協助撰寫專案週報與團隊公告。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/internal-comms'
+      },
+      {
+        id: 12,
+        name: 'Skill Creator 自訂技能生成器',
+        slug: 'skill-creator',
+        category: 'dev',
+        catLabel: '開發與測試',
+        level: '會寫程式再加',
+        summary: '教你或直接幫你把重複的工作流程封裝成標準化的 SKILL.md 技能包，打造專屬自動化 SOP。',
+        tip: '實測心得：當你發現某個任務每週都要重複交代一次，就用 Skill Creator 把它變成一鍵技能。',
+        installCmd: '請幫我安裝 Anthropic 官方的 skill-creator 技能包（SKILL.md），幫我建立專屬工作流技能。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/skill-creator'
+      },
+      {
+        id: 13,
+        name: 'Webapp Testing 網頁自動化測試',
+        slug: 'webapp-testing',
+        category: 'dev',
+        catLabel: '開發與測試',
+        level: '會寫程式再加',
+        summary: '透過 Playwright 自動操作瀏覽器點擊按鈕、填寫表單、擷取螢幕畫面並排查前端 Bug。',
+        tip: '實測心得：做完互動網頁後，可請 Muse 用此技能在雲端沙盒實際點擊測試手機與電腦版面。',
+        installCmd: '請幫我安裝 Anthropic 官方的 webapp-testing 技能包（SKILL.md），協助進行網頁功能與版面測試。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/webapp-testing'
+      },
+      {
+        id: 14,
+        name: 'MCP Builder 工具連接器開發',
+        slug: 'mcp-builder',
+        category: 'dev',
+        catLabel: '開發與測試',
+        level: '會寫程式再加',
+        summary: '協助開發人員設計並建立符合 Model Context Protocol（MCP）標準的外部 API 串接伺服器。',
+        tip: '實測心得：適合工程師將公司內部資料庫或特定 API 封裝成 AI 代理人可安全呼叫的工具。',
+        installCmd: '請幫我安裝 Anthropic 官方的 mcp-builder 技能包（SKILL.md），協助開發自訂 API 連接器。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/mcp-builder'
+      },
+      {
+        id: 15,
+        name: 'Algorithmic Art 演算法生成藝術',
+        slug: 'algorithmic-art',
+        category: 'design',
+        catLabel: '設計與視覺',
+        level: '會寫程式再加',
+        summary: '運用 p5.js 程式碼與隨機種子演算法創作獨特的幾何流場、動態視覺背景與互動藝術畫作。',
+        tip: '實測心得：適合用來為簡報封面或活動網頁製作獨一無二、不撞圖的抽象幾何背景圖。',
+        installCmd: '請幫我安裝 Anthropic 官方的 algorithmic-art 技能包（SKILL.md），生成獨特的互動視覺背景。',
+        repoUrl: 'https://github.com/anthropics/skills/tree/main/skills/algorithmic-art'
+      }
+    ];
+
+    let activeSkillCat = 'all';
+
+    function filterSkills(cat) {
+      activeSkillCat = cat;
+      document.querySelectorAll('.skill-cat-btn').forEach((btn) => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'skill-cat-btn min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-forest text-white';
+        } else {
+          btn.className = 'skill-cat-btn min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer bg-morning text-ink border border-[#DCD5C7] hover:bg-forestLight';
+        }
+      });
+      renderSkills();
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById('skills-grid');
+      if (!grid) return;
+      const keyword = (document.getElementById('skill-search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = skillsData.filter((s) => {
+        const matchCat = activeSkillCat === 'all' || s.category === activeSkillCat;
+        const matchKw =
+          !keyword ||
+          s.name.toLowerCase().includes(keyword) ||
+          s.summary.toLowerCase().includes(keyword) ||
+          s.catLabel.toLowerCase().includes(keyword);
+        return matchCat && matchKw;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-inkMuted font-bold">找不到符合「${keyword}」的技能，請嘗試其他關鍵字。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((s) => {
+        const badgeStyle =
+          s.level === '上班族先裝'
+            ? 'bg-forestLight text-forest border-forest/20'
+            : 'bg-warmSand text-warmOrange border-warmOrange/25';
+        return `
+          <div class="rounded-2xl bg-morning border border-[#E5DFD2] p-5 flex flex-col justify-between gap-4 hover:border-forest/40 transition-all shadow-2xs">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-inkMuted">#${s.id}・${s.catLabel}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${badgeStyle}">${s.level}</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-ink">${s.name}</h3>
+              <p class="text-sm text-inkMuted leading-relaxed">${s.summary}</p>
+              <details class="group pt-1">
+                <summary class="text-xs font-extrabold text-forest cursor-pointer select-none list-none flex items-center gap-1">
+                  <span class="group-open:rotate-90 transition-transform">▶</span> 查看實測心得與官方來源
+                </summary>
+                <div class="mt-2 p-3 rounded-xl bg-white border border-[#E5DFD2] text-xs text-ink space-y-1.5 leading-relaxed">
+                  <p>${s.tip}</p>
+                  <a href="${s.repoUrl}" target="_blank" rel="noopener noreferrer" class="inline-block text-forest font-bold underline">檢視 GitHub SKILL.md 原始檔 ↗</a>
+                </div>
+              </details>
+            </div>
+            <button
+              type="button"
+              onclick="copyText('${s.installCmd.replace(/'/g, "\\'")}', '已複製「${s.name}」安裝指令！貼給 Muse 即可安裝')"
+              class="min-h-[42px] w-full px-4 py-2 rounded-xl bg-forest hover:bg-forestDark active:scale-95 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              一鍵複製安裝指令
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 9. 分頁 7：首航任務檢核清單（localStorage 持久化）
+    // ---------------------------------------------------------
+    const missionChecklistData = [
+      { id: 'm1', title: '1. 前往官方入口 muse.ai/join 下載官方 Muse App 並完成註冊', desc: '認明 Meta Platforms, Inc. 官方發布，可用 Meta 帳號或獨立 Email/手機註冊。' },
+      { id: 'm2', title: '2. 註冊後 48 小時內至設定兌換作者邀請碼 4F61ZZ（領取 10 億枚免費代幣）', desc: '路徑：設定 → 一般 → 兌換邀請代碼 → 輸入 4F61ZZ（逾時入口消失）。' },
+      { id: 'm3', title: '3. 完成 5 項安全設定（開啟 2FA、關閉模型訓練回傳、設定權限詢問）', desc: '前往資料控制項關閉「協助改善我們的 AI 模型」，並確認連接器邊界。' },
+      { id: 'm4', title: '4. 跟 Muse 自我介紹：告訴它你的工作方向、偏好風格與預算習慣', desc: '幫 Muse 建立長期個人記憶，未來執行任務更貼近你的需求。' },
+      { id: 'm5', title: '5. 試跑一個低風險小任務（查資料、做圖卡或跨平台電商比價）', desc: '記得加上「先列選項、不要下單」操作限制，體驗背景執行。' },
+      { id: 'm6', title: '6. 附上一張自己的照片，發出第一篇 Facebook 貼文', desc: '預覽確認文案與圖片無誤後按同意，收下 Muse 回傳的貼文連結！' }
+    ];
+
+    function renderMissionChecklist() {
+      const container = document.getElementById('mission-checklist-items');
+      if (!container) return;
+      const saved = getSavedState('muse_mission_checklist_v2');
+
+      container.innerHTML = missionChecklistData.map((item) => {
+        const checked = Boolean(saved[item.id]);
+        return `
+          <label class="flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer ${checked ? 'bg-forestLight/75 border-forest/35' : 'bg-morning border-[#E5DFD2] hover:bg-warmSand/50'}">
+            <input
+              type="checkbox"
+              ${checked ? 'checked' : ''}
+              onchange="toggleMissionCheck('${item.id}', this.checked)"
+              class="mt-1 w-5 h-5 accent-forest rounded shrink-0 cursor-pointer"
+            />
+            <div>
+              <span class="font-extrabold text-sm sm:text-base block ${checked ? 'line-through text-forest' : 'text-ink'}">${item.title}</span>
+              <span class="text-xs sm:text-sm text-inkMuted leading-relaxed">${item.desc}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      const doneCount = missionChecklistData.filter((i) => saved[i.id]).length;
+      const total = missionChecklistData.length;
+      document.getElementById('mission-progress-text').textContent = `${doneCount} / ${total}`;
+      document.getElementById('mission-progress-bar').style.width = `${Math.round((doneCount / total) * 100)}%`;
+    }
+
+    function toggleMissionCheck(id, isChecked) {
+      const saved = getSavedState('muse_mission_checklist_v2');
+      saved[id] = isChecked;
+      setSavedState('muse_mission_checklist_v2', saved);
+      renderMissionChecklist();
+      if (isChecked) {
+        const doneCount = missionChecklistData.filter((i) => saved[i.id]).length;
+        if (doneCount === missionChecklistData.length) {
+          showToast('🎉 恭喜完成全部 6 項 Muse AI 首航任務！');
+        } else {
+          showToast('太棒了！已完成一項首航任務');
+        }
+      }
+    }
+
+    function resetAllProgress() {
+      setSavedState('muse_mission_checklist_v2', {});
+      setSavedState('muse_sec_checklist_v1', {});
+      renderMissionChecklist();
+      renderSecurityChecklist();
+      showToast('已重置安全檢查與首航任務進度');
+    }
+
+    // ---------------------------------------------------------
+    // 10. 頁面初始化
+    // ---------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSecurityChecklist();
+      selectAgentScenario('rec1');
+      updatePromptOutput();
+      renderSkills();
+      renderMissionChecklist();
+    });
+  </script>
+</body>
+</html>
