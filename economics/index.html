@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>財經智庫｜每日市場語音與深度報告中心</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts 繁體中文思源黑體與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- 載入 Font Awesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              850: '#102138',
+              900: '#0B1728',
+              950: '#070F1B',
+            },
+            gold: {
+              400: '#FBBF24',
+              500: '#D97706',
+              600: '#B45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 自訂音訊進度條樣式，加大觸控區域以便手機操作 */
+    input[type="range"].audio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      height: 28px; /* 擴大垂直觸控熱區 */
+    }
+
+    input[type="range"].audio-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+    }
+
+    input[type="range"].audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0F294A;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 41, 74, 0.35);
+      margin-top: -6px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].audio-slider:hover::-webkit-slider-thumb,
+    input[type="range"].audio-slider:active::-webkit-slider-thumb {
+      transform: scale(1.18);
+      background: #D97706;
+    }
+
+    input[type="range"].audio-slider::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+    }
+
+    input[type="range"].audio-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0F294A;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 41, 74, 0.35);
+    }
+
+    /* 音浪跳動動畫（播放中指示） */
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+    .wave-bar {
+      animation: soundWave 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+
+    /* 避免手機橫向溢出 */
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-amber-200 selection:text-navy-900">
+
+  <!-- 頂部固定導覽列（支援手機單手操作與全螢幕切換） -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-lg border-b border-slate-700/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
+      <!-- 品牌與標題區 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-navy-950 shadow-md shrink-0">
+          <i class="fa-solid fa-chart-line text-lg sm:text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-bold tracking-tight text-white truncate">
+            財經智庫｜市場語音與報告中心
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 truncate flex items-center gap-2 mt-0.5">
+            <span id="current-date-text">每日深度研報</span>
+            <span class="hidden sm:inline text-slate-500">•</span>
+            <span class="hidden sm:inline text-amber-300/90">語音導讀 × PDF 完整報告</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側功能鍵：全螢幕切換按鈕 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="fullscreen-btn"
+          type="button"
+          aria-label="切換全螢幕模式"
+          class="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-white border border-slate-600/80 font-medium text-sm flex items-center gap-2 transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+        >
+          <i id="fullscreen-icon" class="fa-solid fa-expand text-amber-400 text-base"></i>
+          <span id="fullscreen-label" class="whitespace-nowrap">全螢幕</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域提示訊息橫幅（取代 alert，用於全螢幕不支援或操作回饋） -->
+  <div id="toast-banner" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 hidden transform transition-all duration-300">
+    <div class="bg-navy-900 text-white px-4 py-3.5 rounded-xl shadow-2xl border border-slate-700 flex items-start gap-3">
+      <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400 mt-0.5 text-base shrink-0"></i>
+      <p id="toast-message" class="text-sm leading-relaxed flex-1"></p>
+      <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white p-1" aria-label="關閉提示">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- 主要內容區塊 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- 頂部控制與播放模式列（手機垂直堆疊、桌機左右對齊） -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/90 mb-5 sm:mb-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-900">
+            本機資料夾直連模式
+          </span>
+          <span class="text-xs text-slate-500">共 4 份語音簡報與 PDF 報告</span>
+        </div>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          點擊下方卡片即可收聽各主題財經簡報語音，或一鍵下載對應的深度分析 PDF 報告。
+        </p>
+      </div>
+
+      <!-- 連續播放與全域倍速控制 -->
+      <div class="flex flex-wrap items-center gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+        <!-- 連續播放開關（高度 >= 44px 方便手機點擊） -->
+        <label for="auto-next-toggle" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center gap-2.5 cursor-pointer select-none transition-colors">
+          <input id="auto-next-toggle" type="checkbox" checked class="w-4 h-4 accent-amber-600 rounded cursor-pointer" />
+          <span class="text-sm font-medium text-slate-700">連續播放全部語音</span>
+        </label>
+
+        <!-- 全域倍速選擇器 -->
+        <div class="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2">
+          <i class="fa-solid fa-gauge-high text-slate-500 text-sm"></i>
+          <label for="global-speed" class="text-sm font-medium text-slate-700 whitespace-nowrap">語速：</label>
+          <select id="global-speed" class="bg-transparent text-sm font-bold text-navy-900 focus:outline-none cursor-pointer pr-1">
+            <option value="1">1.0x 正常</option>
+            <option value="1.25">1.25x 稍快</option>
+            <option value="1.5">1.5x 高效</option>
+            <option value="2">2.0x 極速</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四大財經專題卡片網格（手機單欄 grid-cols-1、平板/電腦雙欄 md:grid-cols-2） -->
+    <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+      <!-- 由 JavaScript 動態渲染 4 張完整專題卡片 -->
+    </section>
+
+    <!-- 底部部署與檔案檢核說明（折疊/精簡卡片，確保使用者清楚同資料夾規範） -->
+    <section class="mt-7 sm:mt-9 bg-slate-200/70 rounded-2xl p-4 sm:p-5 border border-slate-300/70">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-folder-open text-navy-900 text-lg mt-0.5 shrink-0"></i>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-navy-900">同資料夾檔案對應清單</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 8 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3.5 text-xs">
+        <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
+          <div class="font-bold text-navy-900 mb-1">01. 台股籌碼</div>
+          <div class="text-slate-600 font-mono">./001.wav</div>
+          <div class="text-slate-600 font-mono">./001.pdf</div>
+        </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
+          <div class="font-bold text-navy-900 mb-1">02. 全球衝擊新聞</div>
+          <div class="text-slate-600 font-mono">./002.wav</div>
+          <div class="text-slate-600 font-mono">./002.pdf</div>
+        </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
+          <div class="font-bold text-navy-900 mb-1">03. 一周重點研討</div>
+          <div class="text-slate-600 font-mono">./003.wav</div>
+          <div class="text-slate-600 font-mono">./003.pdf</div>
+        </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
+          <div class="font-bold text-navy-900 mb-1">04. 美台每日財經</div>
+          <div class="text-slate-600 font-mono">./004.wav</div>
+          <div class="text-slate-600 font-mono">./004.pdf</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs sm:text-sm text-slate-500">
+    財經智庫語音與研究報告平台 • 支援手機與電腦響應式瀏覽
+  </footer>
+
+  <script>
+    /**
+     * 四大財經專題設定資料（嚴格對應同資料夾相對路徑 ./001 ~ ./004）
+     */
+    const BRIEFING_ITEMS = [
+      {
+        id: '001',
+        badge: '台股深度追蹤',
+        badgeColor: 'bg-blue-50 text-blue-800 border-blue-200',
+        accentColor: 'from-blue-900 to-navy-900',
+        icon: 'fa-chart-column',
+        topicTitle: '台股籌碼分析簡報',
+        summary: '解析三大法人買賣超動向、融資融券變化與權值股主力籌碼集中度。',
+        audioTitle: '台股籌碼分析簡報語音檔',
+        audioSrc: './001.wav',
+        pdfTitle: '台股籌碼分析報告',
+        pdfSrc: './001.pdf',
+        pdfDownloadName: '台股籌碼分析報告_001.pdf'
+      },
+      {
+        id: '002',
+        badge: '全球宏觀焦點',
+        badgeColor: 'bg-amber-50 text-amber-900 border-amber-200',
+        accentColor: 'from-amber-700 to-amber-900',
+        icon: 'fa-globe',
+        topicTitle: '本周全球市場衝擊型財經新聞',
+        summary: '聚焦國際央行利率決策、地緣政治波動與全球供應鏈關鍵衝擊事件。',
+        audioTitle: '本周全球市場衝擊型財經新聞語音檔',
+        audioSrc: './002.wav',
+        pdfTitle: '本周全球市場衝擊型財經新聞深入研究報告',
+        pdfSrc: './002.pdf',
+        pdfDownloadName: '本周全球市場衝擊型財經新聞深入研究報告_002.pdf'
+      },
+      {
+        id: '003',
+        badge: '每週核心彙整',
+        badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        accentColor: 'from-emerald-800 to-teal-950',
+        icon: 'fa-newspaper',
+        topicTitle: '每日財經一周重點新聞研討',
+        summary: '統整本週重要產業財報亮點、總經數據解讀與下週投資觀察指標。',
+        audioTitle: '每日財經一周重點新聞研討語音檔',
+        audioSrc: './003.wav',
+        pdfTitle: '每日財經一周重點新聞研討',
+        pdfSrc: './003.pdf',
+        pdfDownloadName: '每日財經一周重點新聞研討_003.pdf'
+      },
+      {
+        id: '004',
+        badge: '美台雙市場聯動',
+        badgeColor: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        accentColor: 'from-indigo-900 to-slate-900',
+        icon: 'fa-building-columns',
+        topicTitle: '美台每日財經新聞分析',
+        summary: '追蹤美股科技巨頭走勢、費半指數連動效應及台股開盤前重點前瞻。',
+        audioTitle: '美台每日財經新聞語音檔',
+        audioSrc: './004.wav',
+        pdfTitle: '美台每日財經重點分析報告',
+        pdfSrc: './004.pdf',
+        pdfDownloadName: '美台每日財經重點分析報告_004.pdf'
+      }
+    ];
+
+    // 狀態管理
+    let currentPlayingId = null;
+    let currentPlaybackRate = 1.0;
+    let toastTimer = null;
+
+    /**
+     * 顯示友善提示橫幅（取代 alert）
+     */
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+
+      msgEl.textContent = message;
+      iconEl.className = type === 'warn'
+        ? 'fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 text-base shrink-0'
+        : 'fa-solid fa-circle-check text-emerald-400 mt-0.5 text-base shrink-0';
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        hideToast();
+      }, 4500);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toast-banner');
+      banner.classList.add('hidden');
+    }
+
+    /**
+     * 格式化秒數為 MM:SS
+     */
+    function formatTime(seconds) {
+      if (!isFinite(seconds) || isNaN(seconds) || seconds < 0) return '00:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    /**
+     * 更新頂部今日日期顯示
+     */
+    function initDateDisplay() {
+      const dateEl = document.getElementById('current-date-text');
+      const now = new Date();
+      const weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+      const formatted = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} (${weekdays[now.getDay()]})`;
+      dateEl.textContent = formatted;
+    }
+
+    /**
+     * 全螢幕切換功能（Fullscreen API + 狀態同步）
+     */
+    function initFullscreenControl() {
+      const btn = document.getElementById('fullscreen-btn');
+      const icon = document.getElementById('fullscreen-icon');
+      const label = document.getElementById('fullscreen-label');
+
+      function updateFullscreenUI() {
+        const isFullscreen = Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement
+        );
+
+        if (isFullscreen) {
+          icon.className = 'fa-solid fa-compress text-amber-400 text-base';
+          label.textContent = '退出全螢幕';
+          btn.classList.add('ring-2', 'ring-amber-400/70');
+        } else {
+          icon.className = 'fa-solid fa-expand text-amber-400 text-base';
+          label.textContent = '全螢幕';
+          btn.classList.remove('ring-2', 'ring-amber-400/70');
+        }
+      }
+
+      btn.addEventListener('click', async () => {
+        const docEl = document.documentElement;
+        const isFullscreen = Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement
+        );
+
+        try {
+          if (!isFullscreen) {
+            if (docEl.requestFullscreen) {
+              await docEl.requestFullscreen();
+            } else if (docEl.webkitRequestFullscreen) {
+              await docEl.webkitRequestFullscreen();
+            } else if (docEl.msRequestFullscreen) {
+              await docEl.msRequestFullscreen();
+            } else {
+              showToast('您目前的瀏覽器（如部分 iPhone Safari 模式）不支援網頁強制全螢幕，建議使用「加入主畫面」獲得全螢幕體驗。', 'warn');
+            }
+          } else {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              await document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+              await document.msExitFullscreen();
+            }
+          }
+        } catch (err) {
+          showToast('無法切換全螢幕模式，可能受限於目前視窗環境或瀏覽器權限設定。', 'warn');
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+      document.addEventListener('mozfullscreenchange', updateFullscreenUI);
+      document.addEventListener('MSFullscreenChange', updateFullscreenUI);
+    }
+
+    /**
+     * 渲染四大財經專題卡片
+     */
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      grid.innerHTML = BRIEFING_ITEMS.map((item) => `
+        <article id="card-${item.id}" class="bg-white rounded-2xl shadow-sm hover:shadow-md border border-slate-200/95 overflow-hidden flex flex-col justify-between transition-all duration-200">
+          <!-- 卡片頂部標題區 -->
+          <div class="p-4 sm:p-6 pb-3 sm:pb-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${item.badgeColor}">
+                <i class="fa-solid ${item.icon}"></i>
+                ${item.badge}
+              </span>
+              <span class="text-xs font-mono font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">
+                編號 #${item.id}
+              </span>
+            </div>
+
+            <h2 class="text-lg sm:text-xl font-bold text-navy-900 leading-snug">
+              ${item.topicTitle}
+            </h2>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              ${item.summary}
+            </p>
+          </div>
+
+          <!-- 中段：互動語音播放器區塊 -->
+          <div class="px-4 sm:px-6 py-3">
+            <div id="player-box-${item.id}" class="rounded-xl bg-slate-50 border border-slate-200/90 p-3.5 sm:p-4 transition-colors">
+              <!-- 語音標題與動態狀態 -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-navy-900 text-amber-400 flex items-center justify-center shrink-0 text-xs">
+                    <i class="fa-solid fa-headphones"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-navy-900 truncate" title="${item.audioTitle}">
+                      ${item.audioTitle}
+                    </div>
+                    <div class="text-xs text-slate-500 font-mono">檔案：${item.audioSrc}</div>
+                  </div>
+                </div>
+
+                <!-- 播放中音浪指示器 -->
+                <div id="wave-${item.id}" class="hidden items-end gap-0.5 h-5 px-2 py-0.5 rounded-md bg-amber-100 shrink-0" aria-label="正在播放">
+                  <span class="wave-bar w-1 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-1 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-1 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-1 bg-amber-600 rounded-full"></span>
+                </div>
+              </div>
+
+              <!-- 原生音訊元素（同資料夾相對路徑） -->
+              <audio id="audio-${item.id}" src="${item.audioSrc}" preload="metadata"></audio>
+
+              <!-- 控制列：播放/暫停按鈕 + 進度條 + 時間 -->
+              <div class="flex items-center gap-3">
+                <button
+                  id="play-btn-${item.id}"
+                  type="button"
+                  onclick="togglePlay('${item.id}')"
+                  aria-label="播放或暫停 ${item.audioTitle}"
+                  class="w-12 h-12 rounded-full bg-navy-900 hover:bg-navy-850 active:scale-95 text-white flex items-center justify-center shadow-md shrink-0 transition-all focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  <i id="play-icon-${item.id}" class="fa-solid fa-play text-base ml-0.5"></i>
+                </button>
+
+                <div class="flex-1 min-w-0">
+                  <input
+                    id="seek-${item.id}"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="0.1"
+                    aria-label="語音播放進度"
+                    class="audio-slider w-full block"
+                  />
+                  <div class="flex items-center justify-between text-xs font-mono text-slate-500 -mt-1">
+                    <span id="time-current-${item.id}">00:00</span>
+                    <span id="status-text-${item.id}" class="text-slate-400 truncate px-2">就緒</span>
+                    <span id="time-duration-${item.id}">00:00</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 檔案未就緒親切提示（僅在預覽環境找不到實體 .wav 時顯示） -->
+              <div id="audio-fallback-${item.id}" class="hidden mt-3 pt-2.5 border-t border-amber-200/80 text-xs text-amber-900 bg-amber-50/90 rounded-lg p-2.5 leading-relaxed">
+                <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
+                目前預覽環境尚未偵測到 <code class="font-mono font-bold">${item.id}.wav</code> 實體檔；將此網頁與 <code class="font-mono font-bold">${item.id}.wav</code> 置於同一資料夾即可直接播放。
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部：PDF 報告下載與開啟區塊（觸控按鈕高度 >= 46px） -->
+          <div class="p-4 sm:p-6 pt-2 sm:pt-3 mt-auto">
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <!-- 主要下載按鈕 -->
+              <a
+                href="${item.pdfSrc}"
+                download="${item.pdfDownloadName}"
+                onclick="handlePdfDownload(event, '${item.id}', '${item.pdfTitle}')"
+                class="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all text-center"
+              >
+                <i class="fa-solid fa-file-arrow-down text-base shrink-0"></i>
+                <span class="leading-tight">下載｜${item.pdfTitle}</span>
+              </a>
+
+              <!-- 輔助線上開啟/預覽按鈕 -->
+              <a
+                href="${item.pdfSrc}"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="在新分頁開啟 ${item.pdfSrc}"
+                class="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold text-sm flex items-center justify-center gap-1.5 border border-slate-200 transition-colors shrink-0"
+              >
+                <i class="fa-solid fa-up-right-from-square text-xs"></i>
+                <span>線上開啟</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      // 綁定所有音訊播放器事件
+      BRIEFING_ITEMS.forEach((item) => bindAudioEvents(item.id));
+    }
+
+    /**
+     * 綁定單一音訊控制項與事件監聽
+     */
+    function bindAudioEvents(id) {
+      const audio = document.getElementById(`audio-${id}`);
+      const seek = document.getElementById(`seek-${id}`);
+      const currentEl = document.getElementById(`time-current-${id}`);
+      const durationEl = document.getElementById(`time-duration-${id}`);
+      const statusEl = document.getElementById(`status-text-${id}`);
+      const fallbackEl = document.getElementById(`audio-fallback-${id}`);
+
+      audio.playbackRate = currentPlaybackRate;
+
+      // 載入中繼資料成功（取得總時長）
+      audio.addEventListener('loadedmetadata', () => {
+        durationEl.textContent = formatTime(audio.duration);
+        statusEl.textContent = '已就緒';
+        fallbackEl.classList.add('hidden');
+      });
+
+      // 播放進度更新
+      audio.addEventListener('timeupdate', () => {
+        if (!isNaN(audio.duration) && audio.duration > 0) {
+          seek.value = (audio.currentTime / audio.duration) * 100;
+        }
+        currentEl.textContent = formatTime(audio.currentTime);
+      });
+
+      // 拖曳進度條
+      seek.addEventListener('input', () => {
+        if (!isNaN(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (seek.value / 100) * audio.duration;
+        }
+      });
+
+      // 播放開始狀態更新
+      audio.addEventListener('play', () => {
+        updateCardPlayingUI(id, true);
+        statusEl.textContent = '播放中';
+        statusEl.className = 'text-amber-600 font-semibold truncate px-2';
+      });
+
+      // 暫停狀態更新
+      audio.addEventListener('pause', () => {
+        updateCardPlayingUI(id, false);
+        if (!audio.ended) {
+          statusEl.textContent = '已暫停';
+          statusEl.className = 'text-slate-500 truncate px-2';
+        }
+      });
+
+      // 播畢處理（支援自動連續播放下一首）
+      audio.addEventListener('ended', () => {
+        updateCardPlayingUI(id, false);
+        statusEl.textContent = '播放完畢';
+        statusEl.className = 'text-emerald-600 font-medium truncate px-2';
+        seek.value = 0;
+
+        const autoNext = document.getElementById('auto-next-toggle').checked;
+        if (autoNext) {
+          const currentIndex = BRIEFING_ITEMS.findIndex((x) => x.id === id);
+          if (currentIndex !== -1 && currentIndex + 1 < BRIEFING_ITEMS.length) {
+            const nextItem = BRIEFING_ITEMS[currentIndex + 1];
+            showToast(`即將自動接續播放：${nextItem.audioTitle}`);
+            setTimeout(() => {
+              togglePlay(nextItem.id, true);
+            }, 600);
+          } else {
+            showToast('全部 4 則財經簡報語音已播放完畢！');
+          }
+        }
+      });
+
+      // 檔案載入錯誤（例如在無實體檔案的線上沙盒環境預覽時）
+      audio.addEventListener('error', () => {
+        updateCardPlayingUI(id, false);
+        statusEl.textContent = '等待同資料夾音檔';
+        statusEl.className = 'text-amber-700 font-medium truncate px-2';
+        fallbackEl.classList.remove('hidden');
+      });
+    }
+
+    /**
+     * 切換播放/暫停（確保同一時間僅播放一軌）
+     */
+    async function togglePlay(id, forcePlay = false) {
+      const targetAudio = document.getElementById(`audio-${id}`);
+      const fallbackEl = document.getElementById(`audio-fallback-${id}`);
+
+      // 先暫停其他正在播放的音軌
+      BRIEFING_ITEMS.forEach((item) => {
+        if (item.id !== id) {
+          const otherAudio = document.getElementById(`audio-${item.id}`);
+          if (!otherAudio.paused) {
+            otherAudio.pause();
+          }
+        }
+      });
+
+      if (targetAudio.paused || forcePlay) {
+        try {
+          targetAudio.playbackRate = currentPlaybackRate;
+          await targetAudio.play();
+          currentPlayingId = id;
+          fallbackEl.classList.add('hidden');
+        } catch (err) {
+          updateCardPlayingUI(id, false);
+          fallbackEl.classList.remove('hidden');
+          showToast(`無法讀取 ./${id}.wav，請確認網頁與語音檔放在同一資料夾中。`, 'warn');
+        }
+      } else {
+        targetAudio.pause();
+        currentPlayingId = null;
+      }
+    }
+
+    /**
+     * 更新卡片正在播放的視覺高亮與圖示
+     */
+    function updateCardPlayingUI(id, isPlaying) {
+      const card = document.getElementById(`card-${id}`);
+      const playerBox = document.getElementById(`player-box-${id}`);
+      const playIcon = document.getElementById(`play-icon-${id}`);
+      const playBtn = document.getElementById(`play-btn-${id}`);
+      const wave = document.getElementById(`wave-${id}`);
+
+      if (isPlaying) {
+        card.classList.add('ring-2', 'ring-amber-500', 'border-amber-400');
+        playerBox.classList.remove('bg-slate-50', 'border-slate-200/90');
+        playerBox.classList.add('bg-amber-50/50', 'border-amber-300');
+        playIcon.className = 'fa-solid fa-pause text-base';
+        playBtn.classList.remove('bg-navy-900');
+        playBtn.classList.add('bg-amber-600');
+        wave.classList.remove('hidden');
+        wave.classList.add('flex');
+      } else {
+        card.classList.remove('ring-2', 'ring-amber-500', 'border-amber-400');
+        playerBox.classList.add('bg-slate-50', 'border-slate-200/90');
+        playerBox.classList.remove('bg-amber-50/50', 'border-amber-300');
+        playIcon.className = 'fa-solid fa-play text-base ml-0.5';
+        playBtn.classList.add('bg-navy-900');
+        playBtn.classList.remove('bg-amber-600');
+        wave.classList.add('hidden');
+        wave.classList.remove('flex');
+      }
+    }
+
+    /**
+     * 全域倍速切換監聽
+     */
+    function initSpeedControl() {
+      const speedSelect = document.getElementById('global-speed');
+      speedSelect.addEventListener('change', (e) => {
+        currentPlaybackRate = parseFloat(e.target.value) || 1.0;
+        BRIEFING_ITEMS.forEach((item) => {
+          const audio = document.getElementById(`audio-${item.id}`);
+          audio.playbackRate = currentPlaybackRate;
+        });
+        showToast(`語音播放速度已調整為 ${currentPlaybackRate.toFixed(2).replace(/\.00$/, '.0')}x`);
+      });
+    }
+
+    /**
+     * PDF 下載回饋提示
+     */
+    function handlePdfDownload(event, id, pdfTitle) {
+      showToast(`正在下載「${pdfTitle}」（./${id}.pdf）...`);
+    }
+
+    // 頁面初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      initDateDisplay();
+      initFullscreenControl();
+      renderCards();
+      initSpeedControl();
+    });
+  </script>
+</body>
+</html>
