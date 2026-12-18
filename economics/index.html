@@ -207,7 +207,7 @@
               <span>全部連續導讀</span>
               <span class="mode-check hidden text-amber-600"><i class="fa-solid fa-circle-check"></i></span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 11 則語音導讀。</p>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 14 則語音導讀（含名人錄合輯子項）。</p>
           </div>
         </button>
 
@@ -261,7 +261,7 @@
         </div>
 
         <div id="drawer-items-list" class="space-y-1.5">
-          <!-- 由 JavaScript 動態渲染 11 則項目 -->
+          <!-- 由 JavaScript 動態渲染 11 則主項目與子項目 -->
         </div>
       </div>
     </div>
@@ -269,7 +269,7 @@
     <!-- 抽屜底部操作鍵 -->
     <div class="p-4 border-t border-slate-200 bg-slate-50 shrink-0 space-y-2">
       <div id="drawer-status-summary" class="text-xs text-slate-600 text-center font-medium">
-        目前模式：全部連續導讀（共 11 項）
+        目前模式：全部連續導讀（共 14 則音檔）
       </div>
       <button
         type="button"
@@ -307,7 +307,7 @@
             <i class="fa-solid fa-repeat text-[10px]"></i>
             <span>全部連續導讀</span>
           </span>
-          <span class="text-xs text-slate-500">共 11 份語音簡報與 PDF 報告</span>
+          <span class="text-xs text-slate-500">共 11 大專題（含 3 項子導讀，合計 14 份語音與 PDF）</span>
         </div>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
           點擊下方卡片即可收聽各主題簡報語音，或一鍵下載對應的深度分析 PDF 報告。亦可點擊右上角「導讀選單」切換導讀模式。
@@ -338,7 +338,7 @@
 
     <!-- 十一大專題卡片網格（手機單欄 grid-cols-1、平板/電腦雙欄 md:grid-cols-2） -->
     <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-      <!-- 由 JavaScript 動態渲染 11 張完整專題卡片 -->
+      <!-- 由 JavaScript 動態渲染 11 張完整專題卡片（含名人錄合輯子項） -->
     </section>
 
     <!-- 底部部署與檔案檢核說明（手機 2 欄、電腦 5 欄） -->
@@ -349,7 +349,7 @@
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-bold text-navy-900">同資料夾檔案對應清單</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 22 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
+              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 28 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
             </p>
           </div>
         </div>
@@ -395,10 +395,15 @@
           <div class="text-slate-600 font-mono">./008.mp3</div>
           <div class="text-slate-600 font-mono">./008.pdf</div>
         </div>
-        <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">09. 巴菲特講錄</div>
-          <div class="text-slate-600 font-mono">./901.m4a</div>
-          <div class="text-slate-600 font-mono">./901.pdf</div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-yellow-300">
+          <div class="font-bold text-navy-900 mb-1 truncate">09. 名人錄合輯</div>
+          <div class="text-slate-600 font-mono">./901.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 蒙格的智慧</div>
+          <div class="text-slate-600 font-mono">./902.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 彼德林區投資心法</div>
+          <div class="text-slate-600 font-mono">./903.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 巴菲特最後一筆投資</div>
+          <div class="text-slate-600 font-mono">./904.m4a / .pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
           <div class="font-bold text-navy-900 mb-1 truncate">10. 每週名人講錄</div>
@@ -421,7 +426,7 @@
 
   <script>
     /**
-     * 十一大專題設定資料（嚴格對應同資料夾相對路徑）
+     * 十一大專題設定資料（嚴格對應同資料夾相對路徑，含名人錄合輯 3 個子項）
      */
     const BRIEFING_ITEMS = [
       {
@@ -542,13 +547,45 @@
         badgeColor: 'bg-yellow-50 text-yellow-900 border-yellow-300',
         accentColor: 'from-yellow-700 to-amber-950',
         icon: 'fa-book-open-reader',
-        topicTitle: '巴菲特講錄',
-        summary: '收錄股神華倫・巴菲特經典投資哲學、價值評估思維與股東信核心洞見。',
-        audioTitle: '巴菲特講錄語音檔 (901)',
+        topicTitle: '名人錄合輯',
+        summary: '收錄股神華倫・巴菲特;蒙格;彼德林區等投資大師經典投資哲學、價值評估思維與股東信核心洞見。',
+        audioTitle: '名人錄合輯語音檔 (901)',
         audioSrc: './901.m4a',
-        pdfTitle: '巴菲特講錄導讀',
+        pdfTitle: '華倫・巴菲特輯導讀',
         pdfSrc: './901.pdf',
-        pdfDownloadName: '巴菲特講錄導讀_901.pdf'
+        pdfDownloadName: '華倫・巴菲特導讀_901.pdf',
+        subItems: [
+          {
+            id: '902',
+            parentId: '901',
+            topicTitle: '蒙格的智慧',
+            audioTitle: '蒙格的智慧語音檔 (902)',
+            audioSrc: './902.m4a',
+            pdfTitle: '蒙格的智慧導讀',
+            pdfSrc: './902.pdf',
+            pdfDownloadName: '蒙格的智慧_902.pdf'
+          },
+          {
+            id: '903',
+            parentId: '901',
+            topicTitle: '彼德林區投資心法',
+            audioTitle: '彼德林區投資心法語音檔 (903)',
+            audioSrc: './903.m4a',
+            pdfTitle: '彼德林區投資心法導讀',
+            pdfSrc: './903.pdf',
+            pdfDownloadName: '彼德林區投資心法_903.pdf'
+          },
+          {
+            id: '904',
+            parentId: '901',
+            topicTitle: '巴菲特最後一筆投資',
+            audioTitle: '巴菲特最後一筆投資語音檔 (904)',
+            audioSrc: './904.m4a',
+            pdfTitle: '巴菲特最後一筆投資導讀',
+            pdfSrc: './904.pdf',
+            pdfDownloadName: '巴菲特最後一筆投資_904.pdf'
+          }
+        ]
       },
       {
         id: '009',
@@ -580,14 +617,40 @@
       }
     ];
 
+    /**
+     * 展開全部可播放音軌（含主項目與巴菲特講錄子項目）
+     */
+    function getAllTracks() {
+      const tracks = [];
+      BRIEFING_ITEMS.forEach((item) => {
+        tracks.push({
+          ...item,
+          isSubItem: false,
+          cardId: item.id
+        });
+        if (Array.isArray(item.subItems)) {
+          item.subItems.forEach((sub) => {
+            tracks.push({
+              ...sub,
+              isSubItem: true,
+              cardId: item.id
+            });
+          });
+        }
+      });
+      return tracks;
+    }
+
+    const ALL_TRACKS = getAllTracks();
+
     // 狀態管理
     let currentPlayingId = null;
     let currentPlaybackRate = 1.0;
     let toastTimer = null;
     /** 導讀模式：'all' 全部連續導讀 | 'selected' 部分項目挑選導讀 | 'single' 單一分別導讀 */
     let playbackMode = 'all';
-    /** 部分挑選模式下已勾選的項目 ID */
-    let selectedIds = new Set(BRIEFING_ITEMS.map((item) => item.id));
+    /** 部分挑選模式下已勾選的項目 ID（含子項） */
+    let selectedIds = new Set(ALL_TRACKS.map((track) => track.id));
 
     /**
      * 取得檔案名稱（去除開頭 ./）
@@ -700,7 +763,7 @@
       playbackMode = mode;
 
       if (mode === 'selected' && selectedIds.size === 0) {
-        selectedIds = new Set(BRIEFING_ITEMS.map((item) => item.id));
+        selectedIds = new Set(ALL_TRACKS.map((track) => track.id));
       }
 
       updateModeUI();
@@ -708,9 +771,9 @@
 
       if (notify) {
         if (mode === 'all') {
-          showToast(`已切換為「全部連續導讀」（共 ${BRIEFING_ITEMS.length} 項）。`);
+          showToast(`已切換為「全部連續導讀」（共 ${ALL_TRACKS.length} 則音檔）。`);
         } else if (mode === 'selected') {
-          showToast(`已切換為「部分項目挑選導讀」（目前已選 ${selectedIds.size} 項）。`);
+          showToast(`已切換為「部分項目挑選導讀」（目前已選 ${selectedIds.size} 則）。`);
         } else {
           showToast('已切換為「單一分別導讀」（播畢後自動停止）。');
         }
@@ -755,15 +818,15 @@
         modeBadge.innerHTML = '<i class="fa-solid fa-repeat text-[10px]"></i><span>全部連續導讀</span>';
         listTitle.textContent = '項目清單（點擊直接播放）';
         quickActions.classList.add('hidden');
-        summary.textContent = `目前模式：全部連續導讀（共 ${BRIEFING_ITEMS.length} 項）`;
+        summary.textContent = `目前模式：全部連續導讀（共 ${ALL_TRACKS.length} 則音檔）`;
         startLabel.textContent = '開始全部連續導讀';
       } else if (playbackMode === 'selected') {
         autoNextToggle.checked = true;
-        autoNextLabel.textContent = `連續播放已選 (${selectedIds.size} 項)`;
-        modeBadge.innerHTML = `<i class="fa-solid fa-list-check text-[10px]"></i><span>部分挑選導讀 (${selectedIds.size}/${BRIEFING_ITEMS.length})</span>`;
+        autoNextLabel.textContent = `連續播放已選 (${selectedIds.size} 則)`;
+        modeBadge.innerHTML = `<i class="fa-solid fa-list-check text-[10px]"></i><span>部分挑選導讀 (${selectedIds.size}/${ALL_TRACKS.length})</span>`;
         listTitle.textContent = '勾選要連續導讀的項目';
         quickActions.classList.remove('hidden');
-        summary.textContent = `目前模式：部分項目挑選導讀（已選 ${selectedIds.size} / ${BRIEFING_ITEMS.length} 項）`;
+        summary.textContent = `目前模式：部分項目挑選導讀（已選 ${selectedIds.size} / ${ALL_TRACKS.length} 則）`;
         startLabel.textContent = `開始導讀已選項目 (${selectedIds.size})`;
       } else {
         autoNextToggle.checked = false;
@@ -775,11 +838,11 @@
         startLabel.textContent = '關閉選單並自由挑選';
       }
 
-      // 更新卡片右上角「已挑選」小標籤
-      BRIEFING_ITEMS.forEach((item) => {
-        const tag = document.getElementById(`selected-tag-${item.id}`);
+      // 更新卡片與子項右上角「已挑選」小標籤
+      ALL_TRACKS.forEach((track) => {
+        const tag = document.getElementById(`selected-tag-${track.id}`);
         if (!tag) return;
-        if (playbackMode === 'selected' && selectedIds.has(item.id)) {
+        if (playbackMode === 'selected' && selectedIds.has(track.id)) {
           tag.classList.remove('hidden');
         } else {
           tag.classList.add('hidden');
@@ -788,15 +851,18 @@
     }
 
     /**
-     * 渲染漢堡菜單內的 11 則項目清單
+     * 渲染漢堡菜單內的 11 則主項目與巴菲特講錄子項目
      */
     function renderDrawerItems() {
       const container = document.getElementById('drawer-items-list');
-      container.innerHTML = BRIEFING_ITEMS.map((item, idx) => {
-        const isChecked = selectedIds.has(item.id);
+      const rows = [];
+
+      BRIEFING_ITEMS.forEach((item, idx) => {
         const orderNum = String(idx + 1).padStart(2, '0');
+        const isChecked = selectedIds.has(item.id);
+
         if (playbackMode === 'selected') {
-          return `
+          rows.push(`
             <label class="flex items-center gap-2.5 p-2.5 rounded-xl border ${isChecked ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-white'} hover:border-amber-400 cursor-pointer transition-colors">
               <input
                 type="checkbox"
@@ -817,23 +883,73 @@
                 <i class="fa-solid fa-play ml-0.5"></i>
               </button>
             </label>
-          `;
+          `);
+        } else {
+          rows.push(`
+            <button
+              type="button"
+              onclick="jumpAndPlay('${item.id}')"
+              class="w-full text-left flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/50 transition-colors"
+            >
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-navy-900 font-mono font-bold text-xs flex items-center justify-center shrink-0">${orderNum}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs sm:text-sm font-bold text-navy-900 truncate">${item.topicTitle}</div>
+                <div class="text-[11px] text-slate-500 font-mono truncate">${item.audioSrc}</div>
+              </div>
+              <i class="fa-solid fa-play text-amber-600 text-xs shrink-0 mr-1"></i>
+            </button>
+          `);
         }
-        return `
-          <button
-            type="button"
-            onclick="jumpAndPlay('${item.id}')"
-            class="w-full text-left flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/50 transition-colors"
-          >
-            <span class="w-7 h-7 rounded-lg bg-slate-100 text-navy-900 font-mono font-bold text-xs flex items-center justify-center shrink-0">${orderNum}</span>
-            <div class="min-w-0 flex-1">
-              <div class="text-xs sm:text-sm font-bold text-navy-900 truncate">${item.topicTitle}</div>
-              <div class="text-[11px] text-slate-500 font-mono truncate">${item.audioSrc}</div>
-            </div>
-            <i class="fa-solid fa-play text-amber-600 text-xs shrink-0 mr-1"></i>
-          </button>
-        `;
-      }).join('');
+
+        // 渲染子項目（縮排顯示）
+        if (Array.isArray(item.subItems)) {
+          item.subItems.forEach((sub, sIdx) => {
+            const subChecked = selectedIds.has(sub.id);
+            const subLabel = `${orderNum}-${sIdx + 1}`;
+            if (playbackMode === 'selected') {
+              rows.push(`
+                <label class="ml-5 flex items-center gap-2 p-2 rounded-xl border ${subChecked ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200 bg-slate-50/70'} hover:border-amber-400 cursor-pointer transition-colors">
+                  <input
+                    type="checkbox"
+                    ${subChecked ? 'checked' : ''}
+                    onchange="toggleItemSelection('${sub.id}', this.checked)"
+                    class="w-4 h-4 accent-amber-600 rounded shrink-0 cursor-pointer"
+                  />
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-navy-900 truncate">└ ${subLabel}. ${sub.topicTitle}</div>
+                    <div class="text-[10px] text-slate-500 font-mono truncate">${sub.audioSrc}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="event.preventDefault(); event.stopPropagation(); jumpAndPlay('${sub.id}')"
+                    title="立即播放此子項"
+                    class="w-7 h-7 rounded-lg bg-amber-700 hover:bg-amber-600 text-white flex items-center justify-center shrink-0 text-[11px] transition-colors"
+                  >
+                    <i class="fa-solid fa-play ml-0.5"></i>
+                  </button>
+                </label>
+              `);
+            } else {
+              rows.push(`
+                <button
+                  type="button"
+                  onclick="jumpAndPlay('${sub.id}')"
+                  class="ml-5 w-[calc(100%-1.25rem)] text-left flex items-center gap-2 p-2 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:border-amber-400 hover:bg-amber-50/50 transition-colors"
+                >
+                  <span class="px-1.5 h-6 rounded-md bg-amber-100 text-amber-900 font-mono font-bold text-[10px] flex items-center justify-center shrink-0">${subLabel}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-navy-900 truncate">${sub.topicTitle}</div>
+                    <div class="text-[10px] text-slate-500 font-mono truncate">${sub.audioSrc}</div>
+                  </div>
+                  <i class="fa-solid fa-play text-amber-600 text-[11px] shrink-0 mr-1"></i>
+                </button>
+              `);
+            }
+          });
+        }
+      });
+
+      container.innerHTML = rows.join('');
     }
 
     function toggleItemSelection(id, checked) {
@@ -848,7 +964,7 @@
 
     function selectAllItems(selectAll) {
       if (selectAll) {
-        selectedIds = new Set(BRIEFING_ITEMS.map((item) => item.id));
+        selectedIds = new Set(ALL_TRACKS.map((track) => track.id));
       } else {
         selectedIds.clear();
       }
@@ -858,9 +974,9 @@
 
     function jumpAndPlay(id) {
       closeDrawer();
-      const card = document.getElementById(`card-${id}`);
-      if (card) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const targetEl = document.getElementById(`sub-card-${id}`) || document.getElementById(`card-${id}`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       setTimeout(() => {
         togglePlay(id, true);
@@ -869,9 +985,9 @@
 
     function startModePlayback() {
       if (playbackMode === 'all') {
-        jumpAndPlay(BRIEFING_ITEMS[0].id);
+        jumpAndPlay(ALL_TRACKS[0].id);
       } else if (playbackMode === 'selected') {
-        const firstSelected = BRIEFING_ITEMS.find((item) => selectedIds.has(item.id));
+        const firstSelected = ALL_TRACKS.find((track) => selectedIds.has(track.id));
         if (!firstSelected) {
           showToast('請至少勾選一項要導讀的專題。', 'warn');
           return;
@@ -950,14 +1066,130 @@
     }
 
     /**
+     * 渲染巴菲特講錄等主項目底下的子項導讀區塊
+     */
+    function renderSubItemsSection(item) {
+      if (!Array.isArray(item.subItems) || item.subItems.length === 0) return '';
+
+      const subCardsHtml = item.subItems.map((sub, idx) => {
+        const audioFileName = getFileName(sub.audioSrc);
+        return `
+          <div id="sub-card-${sub.id}" class="rounded-xl border border-amber-200/90 bg-white p-3 sm:p-3.5 shadow-sm transition-all">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">子項 ${idx + 1}</span>
+                <h3 class="text-xs sm:text-sm font-bold text-navy-900 truncate">${sub.topicTitle}</h3>
+                <span id="selected-tag-${sub.id}" class="hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                  <i class="fa-solid fa-check"></i>已挑選
+                </span>
+              </div>
+              <span class="text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded shrink-0">#${sub.id}</span>
+            </div>
+
+            <!-- 子項語音播放器 -->
+            <div id="player-box-${sub.id}" class="rounded-lg bg-slate-50 border border-slate-200/90 p-2.5 transition-colors">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="text-[11px] text-slate-500 font-mono truncate">語音檔：${sub.audioSrc}</div>
+                <div id="wave-${sub.id}" class="hidden items-end gap-0.5 h-4 px-1.5 py-0.5 rounded bg-amber-100 shrink-0" aria-label="正在播放">
+                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
+                </div>
+              </div>
+
+              <audio id="audio-${sub.id}" src="${sub.audioSrc}" preload="metadata"></audio>
+
+              <div class="flex items-center gap-2.5">
+                <button
+                  id="play-btn-${sub.id}"
+                  type="button"
+                  onclick="togglePlay('${sub.id}')"
+                  aria-label="播放或暫停 ${sub.audioTitle}"
+                  class="w-9 h-9 rounded-full bg-navy-900 hover:bg-navy-850 active:scale-95 text-white flex items-center justify-center shadow shrink-0 transition-all focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  <i id="play-icon-${sub.id}" class="fa-solid fa-play text-xs ml-0.5"></i>
+                </button>
+
+                <div class="flex-1 min-w-0">
+                  <input
+                    id="seek-${sub.id}"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="0.1"
+                    aria-label="${sub.topicTitle}語音播放進度"
+                    class="audio-slider w-full block"
+                  />
+                  <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 -mt-1.5">
+                    <span id="time-current-${sub.id}">00:00</span>
+                    <span id="status-text-${sub.id}" class="text-slate-400 truncate px-1">就緒</span>
+                    <span id="time-duration-${sub.id}">00:00</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="audio-fallback-${sub.id}" class="hidden mt-2 pt-2 border-t border-amber-200/80 text-[11px] text-amber-900 bg-amber-50/90 rounded p-2 leading-relaxed">
+                <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
+                目前預覽環境尚未偵測到 <code class="font-mono font-bold">${audioFileName}</code> 實體檔；將此網頁與 <code class="font-mono font-bold">${audioFileName}</code> 置於同一資料夾即可直接播放。
+              </div>
+            </div>
+
+            <!-- 子項 PDF 按鈕 -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-2.5">
+              <a
+                href="${sub.pdfSrc}"
+                download="${sub.pdfDownloadName}"
+                onclick="handlePdfDownload(event, '${sub.pdfSrc}', '${sub.pdfTitle}')"
+                class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all text-center"
+              >
+                <i class="fa-solid fa-file-arrow-down text-xs shrink-0"></i>
+                <span>下載｜${sub.pdfTitle}</span>
+              </a>
+              <a
+                href="${sub.pdfSrc}"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="在新分頁開啟 ${sub.pdfSrc}"
+                class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1 border border-slate-200 transition-colors shrink-0"
+              >
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
+                <span>線上開啟</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="px-4 sm:px-6 pb-4 sm:pb-6">
+          <div class="rounded-xl bg-amber-50/60 border border-amber-200/80 p-3 sm:p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-amber-950">
+                <i class="fa-solid fa-layer-group text-amber-600"></i>
+                <span>延伸閱讀・子項導讀（共 ${item.subItems.length} 項）</span>
+              </div>
+              <span class="text-[10px] text-amber-800/80 font-medium">可獨立播放或連續收聽</span>
+            </div>
+            <div class="space-y-2.5">
+              ${subCardsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
      * 渲染十一大專題卡片
      */
     function renderCards() {
       const grid = document.getElementById('cards-grid');
       grid.innerHTML = BRIEFING_ITEMS.map((item) => {
         const audioFileName = getFileName(item.audioSrc);
+        const hasSubItems = Array.isArray(item.subItems) && item.subItems.length > 0;
         return `
-        <article id="card-${item.id}" class="bg-white rounded-2xl shadow-sm hover:shadow-md border border-slate-200/95 overflow-hidden flex flex-col justify-between transition-all duration-200">
+        <article id="card-${item.id}" class="bg-white rounded-2xl shadow-sm hover:shadow-md border border-slate-200/95 overflow-hidden flex flex-col justify-between transition-all duration-200 ${hasSubItems ? 'md:col-span-2' : ''}">
           <!-- 卡片頂部標題區 -->
           <div class="p-4 sm:p-6 pb-3 sm:pb-4">
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -1078,12 +1310,14 @@
               </a>
             </div>
           </div>
+
+          ${renderSubItemsSection(item)}
         </article>
       `;
       }).join('');
 
-      // 綁定所有音訊播放器事件
-      BRIEFING_ITEMS.forEach((item) => bindAudioEvents(item.id));
+      // 綁定所有音訊播放器事件（包含主項目與子項目）
+      ALL_TRACKS.forEach((track) => bindAudioEvents(track.id));
     }
 
     /**
@@ -1097,6 +1331,7 @@
       const statusEl = document.getElementById(`status-text-${id}`);
       const fallbackEl = document.getElementById(`audio-fallback-${id}`);
 
+      if (!audio) return;
       audio.playbackRate = currentPlaybackRate;
 
       // 載入中繼資料成功（取得總時長）
@@ -1150,8 +1385,8 @@
         }
 
         const queue = playbackMode === 'selected'
-          ? BRIEFING_ITEMS.filter((x) => selectedIds.has(x.id))
-          : BRIEFING_ITEMS;
+          ? ALL_TRACKS.filter((x) => selectedIds.has(x.id))
+          : ALL_TRACKS;
 
         const currentIndex = queue.findIndex((x) => x.id === id);
         if (currentIndex !== -1 && currentIndex + 1 < queue.length) {
@@ -1163,7 +1398,7 @@
         } else if (playbackMode === 'selected') {
           showToast(`已挑選的 ${queue.length} 則專題語音導讀已全部播放完畢！`);
         } else {
-          showToast(`全部 ${BRIEFING_ITEMS.length} 則專題語音導讀已播放完畢！`);
+          showToast(`全部 ${ALL_TRACKS.length} 則專題語音導讀已播放完畢！`);
         }
       });
 
@@ -1177,18 +1412,20 @@
     }
 
     /**
-     * 切換播放/暫停（確保同一時間僅播放一軌）
+     * 切換播放/暫停（確保同一時間僅播放一軌，含所有主項與子項）
      */
     async function togglePlay(id, forcePlay = false) {
       const targetAudio = document.getElementById(`audio-${id}`);
       const fallbackEl = document.getElementById(`audio-fallback-${id}`);
-      const item = BRIEFING_ITEMS.find((x) => x.id === id);
+      const track = ALL_TRACKS.find((x) => x.id === id);
+
+      if (!targetAudio) return;
 
       // 先暫停其他正在播放的音軌
-      BRIEFING_ITEMS.forEach((otherItem) => {
-        if (otherItem.id !== id) {
-          const otherAudio = document.getElementById(`audio-${otherItem.id}`);
-          if (!otherAudio.paused) {
+      ALL_TRACKS.forEach((otherTrack) => {
+        if (otherTrack.id !== id) {
+          const otherAudio = document.getElementById(`audio-${otherTrack.id}`);
+          if (otherAudio && !otherAudio.paused) {
             otherAudio.pause();
           }
         }
@@ -1203,7 +1440,7 @@
         } catch (err) {
           updateCardPlayingUI(id, false);
           fallbackEl.classList.remove('hidden');
-          showToast(`無法讀取 ${item ? item.audioSrc : './' + id + '.mp3'}，請確認網頁與語音檔放在同一資料夾中。`, 'warn');
+          showToast(`無法讀取 ${track ? track.audioSrc : './' + id + '.mp3'}，請確認網頁與語音檔放在同一資料夾中。`, 'warn');
         }
       } else {
         targetAudio.pause();
@@ -1212,29 +1449,32 @@
     }
 
     /**
-     * 更新卡片正在播放的視覺高亮與圖示
+     * 更新卡片或子項卡片正在播放的視覺高亮與圖示
      */
     function updateCardPlayingUI(id, isPlaying) {
-      const card = document.getElementById(`card-${id}`);
+      const container = document.getElementById(`sub-card-${id}`) || document.getElementById(`card-${id}`);
       const playerBox = document.getElementById(`player-box-${id}`);
       const playIcon = document.getElementById(`play-icon-${id}`);
       const playBtn = document.getElementById(`play-btn-${id}`);
       const wave = document.getElementById(`wave-${id}`);
 
+      if (!container || !playerBox || !playIcon || !playBtn || !wave) return;
+      const isSub = container.id.startsWith('sub-card-');
+
       if (isPlaying) {
-        card.classList.add('ring-2', 'ring-amber-500', 'border-amber-400');
+        container.classList.add('ring-2', 'ring-amber-500', 'border-amber-400');
         playerBox.classList.remove('bg-slate-50', 'border-slate-200/90');
         playerBox.classList.add('bg-amber-50/50', 'border-amber-300');
-        playIcon.className = 'fa-solid fa-pause text-sm sm:text-base';
+        playIcon.className = isSub ? 'fa-solid fa-pause text-xs' : 'fa-solid fa-pause text-sm sm:text-base';
         playBtn.classList.remove('bg-navy-900');
         playBtn.classList.add('bg-amber-600');
         wave.classList.remove('hidden');
         wave.classList.add('flex');
       } else {
-        card.classList.remove('ring-2', 'ring-amber-500', 'border-amber-400');
+        container.classList.remove('ring-2', 'ring-amber-500', 'border-amber-400');
         playerBox.classList.add('bg-slate-50', 'border-slate-200/90');
         playerBox.classList.remove('bg-amber-50/50', 'border-amber-300');
-        playIcon.className = 'fa-solid fa-play text-sm sm:text-base ml-0.5';
+        playIcon.className = isSub ? 'fa-solid fa-play text-xs ml-0.5' : 'fa-solid fa-play text-sm sm:text-base ml-0.5';
         playBtn.classList.add('bg-navy-900');
         playBtn.classList.remove('bg-amber-600');
         wave.classList.add('hidden');
@@ -1249,9 +1489,9 @@
       const speedSelect = document.getElementById('global-speed');
       speedSelect.addEventListener('change', (e) => {
         currentPlaybackRate = parseFloat(e.target.value) || 1.0;
-        BRIEFING_ITEMS.forEach((item) => {
-          const audio = document.getElementById(`audio-${item.id}`);
-          audio.playbackRate = currentPlaybackRate;
+        ALL_TRACKS.forEach((track) => {
+          const audio = document.getElementById(`audio-${track.id}`);
+          if (audio) audio.playbackRate = currentPlaybackRate;
         });
         showToast(`語音播放速度已調整為 ${currentPlaybackRate.toFixed(2).replace(/\.00$/, '.0')}x`);
       });
