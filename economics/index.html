@@ -207,7 +207,7 @@
               <span>全部連續導讀</span>
               <span class="mode-check hidden text-amber-600"><i class="fa-solid fa-circle-check"></i></span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 24 則語音導讀（含名人錄合輯與金融與理財合集子項）。</p>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 27 則語音導讀（含名人錄合輯與金融與理財合集子項）。</p>
           </div>
         </button>
 
@@ -269,7 +269,7 @@
     <!-- 抽屜底部操作鍵 -->
     <div class="p-4 border-t border-slate-200 bg-slate-50 shrink-0 space-y-2">
       <div id="drawer-status-summary" class="text-xs text-slate-600 text-center font-medium">
-        目前模式：全部連續導讀（共 24 則音檔）
+        目前模式：全部連續導讀（共 27 則音檔）
       </div>
       <button
         type="button"
@@ -307,7 +307,7 @@
             <i class="fa-solid fa-repeat text-[10px]"></i>
             <span>全部連續導讀</span>
           </span>
-          <span class="text-xs text-slate-500">共 14 大專題（含 12 項子導讀，合計 24 份語音與 PDF）</span>
+          <span class="text-xs text-slate-500">共 14 大專題（含 15 項子導讀，合計 27 份語音與 PDF）</span>
         </div>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
           點擊下方卡片即可收聽各主題簡報語音，或一鍵下載對應的深度分析 PDF 報告。亦可點擊右上角「導讀選單」切換導讀模式。
@@ -349,7 +349,7 @@
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-bold text-navy-900">同資料夾檔案對應清單</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 48 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
+              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 54 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
             </p>
           </div>
         </div>
@@ -444,6 +444,12 @@
           <div class="text-slate-600 font-mono">./102.m4a / .pdf</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 信託財富傳承藍圖</div>
           <div class="text-slate-600 font-mono">./103.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 資產配置：從入門到退休策略</div>
+          <div class="text-slate-600 font-mono">./104.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 美股美債資產配置藍圖</div>
+          <div class="text-slate-600 font-mono">./105.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ ETF 配息：稅務、收益與風險解析</div>
+          <div class="text-slate-600 font-mono">./106.m4a / .pdf</div>
         </div>
       </div>
     </section>
@@ -456,7 +462,7 @@
 
   <script>
     /**
-     * 十四大專題設定資料（嚴格對應同資料夾相對路徑，含名人錄合輯 9 個子項與金融與理財合集 3 個子項）
+     * 十四大專題設定資料（嚴格對應同資料夾相對路徑，含名人錄合輯 9 個子項與金融與理財合集 6 個子項）
      */
     const BRIEFING_ITEMS = [
       {
@@ -766,6 +772,36 @@
             pdfTitle: '信託財富傳承藍圖導讀',
             pdfSrc: './103.pdf',
             pdfDownloadName: '信託財富傳承藍圖_103.pdf'
+          },
+          {
+            id: '104',
+            parentId: 'finance-collection',
+            topicTitle: '資產配置：從入門到退休策略',
+            audioTitle: '資產配置：從入門到退休策略語音檔 (104)',
+            audioSrc: './104.m4a',
+            pdfTitle: '資產配置：從入門到退休策略導讀',
+            pdfSrc: './104.pdf',
+            pdfDownloadName: '資產配置：從入門到退休策略_104.pdf'
+          },
+          {
+            id: '105',
+            parentId: 'finance-collection',
+            topicTitle: '美股美債資產配置藍圖',
+            audioTitle: '美股美債資產配置藍圖語音檔 (105)',
+            audioSrc: './105.m4a',
+            pdfTitle: '美股美債資產配置藍圖導讀',
+            pdfSrc: './105.pdf',
+            pdfDownloadName: '美股美債資產配置藍圖_105.pdf'
+          },
+          {
+            id: '106',
+            parentId: 'finance-collection',
+            topicTitle: 'ETF 配息：稅務、收益與風險解析',
+            audioTitle: 'ETF 配息：稅務、收益與風險解析語音檔 (106)',
+            audioSrc: './106.m4a',
+            pdfTitle: 'ETF 配息：稅務、收益與風險解析導讀',
+            pdfSrc: './106.pdf',
+            pdfDownloadName: 'ETF 配息：稅務、收益與風險解析_106.pdf'
           }
         ]
       }
