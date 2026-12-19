@@ -207,7 +207,7 @@
               <span>全部連續導讀</span>
               <span class="mode-check hidden text-amber-600"><i class="fa-solid fa-circle-check"></i></span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 20 則語音導讀（含名人錄合輯子項）。</p>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 22 則語音導讀（含名人錄合輯與金融與理財合集子項）。</p>
           </div>
         </button>
 
@@ -261,7 +261,7 @@
         </div>
 
         <div id="drawer-items-list" class="space-y-1.5">
-          <!-- 由 JavaScript 動態渲染 13 則主項目與子項目 -->
+          <!-- 由 JavaScript 動態渲染 14 則主項目與子項目 -->
         </div>
       </div>
     </div>
@@ -269,7 +269,7 @@
     <!-- 抽屜底部操作鍵 -->
     <div class="p-4 border-t border-slate-200 bg-slate-50 shrink-0 space-y-2">
       <div id="drawer-status-summary" class="text-xs text-slate-600 text-center font-medium">
-        目前模式：全部連續導讀（共 20 則音檔）
+        目前模式：全部連續導讀（共 22 則音檔）
       </div>
       <button
         type="button"
@@ -307,7 +307,7 @@
             <i class="fa-solid fa-repeat text-[10px]"></i>
             <span>全部連續導讀</span>
           </span>
-          <span class="text-xs text-slate-500">共 13 大專題（含 7 項子導讀，合計 20 份語音與 PDF）</span>
+          <span class="text-xs text-slate-500">共 14 大專題（含 9 項子導讀，合計 22 份語音與 PDF）</span>
         </div>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
           點擊下方卡片即可收聽各主題簡報語音，或一鍵下載對應的深度分析 PDF 報告。亦可點擊右上角「導讀選單」切換導讀模式。
@@ -336,9 +336,9 @@
       </div>
     </section>
 
-    <!-- 十三大專題卡片網格（手機單欄 grid-cols-1、平板/電腦雙欄 md:grid-cols-2） -->
+    <!-- 十四大專題卡片網格（手機單欄 grid-cols-1、平板/電腦雙欄 md:grid-cols-2） -->
     <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-      <!-- 由 JavaScript 動態渲染 13 張完整專題卡片（含名人錄合輯子項） -->
+      <!-- 由 JavaScript 動態渲染 14 張完整專題卡片（含名人錄合輯與金融與理財合集子項） -->
     </section>
 
     <!-- 底部部署與檔案檢核說明（手機 2 欄、電腦 5 欄） -->
@@ -349,7 +349,7 @@
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-bold text-navy-900">同資料夾檔案對應清單</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 40 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
+              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 44 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
             </p>
           </div>
         </div>
@@ -412,6 +412,8 @@
           <div class="text-slate-600 font-mono">./907.m4a / .pdf</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 全方位理財的第一堂課</div>
           <div class="text-slate-600 font-mono">./908.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 蒙格的普世智慧</div>
+          <div class="text-slate-600 font-mono">./909.m4a / .pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
           <div class="font-bold text-navy-900 mb-1 truncate">10. 每週名人講錄</div>
@@ -433,6 +435,11 @@
           <div class="text-slate-600 font-mono">./013.mp3</div>
           <div class="text-slate-600 font-mono">./013.pdf</div>
         </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-emerald-300">
+          <div class="font-bold text-navy-900 mb-1 truncate">14. 金融與理財合集</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 個人理財規劃指南</div>
+          <div class="text-slate-600 font-mono">./101.m4a / .pdf</div>
+        </div>
       </div>
     </section>
   </main>
@@ -444,7 +451,7 @@
 
   <script>
     /**
-     * 十三大專題設定資料（嚴格對應同資料夾相對路徑，含名人錄合輯 7 個子項）
+     * 十四大專題設定資料（嚴格對應同資料夾相對路徑，含名人錄合輯 8 個子項與金融與理財合集 1 個子項）
      */
     const BRIEFING_ITEMS = [
       {
@@ -642,6 +649,16 @@
             pdfTitle: '全方位理財的第一堂課導讀',
             pdfSrc: './908.pdf',
             pdfDownloadName: '全方位理財的第一堂課_908.pdf'
+          },
+          {
+            id: '909',
+            parentId: '901',
+            topicTitle: '蒙格的普世智慧',
+            audioTitle: '蒙格的普世智慧語音檔 (909)',
+            audioSrc: './909.m4a',
+            pdfTitle: '蒙格的普世智慧導讀',
+            pdfSrc: './909.pdf',
+            pdfDownloadName: '蒙格的普世智慧_909.pdf'
           }
         ]
       },
@@ -700,20 +717,43 @@
         pdfTitle: '本周保險重點新聞導讀',
         pdfSrc: './013.pdf',
         pdfDownloadName: '本周保險重點新聞導讀_013.pdf'
+      },
+      {
+        id: 'finance-collection',
+        badge: '金融與理財專題',
+        badgeColor: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+        accentColor: 'from-emerald-800 to-teal-950',
+        icon: 'fa-wallet',
+        topicTitle: '金融與理財合集',
+        summary: '彙整個人理財規劃、資產配置與實用財務管理指南。',
+        subItems: [
+          {
+            id: '101',
+            parentId: 'finance-collection',
+            topicTitle: '個人理財規劃指南',
+            audioTitle: '個人理財規劃指南語音檔 (101)',
+            audioSrc: './101.m4a',
+            pdfTitle: '個人理財規劃指南導讀',
+            pdfSrc: './101.pdf',
+            pdfDownloadName: '個人理財規劃指南_101.pdf'
+          }
+        ]
       }
     ];
 
     /**
-     * 展開全部可播放音軌（含主項目與巴菲特講錄子項目）
+     * 展開全部可播放音軌（含主項目與子項目）
      */
     function getAllTracks() {
       const tracks = [];
       BRIEFING_ITEMS.forEach((item) => {
-        tracks.push({
-          ...item,
-          isSubItem: false,
-          cardId: item.id
-        });
+        if (item.audioSrc) {
+          tracks.push({
+            ...item,
+            isSubItem: false,
+            cardId: item.id
+          });
+        }
         if (Array.isArray(item.subItems)) {
           item.subItems.forEach((sub) => {
             tracks.push({
@@ -937,7 +977,7 @@
     }
 
     /**
-     * 渲染漢堡菜單內的 13 則主項目與巴菲特講錄子項目
+     * 渲染漢堡菜單內的 14 則主項目與子項目
      */
     function renderDrawerItems() {
       const container = document.getElementById('drawer-items-list');
@@ -947,7 +987,17 @@
         const orderNum = String(idx + 1).padStart(2, '0');
         const isChecked = selectedIds.has(item.id);
 
-        if (playbackMode === 'selected') {
+        if (!item.audioSrc) {
+          rows.push(`
+            <div class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+              <span class="w-7 h-7 rounded-lg bg-slate-200 text-navy-900 font-mono font-bold text-xs flex items-center justify-center shrink-0">${orderNum}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs sm:text-sm font-bold text-navy-900 truncate">${item.topicTitle}</div>
+                <div class="text-[11px] text-slate-500 truncate">合集（共 ${(item.subItems || []).length} 項子導讀）</div>
+              </div>
+            </div>
+          `);
+        } else if (playbackMode === 'selected') {
           rows.push(`
             <label class="flex items-center gap-2.5 p-2.5 rounded-xl border ${isChecked ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-white'} hover:border-amber-400 cursor-pointer transition-colors">
               <input
@@ -1152,7 +1202,7 @@
     }
 
     /**
-     * 渲染巴菲特講錄等主項目底下的子項導讀區塊
+     * 渲染主項目底下的子項導讀區塊
      */
     function renderSubItemsSection(item) {
       if (!Array.isArray(item.subItems) || item.subItems.length === 0) return '';
@@ -1267,13 +1317,15 @@
     }
 
     /**
-     * 渲染十三大專題卡片
+     * 渲染十四大專題卡片
      */
     function renderCards() {
       const grid = document.getElementById('cards-grid');
       grid.innerHTML = BRIEFING_ITEMS.map((item) => {
-        const audioFileName = getFileName(item.audioSrc);
+        const hasMainMedia = Boolean(item.audioSrc);
+        const audioFileName = hasMainMedia ? getFileName(item.audioSrc) : '';
         const hasSubItems = Array.isArray(item.subItems) && item.subItems.length > 0;
+        const badgeIdText = hasMainMedia ? `編號 #${item.id}` : `合集 (${item.subItems.length} 項)`;
         return `
         <article id="card-${item.id}" class="bg-white rounded-2xl shadow-sm hover:shadow-md border border-slate-200/95 overflow-hidden flex flex-col justify-between transition-all duration-200 ${hasSubItems ? 'md:col-span-2' : ''}">
           <!-- 卡片頂部標題區 -->
@@ -1289,7 +1341,7 @@
                 </span>
               </div>
               <span class="text-xs font-mono font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
-                編號 #${item.id}
+                ${badgeIdText}
               </span>
             </div>
 
@@ -1301,6 +1353,7 @@
             </p>
           </div>
 
+          ${hasMainMedia ? `
           <!-- 中段：互動語音播放器區塊 -->
           <div class="px-4 sm:px-6 py-2.5 sm:py-3">
             <div id="player-box-${item.id}" class="rounded-xl bg-slate-50 border border-slate-200/90 p-3 sm:p-4 transition-colors">
@@ -1396,6 +1449,7 @@
               </a>
             </div>
           </div>
+          ` : ''}
 
           ${renderSubItemsSection(item)}
         </article>
