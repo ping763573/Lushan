@@ -869,6 +869,13 @@
     let selectedIds = new Set(ALL_TRACKS.map((track) => track.id));
 
     /**
+     * 返回首頁頂端
+     */
+    function scrollToHome() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
      * 取得檔案名稱（去除開頭 ./）
      */
     function getFileName(path) {
@@ -1309,7 +1316,19 @@
                   <i class="fa-solid fa-check"></i>已挑選
                 </span>
               </div>
-              <span class="text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded shrink-0">#${sub.id}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded shrink-0">#${sub.id}</span>
+                <button
+                  type="button"
+                  onclick="scrollToHome()"
+                  title="返回首頁頂端"
+                  aria-label="返回首頁"
+                  class="min-h-[26px] px-2 py-0.5 rounded bg-slate-800 hover:bg-amber-600 active:bg-amber-700 text-white text-[10px] font-bold inline-flex items-center gap-1 shadow-sm transition-colors cursor-pointer shrink-0"
+                >
+                  <i class="fa-solid fa-house text-[9px] text-amber-300"></i>
+                  <span>返回首頁</span>
+                </button>
+              </div>
             </div>
 
             <!-- 子項語音播放器 -->
@@ -1430,9 +1449,21 @@
                   <i class="fa-solid fa-check"></i>已挑選
                 </span>
               </div>
-              <span class="text-xs font-mono font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
-                ${badgeIdText}
-              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-xs font-mono font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md shrink-0">
+                  ${badgeIdText}
+                </span>
+                <button
+                  type="button"
+                  onclick="scrollToHome()"
+                  title="返回首頁頂端"
+                  aria-label="返回首頁"
+                  class="min-h-[30px] px-2.5 py-1 rounded-md bg-slate-800 hover:bg-amber-600 active:bg-amber-700 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm transition-colors cursor-pointer shrink-0"
+                >
+                  <i class="fa-solid fa-house text-[11px] text-amber-300"></i>
+                  <span>返回首頁</span>
+                </button>
+              </div>
             </div>
 
             <h2 class="text-base sm:text-xl font-bold text-navy-900 leading-snug break-words">
