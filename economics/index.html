@@ -307,7 +307,7 @@
             <i class="fa-solid fa-repeat text-[10px]"></i>
             <span>全部連續導讀</span>
           </span>
-          <span class="text-xs text-slate-500">共 14 大專題（含 9 項子導讀，合計 22 份語音與 PDF）</span>
+          <span class="text-xs text-slate-500">共 14 大專題（含 10 項子導讀，合計 22 份語音與 PDF）</span>
         </div>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
           點擊下方卡片即可收聽各主題簡報語音，或一鍵下載對應的深度分析 PDF 報告。亦可點擊右上角「導讀選單」切換導讀模式。
@@ -396,7 +396,8 @@
           <div class="text-slate-600 font-mono">./008.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-yellow-300">
-          <div class="font-bold text-navy-900 mb-1 truncate">09. 巴菲特的智慧</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">09. 名人錄合輯</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 華倫・巴菲特輯</div>
           <div class="text-slate-600 font-mono">./901.m4a / .pdf</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 蒙格的智慧</div>
           <div class="text-slate-600 font-mono">./902.m4a / .pdf</div>
@@ -451,7 +452,7 @@
 
   <script>
     /**
-     * 十四大專題設定資料（嚴格對應同資料夾相對路徑，含名人錄合輯 8 個子項與金融與理財合集 1 個子項）
+     * 十四大專題設定資料（嚴格對應同資料夾相對路徑，含名人錄合輯 9 個子項與金融與理財合集 1 個子項）
      */
     const BRIEFING_ITEMS = [
       {
@@ -567,22 +568,27 @@
         pdfDownloadName: '每週展覽達人週報_008.pdf'
       },
       {
-        id: '901',
+        id: 'celebrity-collection',
         badge: '經典投資智慧',
         badgeColor: 'bg-yellow-50 text-yellow-900 border-yellow-300',
         accentColor: 'from-yellow-700 to-amber-950',
         icon: 'fa-book-open-reader',
         topicTitle: '名人錄合輯',
         summary: '收錄股神華倫・巴菲特;蒙格;彼德林區等投資大師經典投資哲學、價值評估思維與股東信核心洞見。',
-        audioTitle: '華倫・巴菲特輯語音檔 (901)',
-        audioSrc: './901.m4a',
-        pdfTitle: '華倫・巴菲特輯導讀',
-        pdfSrc: './901.pdf',
-        pdfDownloadName: '華倫・巴菲特導讀_901.pdf',
         subItems: [
           {
+            id: '901',
+            parentId: 'celebrity-collection',
+            topicTitle: '華倫・巴菲特輯語音檔',
+            audioTitle: '華倫・巴菲特輯語音檔 (901)',
+            audioSrc: './901.m4a',
+            pdfTitle: '華倫・巴菲特輯導讀',
+            pdfSrc: './901.pdf',
+            pdfDownloadName: '華倫・巴菲特導讀_901.pdf'
+          },
+          {
             id: '902',
-            parentId: '901',
+            parentId: 'celebrity-collection',
             topicTitle: '蒙格的智慧',
             audioTitle: '蒙格的智慧語音檔 (902)',
             audioSrc: './902.m4a',
@@ -592,7 +598,7 @@
           },
           {
             id: '903',
-            parentId: '901',
+            parentId: 'celebrity-collection',
             topicTitle: '彼德林區投資心法',
             audioTitle: '彼德林區投資心法語音檔 (903)',
             audioSrc: './903.m4a',
@@ -602,7 +608,7 @@
           },
           {
             id: '904',
-            parentId: '901',
+            parentId: 'celebrity-collection',
             topicTitle: '巴菲特最後一筆投資',
             audioTitle: '巴菲特最後一筆投資語音檔 (904)',
             audioSrc: './904.m4a',
@@ -612,7 +618,7 @@
           },
           {
             id: '905',
-            parentId: '901',
+            parentId: 'celebrity-collection',
             topicTitle: '科斯托蘭尼的永恆智慧',
             audioTitle: '科斯托蘭尼的永恆智慧語音檔 (905)',
             audioSrc: './905.m4a',
@@ -622,7 +628,7 @@
           },
           {
             id: '906',
-            parentId: '901',
+            parentId: 'celebrity-collection',
             topicTitle: '霍華·馬克斯跨越半世紀的實戰投資哲學',
             audioTitle: '霍華·馬克斯跨越半世紀的實戰投資哲學語音檔 (906)',
             audioSrc: './906.m4a',
@@ -632,7 +638,7 @@
           },
           {
             id: '907',
-            parentId: '901',
+            parentId: 'celebrity-collection',
             topicTitle: '巴菲特的價值建構藍圖',
             audioTitle: '巴菲特的價值建構藍圖語音檔 (907)',
             audioSrc: './907.m4a',
@@ -642,7 +648,7 @@
           },
           {
             id: '908',
-            parentId: '901',
+            parentId: 'celebrity-collection',
             topicTitle: '全方位理財的第一堂課',
             audioTitle: '全方位理財的第一堂課語音檔 (908)',
             audioSrc: './908.m4a',
@@ -652,7 +658,7 @@
           },
           {
             id: '909',
-            parentId: '901',
+            parentId: 'celebrity-collection',
             topicTitle: '蒙格的普世智慧',
             audioTitle: '蒙格的普世智慧語音檔 (909)',
             audioSrc: './909.m4a',
