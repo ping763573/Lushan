@@ -99,6 +99,29 @@
     .wave-bar:nth-child(3) { animation-delay: 0.4s; }
     .wave-bar:nth-child(4) { animation-delay: 0.15s; }
 
+
+    /* 子項導讀：可收合 + 區內捲動 */
+    .subs-details > summary { list-style: none; }
+    .subs-details > summary::-webkit-details-marker { display: none; }
+    .subs-details[open] .subs-chevron { transform: rotate(180deg); }
+    .subs-details .subs-hint-open { display: none; }
+    .subs-details[open] .subs-hint-open { display: inline; }
+    .subs-details[open] .subs-hint-closed { display: none; }
+    .subs-scroll {
+      max-height: min(26rem, 62vh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-snap-type: y proximity;
+      scroll-padding-top: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #D97706 #FEF3C7;
+    }
+    .subs-scroll::-webkit-scrollbar { width: 6px; }
+    .subs-scroll::-webkit-scrollbar-thumb { background: #D97706; border-radius: 9999px; }
+    .subs-scroll::-webkit-scrollbar-track { background: #FEF3C7; border-radius: 9999px; }
+    .sub-snap { scroll-snap-align: start; }
+
     /* 避免手機橫向溢出 */
     html, body {
       overflow-x: hidden;
@@ -207,7 +230,7 @@
               <span>全部連續導讀</span>
               <span class="mode-check hidden text-amber-600"><i class="fa-solid fa-circle-check"></i></span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 43 則語音導讀（含名人錄合輯、金融與理財合集與旅遊景點深度攻略子項）。</p>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 46 則語音導讀（含名人錄合輯、金融與理財合集、旅遊景點深度攻略與 2027 年 AI 推測的趨勢子項）。</p>
           </div>
         </button>
 
@@ -261,7 +284,7 @@
         </div>
 
         <div id="drawer-items-list" class="space-y-1.5">
-          <!-- 由 JavaScript 動態渲染 16 則主項目與子項目 -->
+          <!-- 由 JavaScript 動態渲染 17 則主項目與子項目 -->
         </div>
       </div>
     </div>
@@ -269,7 +292,7 @@
     <!-- 抽屜底部操作鍵 -->
     <div class="p-4 border-t border-slate-200 bg-slate-50 shrink-0 space-y-2">
       <div id="drawer-status-summary" class="text-xs text-slate-600 text-center font-medium">
-        目前模式：全部連續導讀（共 43 則音檔）
+        目前模式：全部連續導讀（共 46 則音檔）
       </div>
       <button
         type="button"
@@ -307,7 +330,7 @@
             <i class="fa-solid fa-repeat text-[10px]"></i>
             <span>全部連續導讀</span>
           </span>
-          <span class="text-xs text-slate-500">共 16 大專題（含 30 項子導讀，合計 43 份語音與 PDF）</span>
+          <span class="text-xs text-slate-500">共 17 大專題（含 33 項子導讀，合計 46 份語音與 PDF）</span>
         </div>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
           點擊下方卡片即可收聽各主題簡報語音，或一鍵下載對應的深度分析 PDF 報告。含子項目的合集已依序排在後方方便閱讀，亦可點擊右上角「導讀選單」切換導讀模式。
@@ -336,9 +359,9 @@
       </div>
     </section>
 
-    <!-- 十六大專題卡片網格（單一專題在前，含子項合集依序排在後方） -->
+    <!-- 十七大專題卡片網格（單一專題在前，含子項合集依序排在後方） -->
     <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-      <!-- 由 JavaScript 動態渲染 16 張完整專題卡片 -->
+      <!-- 由 JavaScript 動態渲染 17 張完整專題卡片 -->
     </section>
 
     <!-- 底部部署與檔案檢核說明（手機 2 欄、電腦 5 欄） -->
@@ -349,7 +372,7 @@
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-bold text-navy-900">同資料夾檔案對應清單</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 86 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
+              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 92 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
             </p>
           </div>
         </div>
@@ -489,6 +512,15 @@
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 滿月圓森林遊樂區旅遊指南</div>
           <div class="text-slate-600 font-mono">./211.m4a / .pdf</div>
         </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-indigo-300">
+          <div class="font-bold text-navy-900 mb-1 truncate">17. 2027年AI推測的趨勢</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 2027現實與日常推演</div>
+          <div class="text-slate-600 font-mono">./301.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 2027的藍圖 : 高效率與高焦慮並存</div>
+          <div class="text-slate-600 font-mono">./302.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 2027年人類即將進入一個全新的時代</div>
+          <div class="text-slate-600 font-mono">./303.m4a / .pdf</div>
+        </div>
       </div>
     </section>
   </main>
@@ -500,7 +532,7 @@
 
   <script>
     /**
-     * 十六大專題設定資料（嚴格對應同資料夾相對路徑）
+     * 十七大專題設定資料（嚴格對應同資料夾相對路徑）
      * 凡含子項目導讀之合集，將自動統一依序排在頁面後方顯示與播放
      */
     const RAW_BRIEFING_ITEMS = [
@@ -1018,6 +1050,47 @@
             pdfDownloadName: '滿月圓森林遊樂區旅遊指南_211.pdf'
           }
         ]
+      },
+      {
+        id: 'ai-2027-collection',
+        badge: 'AI 未來趨勢專題',
+        badgeColor: 'bg-indigo-50 text-indigo-900 border-indigo-300',
+        accentColor: 'from-indigo-800 to-slate-950',
+        icon: 'fa-robot',
+        topicTitle: '2027年AI推測的趨勢',
+        summary: '深入推演 2027 年 AI 發展對現實日常、效率焦慮與人類新時代的深層影響。',
+        subItems: [
+          {
+            id: '301',
+            parentId: 'ai-2027-collection',
+            topicTitle: '2027現實與日常推演',
+            audioTitle: '2027現實與日常推演語音檔 (301)',
+            audioSrc: './301.m4a',
+            pdfTitle: '2027現實與日常推演導讀',
+            pdfSrc: './301.pdf',
+            pdfDownloadName: '2027現實與日常推演_301.pdf'
+          },
+          {
+            id: '302',
+            parentId: 'ai-2027-collection',
+            topicTitle: '2027的藍圖 : 高效率與高焦慮並存',
+            audioTitle: '2027的藍圖 : 高效率與高焦慮並存語音檔 (302)',
+            audioSrc: './302.m4a',
+            pdfTitle: '2027的藍圖 : 高效率與高焦慮並存導讀',
+            pdfSrc: './302.pdf',
+            pdfDownloadName: '2027的藍圖_高效率與高焦慮並存_302.pdf'
+          },
+          {
+            id: '303',
+            parentId: 'ai-2027-collection',
+            topicTitle: '2027年人類即將進入一個全新的時代',
+            audioTitle: '2027年人類即將進入一個全新的時代語音檔 (303)',
+            audioSrc: './303.m4a',
+            pdfTitle: '2027年人類即將進入一個全新的時代導讀',
+            pdfSrc: './303.pdf',
+            pdfDownloadName: '2027年人類即將進入一個全新的時代_303.pdf'
+          }
+        ]
       }
     ];
 
@@ -1272,7 +1345,7 @@
     }
 
     /**
-     * 渲染漢堡菜單內的 16 則主項目與子項目
+     * 渲染漢堡菜單內的 17 則主項目與子項目
      */
     function renderDrawerItems() {
       const container = document.getElementById('drawer-items-list');
@@ -1403,9 +1476,21 @@
       renderDrawerItems();
     }
 
+    /** 展開所屬子項合集並在區內捲動到該子項 */
+    function revealSubCard(subEl) {
+      const details = subEl.closest('details.subs-details');
+      if (details && !details.open) details.open = true;
+      const box = subEl.closest('.subs-scroll');
+      if (box) {
+        const top = box.scrollTop + subEl.getBoundingClientRect().top - box.getBoundingClientRect().top - 4;
+        box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }
+
     function jumpAndPlay(id) {
       closeDrawer();
       const targetEl = document.getElementById(`sub-card-${id}`) || document.getElementById(`card-${id}`);
+      if (targetEl && targetEl.id.startsWith('sub-card-')) revealSubCard(targetEl);
       if (targetEl) {
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
@@ -1505,45 +1590,23 @@
       const subCardsHtml = item.subItems.map((sub, idx) => {
         const audioFileName = getFileName(sub.audioSrc);
         return `
-          <div id="sub-card-${sub.id}" class="rounded-xl border border-amber-200/90 bg-white p-3 sm:p-3.5 shadow-sm transition-all">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">子項 ${idx + 1}</span>
-                <h3 class="text-xs sm:text-sm font-bold text-navy-900 truncate">${sub.topicTitle}</h3>
-                <span id="selected-tag-${sub.id}" class="hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+          <div id="sub-card-${sub.id}" class="sub-snap rounded-xl border border-amber-200/90 bg-white p-2.5 shadow-sm transition-all">
+            <!-- 標題列：序號 + 標題 + 已挑選 + 音浪 -->
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">${idx + 1}</span>
+                <h3 class="text-xs sm:text-sm font-bold text-navy-900 truncate" title="${sub.topicTitle}">${sub.topicTitle}</h3>
+                <span id="selected-tag-${sub.id}" class="hidden inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
                   <i class="fa-solid fa-check"></i>已挑選
                 </span>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded shrink-0">#${sub.id}</span>
-                <button
-                  type="button"
-                  onclick="scrollToHome()"
-                  title="返回首頁頂端"
-                  aria-label="返回首頁"
-                  class="min-h-[26px] px-2 py-0.5 rounded bg-slate-800 hover:bg-amber-600 active:bg-amber-700 text-white text-[10px] font-bold inline-flex items-center gap-1 shadow-sm transition-colors cursor-pointer shrink-0"
-                >
-                  <i class="fa-solid fa-house text-[9px] text-amber-300"></i>
-                  <span>返回首頁</span>
-                </button>
-              </div>
+              <span class="text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded shrink-0" title="${sub.audioSrc}">#${sub.id}</span>
             </div>
 
-            <!-- 子項語音播放器 -->
-            <div id="player-box-${sub.id}" class="rounded-lg bg-slate-50 border border-slate-200/90 p-2.5 transition-colors">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <div class="text-[11px] text-slate-500 font-mono truncate">語音檔：${sub.audioSrc}</div>
-                <div id="wave-${sub.id}" class="hidden items-end gap-0.5 h-4 px-1.5 py-0.5 rounded bg-amber-100 shrink-0" aria-label="正在播放">
-                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
-                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
-                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
-                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
-                </div>
-              </div>
-
+            <!-- 子項語音播放器（精簡單列） -->
+            <div id="player-box-${sub.id}" class="rounded-lg bg-slate-50 border border-slate-200/90 p-2 transition-colors">
               <audio id="audio-${sub.id}" src="${sub.audioSrc}" preload="metadata"></audio>
-
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2">
                 <button
                   id="play-btn-${sub.id}"
                   type="button"
@@ -1571,6 +1634,13 @@
                     <span id="time-duration-${sub.id}">00:00</span>
                   </div>
                 </div>
+
+                <div id="wave-${sub.id}" class="hidden items-end gap-0.5 h-4 px-1.5 py-0.5 rounded bg-amber-100 shrink-0" aria-label="正在播放">
+                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
+                  <span class="wave-bar w-0.5 bg-amber-600 rounded-full"></span>
+                </div>
               </div>
 
               <div id="audio-fallback-${sub.id}" class="hidden mt-2 pt-2 border-t border-amber-200/80 text-[11px] text-amber-900 bg-amber-50/90 rounded p-2 leading-relaxed">
@@ -1579,26 +1649,26 @@
               </div>
             </div>
 
-            <!-- 子項 PDF 按鈕 -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-2.5">
+            <!-- 子項 PDF 按鈕（同列精簡） -->
+            <div class="flex items-stretch gap-1.5 mt-2">
               <a
                 href="${sub.pdfSrc}"
                 download="${sub.pdfDownloadName}"
                 onclick="handlePdfDownload(event, '${sub.pdfSrc}', '${sub.pdfTitle}')"
-                class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all text-center"
+                class="flex-1 min-w-0 min-h-[36px] px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
               >
                 <i class="fa-solid fa-file-arrow-down text-xs shrink-0"></i>
-                <span>下載｜${sub.pdfTitle}</span>
+                <span class="truncate">下載｜${sub.pdfTitle}</span>
               </a>
               <a
                 href="${sub.pdfSrc}"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="在新分頁開啟 ${sub.pdfSrc}"
-                class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1 border border-slate-200 transition-colors shrink-0"
+                class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1 border border-slate-200 transition-colors shrink-0"
               >
                 <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
-                <span>線上開啟</span>
+                <span class="hidden sm:inline">線上開啟</span>
               </a>
             </div>
           </div>
@@ -1607,24 +1677,28 @@
 
       return `
         <div class="px-4 sm:px-6 pb-4 sm:pb-6">
-          <div class="rounded-xl bg-amber-50/60 border border-amber-200/80 p-3 sm:p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 text-xs font-bold text-amber-950">
+          <details id="subs-${item.id}" class="subs-details rounded-xl bg-amber-50/60 border border-amber-200/80 overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 p-3 cursor-pointer select-none hover:bg-amber-100/60 transition-colors">
+              <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-950 min-w-0">
                 <i class="fa-solid fa-layer-group text-amber-600"></i>
-                <span>延伸閱讀・子項導讀（共 ${item.subItems.length} 項）</span>
+                <span class="truncate">延伸閱讀・子項導讀（共 ${item.subItems.length} 項）</span>
               </div>
-              <span class="text-[10px] text-amber-800/80 font-medium">可獨立播放或連續收聽</span>
-            </div>
-            <div class="space-y-2.5">
+              <span class="flex items-center gap-1.5 text-[11px] text-amber-800 font-semibold shrink-0">
+                <span class="subs-hint-closed">點此展開</span>
+                <span class="subs-hint-open">收合</span>
+                <i class="fa-solid fa-chevron-down subs-chevron text-[10px] transition-transform"></i>
+              </span>
+            </summary>
+            <div class="subs-scroll px-3 pb-3 space-y-2">
               ${subCardsHtml}
             </div>
-          </div>
+          </details>
         </div>
       `;
     }
 
     /**
-     * 渲染十六大專題卡片
+     * 渲染十七大專題卡片
      */
     function renderCards() {
       const grid = document.getElementById('cards-grid');
@@ -1919,6 +1993,7 @@
 
       if (!container || !playerBox || !playIcon || !playBtn || !wave) return;
       const isSub = container.id.startsWith('sub-card-');
+      if (isSub && isPlaying) revealSubCard(container);
 
       if (isPlaying) {
         container.classList.add('ring-2', 'ring-amber-500', 'border-amber-400');
