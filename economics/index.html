@@ -230,7 +230,7 @@
               <span>全部連續導讀</span>
               <span class="mode-check hidden text-amber-600"><i class="fa-solid fa-circle-check"></i></span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 49 則語音導讀（含名人錄合輯、金融與理財合集、旅遊景點深度攻略與 2027 年 AI 推測的趨勢子項）。</p>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">依序自動連續播放全部 52 則語音導讀（含重大時事深入探討、名人錄合輯、金融與理財合集、旅遊景點深度攻略與 2027 年 AI 推測的趨勢子項）。</p>
           </div>
         </button>
 
@@ -284,7 +284,7 @@
         </div>
 
         <div id="drawer-items-list" class="space-y-1.5">
-          <!-- 由 JavaScript 動態渲染 18 則主項目與子項目 -->
+          <!-- 由 JavaScript 動態渲染 20 則主項目與子項目 -->
         </div>
       </div>
     </div>
@@ -292,7 +292,7 @@
     <!-- 抽屜底部操作鍵 -->
     <div class="p-4 border-t border-slate-200 bg-slate-50 shrink-0 space-y-2">
       <div id="drawer-status-summary" class="text-xs text-slate-600 text-center font-medium">
-        目前模式：全部連續導讀（共 49 則音檔）
+        目前模式：全部連續導讀（共 52 則音檔）
       </div>
       <button
         type="button"
@@ -330,7 +330,7 @@
             <i class="fa-solid fa-repeat text-[10px]"></i>
             <span>全部連續導讀</span>
           </span>
-          <span class="text-xs text-slate-500">共 18 大專題（含 35 項子導讀，合計 49 份語音與 PDF）</span>
+          <span class="text-xs text-slate-500">共 20 大專題（含 37 項子導讀，合計 52 份語音與 PDF）</span>
         </div>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
           點擊下方卡片即可收聽各主題簡報語音，或一鍵下載對應的深度分析 PDF 報告。含子項目的合集已依序排在後方方便閱讀，亦可點擊右上角「導讀選單」切換導讀模式。
@@ -359,9 +359,9 @@
       </div>
     </section>
 
-    <!-- 十八大專題卡片網格（單一專題在前，含子項合集依序排在後方） -->
+    <!-- 二十大專題卡片網格（即時重大時事與財經、重大時事深入探討置頂，其餘單一專題在前、含子項合集在後） -->
     <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-      <!-- 由 JavaScript 動態渲染 18 張完整專題卡片 -->
+      <!-- 由 JavaScript 動態渲染 20 張完整專題卡片 -->
     </section>
 
     <!-- 底部部署與檔案檢核說明（手機 2 欄、電腦 5 欄） -->
@@ -372,84 +372,96 @@
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-bold text-navy-900">同資料夾檔案對應清單</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 98 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
+              請確認網頁檔案（<code class="bg-white px-1.5 py-0.5 rounded text-navy-900 font-mono text-xs">index.html</code>）與以下 104 個檔案存放於<strong>同一資料夾</strong>內，即可離線或線上正常播放與下載：
             </p>
           </div>
         </div>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 mt-3.5 text-xs">
+        <div class="bg-white/90 rounded-xl p-2.5 border border-rose-300">
+          <div class="font-bold text-navy-900 mb-1 truncate">01. 即時重大時事與財經</div>
+          <div class="text-slate-600 font-mono">./016.mp3</div>
+          <div class="text-slate-600 font-mono">./016.pdf</div>
+        </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-amber-300">
+          <div class="font-bold text-navy-900 mb-1 truncate">02. 重大時事深入探討</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 晶片出口管制法案與半導體產業因應對策01</div>
+          <div class="text-slate-600 font-mono">./401.m4a / .pdf</div>
+          <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 晶片出口管制法案與半導體產業因應對策02</div>
+          <div class="text-slate-600 font-mono">./402.m4a / .pdf</div>
+        </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">01. 台股籌碼</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">03. 台股籌碼</div>
           <div class="text-slate-600 font-mono">./001.mp3</div>
           <div class="text-slate-600 font-mono">./001.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">02. 全球衝擊新聞</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">04. 全球衝擊新聞</div>
           <div class="text-slate-600 font-mono">./002.mp3</div>
           <div class="text-slate-600 font-mono">./002.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">03. 一周重點研討</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">05. 一周重點研討</div>
           <div class="text-slate-600 font-mono">./003.mp3</div>
           <div class="text-slate-600 font-mono">./003.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">04. 美台每日財經</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">06. 美台每日財經</div>
           <div class="text-slate-600 font-mono">./004.mp3</div>
           <div class="text-slate-600 font-mono">./004.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">05. 每週新知週報</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">07. 每週新知週報</div>
           <div class="text-slate-600 font-mono">./005.mp3</div>
           <div class="text-slate-600 font-mono">./005.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">06. 健康趨勢週報</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">08. 健康趨勢週報</div>
           <div class="text-slate-600 font-mono">./006.mp3</div>
           <div class="text-slate-600 font-mono">./006.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">07. 旅遊達人週報</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">09. 旅遊達人週報</div>
           <div class="text-slate-600 font-mono">./007.mp3</div>
           <div class="text-slate-600 font-mono">./007.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">08. 展覽達人週報</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">10. 展覽達人週報</div>
           <div class="text-slate-600 font-mono">./008.mp3</div>
           <div class="text-slate-600 font-mono">./008.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">09. 每週名人講錄</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">11. 每週名人講錄</div>
           <div class="text-slate-600 font-mono">./009.mp3</div>
           <div class="text-slate-600 font-mono">./009.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">10. 本週反詐騙指南</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">12. 本週反詐騙指南</div>
           <div class="text-slate-600 font-mono">./010.mp3</div>
           <div class="text-slate-600 font-mono">./010.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">11. 本周房地產重點新聞</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">13. 本周房地產重點新聞</div>
           <div class="text-slate-600 font-mono">./012.mp3</div>
           <div class="text-slate-600 font-mono">./012.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">12. 本周保險重點新聞</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">14. 本周保險重點新聞</div>
           <div class="text-slate-600 font-mono">./013.mp3</div>
           <div class="text-slate-600 font-mono">./013.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">13. 本周網路熱門議題報告</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">15. 本周網路熱門議題報告</div>
           <div class="text-slate-600 font-mono">./014.mp3</div>
           <div class="text-slate-600 font-mono">./014.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-slate-200">
-          <div class="font-bold text-navy-900 mb-1 truncate">14. 本週未來三個月台灣新舊制分析</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">16. 本週未來三個月台灣新舊制分析</div>
           <div class="text-slate-600 font-mono">./015.mp3</div>
           <div class="text-slate-600 font-mono">./015.pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-yellow-300">
-          <div class="font-bold text-navy-900 mb-1 truncate">15. 名人錄合輯</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">17. 名人錄合輯</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 華倫・巴菲特輯</div>
           <div class="text-slate-600 font-mono">./901.m4a / .pdf</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 蒙格的智慧</div>
@@ -470,7 +482,7 @@
           <div class="text-slate-600 font-mono">./909.m4a / .pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-emerald-300">
-          <div class="font-bold text-navy-900 mb-1 truncate">16. 金融與理財合集</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">18. 金融與理財合集</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 個人理財規劃指南</div>
           <div class="text-slate-600 font-mono">./101.m4a / .pdf</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 財務與財富自由</div>
@@ -497,7 +509,7 @@
           <div class="text-slate-600 font-mono">./112.m4a / .pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-sky-300">
-          <div class="font-bold text-navy-900 mb-1 truncate">17. 旅遊景點深度攻略</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">19. 旅遊景點深度攻略</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 花東縱谷旅遊攻略</div>
           <div class="text-slate-600 font-mono">./201.m4a / .pdf</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 觀霧地區植群生態與步道</div>
@@ -522,7 +534,7 @@
           <div class="text-slate-600 font-mono">./211.m4a / .pdf</div>
         </div>
         <div class="bg-white/90 rounded-xl p-2.5 border border-indigo-300">
-          <div class="font-bold text-navy-900 mb-1 truncate">18. 2027年AI推測的趨勢</div>
+          <div class="font-bold text-navy-900 mb-1 truncate">20. 2027年AI推測的趨勢</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 2027現實與日常推演</div>
           <div class="text-slate-600 font-mono">./301.m4a / .pdf</div>
           <div class="text-amber-800 font-semibold mt-1 mb-0.5 truncate">└ 2027的藍圖 : 高效率與高焦慮並存</div>
@@ -541,10 +553,57 @@
 
   <script>
     /**
-     * 十八大專題設定資料（嚴格對應同資料夾相對路徑）
+     * 二十大專題設定資料（嚴格對應同資料夾相對路徑）
      * 凡含子項目導讀之合集，將自動統一依序排在頁面後方顯示與播放
      */
     const RAW_BRIEFING_ITEMS = [
+      {
+        id: '016',
+        pinnedTop: true,
+        badge: '即時重大焦點',
+        badgeColor: 'bg-rose-50 text-rose-800 border-rose-200',
+        accentColor: 'from-rose-800 to-red-950',
+        icon: 'fa-bolt',
+        topicTitle: '即時重大時事與財經',
+        summary: '即時追蹤最新重大時事與財經動態，快速掌握關鍵事件脈絡與市場影響重點。',
+        audioTitle: '即時重大時事與財經語音檔 (016)',
+        audioSrc: './016.mp3',
+        pdfTitle: '即時重大時事與財經導讀',
+        pdfSrc: './016.pdf',
+        pdfDownloadName: '即時重大時事與財經導讀_016.pdf'
+      },
+      {
+        id: 'major-events-deep-dive',
+        pinnedTop: true,
+        badge: '重大時事專題',
+        badgeColor: 'bg-amber-50 text-amber-900 border-amber-300',
+        accentColor: 'from-amber-700 to-navy-900',
+        icon: 'fa-magnifying-glass-chart',
+        topicTitle: '重大時事深入探討',
+        summary: '深入剖析重大國際政經與科技法案議題，整理產業衝擊評估與因應對策。',
+        subItems: [
+          {
+            id: '401',
+            parentId: 'major-events-deep-dive',
+            topicTitle: '晶片出口管制法案與半導體產業因應對策01',
+            audioTitle: '晶片出口管制法案與半導體產業因應對策01語音檔 (401)',
+            audioSrc: './401.m4a',
+            pdfTitle: '晶片出口管制法案與半導體產業因應對策01導讀',
+            pdfSrc: './401.pdf',
+            pdfDownloadName: '晶片出口管制法案與半導體產業因應對策01_401.pdf'
+          },
+          {
+            id: '402',
+            parentId: 'major-events-deep-dive',
+            topicTitle: '晶片出口管制法案與半導體產業因應對策02',
+            audioTitle: '晶片出口管制法案與半導體產業因應對策02語音檔 (402)',
+            audioSrc: './402.m4a',
+            pdfTitle: '晶片出口管制法案與半導體產業因應對策02導讀',
+            pdfSrc: './402.pdf',
+            pdfDownloadName: '晶片出口管制法案與半導體產業因應對策02_402.pdf'
+          }
+        ]
+      },
       {
         id: '001',
         badge: '台股深度追蹤',
@@ -1138,11 +1197,13 @@
     ];
 
     /**
-     * 將沒有子項目的單一導讀排在前方，有子項目的合集依序排在後方
+     * 置頂項目（「即時重大時事與財經」、「重大時事深入探討」）固定於首項與第二項；
+     * 其餘維持單一導讀排在前方，有子項目的合集依序排在後方
      */
     const BRIEFING_ITEMS = [
-      ...RAW_BRIEFING_ITEMS.filter((item) => !Array.isArray(item.subItems) || item.subItems.length === 0),
-      ...RAW_BRIEFING_ITEMS.filter((item) => Array.isArray(item.subItems) && item.subItems.length > 0)
+      ...RAW_BRIEFING_ITEMS.filter((item) => item.pinnedTop),
+      ...RAW_BRIEFING_ITEMS.filter((item) => !item.pinnedTop && (!Array.isArray(item.subItems) || item.subItems.length === 0)),
+      ...RAW_BRIEFING_ITEMS.filter((item) => !item.pinnedTop && Array.isArray(item.subItems) && item.subItems.length > 0)
     ];
 
     /**
@@ -1388,7 +1449,7 @@
     }
 
     /**
-     * 渲染漢堡菜單內的 18 則主項目與子項目
+     * 渲染漢堡菜單內的 20 則主項目與子項目
      */
     function renderDrawerItems() {
       const container = document.getElementById('drawer-items-list');
@@ -1741,7 +1802,7 @@
     }
 
     /**
-     * 渲染十八大專題卡片
+     * 渲染二十大專題卡片
      */
     function renderCards() {
       const grid = document.getElementById('cards-grid');
