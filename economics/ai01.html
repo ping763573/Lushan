@@ -1,0 +1,3721 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>1161C2085 網路文書應用與 AI 學習入門｜雜誌編輯 × 生成藝術簡報</title>
+<style>
+  :root {
+    --paper: #F3EEE4;
+    --paper2: #EAE2D3;
+    --ink: #1C1A17;
+    --ink2: #4A443B;
+    --mute: #8F877A;
+    --accent: #8C2F1B;
+    --accent-soft: rgba(140, 47, 27, 0.12);
+    --ring3: #A9A398;
+    --sand: #D9C7A7;
+    --hair: rgba(28, 26, 23, 0.20);
+    --hair-strong: rgba(28, 26, 23, 0.42);
+    --card-bg: rgba(243, 238, 228, 0.94);
+
+    --serif-en: "Playfair Display", "Instrument Serif", "Didot", "Baskerville", "Georgia", "Times New Roman", serif;
+    --serif-tc: "Noto Serif TC", "Songti TC", "PMingLiU", "MingLiU", "STSong", "Georgia", serif;
+    --sans-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+
+    --scale: 1;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Theme presets toggled via E panel */
+  html[data-theme="genart"] {
+    --paper: #F1EEE7;
+    --paper2: #E7E3DA;
+    --ink: #161514;
+    --ink2: #4E4B45;
+    --mute: #8E8A82;
+    --accent: #E5432A;
+    --accent-soft: rgba(229, 67, 42, 0.11);
+    --ring3: #A9A398;
+    --sand: #D6CFC3;
+    --hair: rgba(22, 21, 20, 0.18);
+    --hair-strong: rgba(22, 21, 20, 0.40);
+    --card-bg: rgba(241, 238, 231, 0.95);
+  }
+  html[data-theme="pine"] {
+    --paper: #F1F0EA;
+    --paper2: #E5E4DC;
+    --ink: #18201B;
+    --ink2: #445048;
+    --mute: #7E8881;
+    --accent: #1F5B4A;
+    --accent-soft: rgba(31, 91, 74, 0.12);
+    --ring3: #9BA59E;
+    --sand: #C9D1C5;
+    --hair: rgba(24, 32, 27, 0.18);
+    --hair-strong: rgba(24, 32, 27, 0.40);
+    --card-bg: rgba(241, 240, 234, 0.95);
+  }
+  html[data-theme="indigo"] {
+    --paper: #F2F3F0;
+    --paper2: #E4E8EC;
+    --ink: #141B24;
+    --ink2: #414E5C;
+    --mute: #7D8996;
+    --accent: #1D4B7A;
+    --accent-soft: rgba(29, 75, 122, 0.11);
+    --ring3: #9AA5B1;
+    --sand: #C8D2DC;
+    --hair: rgba(20, 27, 36, 0.18);
+    --hair-strong: rgba(20, 27, 36, 0.40);
+    --card-bg: rgba(242, 243, 240, 0.95);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1B1916;
+    color: var(--ink);
+    font-family: var(--sans-tc);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Subtle archival paper grain texture (pure inline SVG data URI, offline safe) */
+  .grain-overlay {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    opacity: 0.045;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* ---------- DESKTOP STAGE (1920x1080 scaled proportionally) ---------- */
+  #viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #23201C;
+  }
+
+  #stage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1920px;
+    height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--scale));
+    transform-origin: center center;
+    background: var(--paper);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+  }
+
+  /* Slide base */
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 96px 112px 92px 112px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.85s var(--ease), visibility 0.85s;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide.paper2 { background: var(--paper2); }
+  .slide.back {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  /* Canvas layer behind slide content */
+  .scene-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .slide.active .content-layer {
+    position: relative;
+    z-index: 3;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .content-layer {
+    position: relative;
+    z-index: 3;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* Fixed Editorial Chrome / HUD inside stage */
+  .hud-top, .hud-bottom {
+    position: absolute;
+    left: 112px;
+    right: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+    pointer-events: none;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mute);
+    transition: color 0.5s ease;
+  }
+  .hud-top {
+    top: 34px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .hud-bottom {
+    bottom: 28px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hair);
+  }
+  .hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .hud-brand .tc {
+    font-family: var(--serif-tc);
+    font-size: 16px;
+    letter-spacing: 0.22em;
+  }
+  .hud-brand .sep {
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .hud-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .hud-page-num {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  #stage.on-dark .hud-top,
+  #stage.on-dark .hud-bottom {
+    color: rgba(243, 238, 228, 0.6);
+    border-color: rgba(243, 238, 228, 0.2);
+  }
+  #stage.on-dark .hud-brand,
+  #stage.on-dark .hud-page-num {
+    color: var(--paper);
+  }
+
+  /* Bottom stage hairline progress bar */
+  .progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: rgba(28, 26, 23, 0.08);
+    z-index: 15;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 8.33%;
+    background: var(--accent);
+    transition: width 0.55s var(--ease);
+  }
+
+  /* Editorial Elements */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .kicker::before {
+    content: "";
+    display: inline-block;
+    width: 34px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .en-display {
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 0.96;
+  }
+  .cn-title {
+    font-family: var(--serif-tc);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.18;
+    margin: 0;
+  }
+  .dr {
+    height: 5px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    width: 100%;
+  }
+  .dr-accent {
+    border-top-color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .hair-top { border-top: 1px solid var(--hair); }
+  .hair-bottom { border-bottom: 1px solid var(--hair); }
+  .body-text {
+    font-family: var(--sans-tc);
+    font-size: 21px;
+    line-height: 1.88;
+    color: var(--ink2);
+    text-align: justify;
+    margin: 0;
+  }
+  .dc::first-letter {
+    float: left;
+    font-family: var(--serif-tc);
+    font-size: 84px;
+    font-weight: 900;
+    line-height: 0.92;
+    padding: 4px 14px 2px 0;
+    color: var(--accent);
+  }
+  .fig-cap {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--mute);
+    line-height: 1.6;
+  }
+  .fig-cap b {
+    font-family: var(--serif-en);
+    font-style: italic;
+    color: var(--ink);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    margin-right: 6px;
+  }
+
+  /* Entrance animations */
+  .a {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.72s var(--ease), transform 0.72s var(--ease);
+    transition-delay: var(--d, 0s);
+  }
+  .slide.active .a {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .a, .slide, .progress-fill { transition: none !important; animation: none !important; }
+    .a { opacity: 1 !important; transform: none !important; }
+  }
+
+  /* ---------- SLIDE SPECIFIC LAYOUTS ---------- */
+  /* P01 Cover */
+  .cover-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 56px;
+    height: 100%;
+    align-items: center;
+    padding-top: 12px;
+  }
+  .cover-left {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 34px;
+    min-width: 0;
+  }
+  .masthead-vert {
+    position: absolute;
+    top: 26px;
+    left: 0;
+    writing-mode: vertical-rl;
+    font-family: var(--serif-tc);
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: 0.28em;
+    color: var(--ink);
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+    line-height: 1.05;
+  }
+  .cover-en-badge {
+    position: absolute;
+    top: 30px;
+    left: 108px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .cover-canvas-caption {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--mute);
+    border-top: 1px solid var(--hair);
+    padding-top: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .cover-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding-left: 24px;
+    border-left: 1px solid var(--hair);
+  }
+  .cover-masthead {
+    font-family: var(--serif-en);
+    font-size: 98px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+    line-height: 0.92;
+    margin: 0 0 18px 0;
+  }
+  .cover-title {
+    font-family: var(--serif-tc);
+    font-size: 68px;
+    font-weight: 900;
+    line-height: 1.22;
+    margin: 0 0 18px 0;
+    color: var(--ink);
+  }
+  .cover-sub {
+    font-family: var(--sans-tc);
+    font-size: 22px;
+    color: var(--ink2);
+    letter-spacing: 0.06em;
+    margin: 0 0 34px 0;
+  }
+  .cover-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--hair);
+  }
+  .cover-meta-cell {
+    padding: 18px 16px 18px 0;
+    border-bottom: 1px solid var(--hair);
+    min-width: 0;
+  }
+  .cover-meta-cell:nth-child(even) {
+    padding-left: 22px;
+    padding-right: 0;
+    border-left: 1px solid var(--hair);
+  }
+  .cover-meta-cell:nth-child(n+3) { border-bottom: none; }
+  .meta-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    color: var(--mute);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .meta-val {
+    font-family: var(--serif-tc);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .cover-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    margin-top: 26px;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    color: var(--ink2);
+  }
+  .cover-highlights span::before {
+    content: "— ";
+    color: var(--accent);
+  }
+
+  /* P02 Letter / Philosophy */
+  .letter-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 72px;
+    height: 100%;
+    align-items: center;
+  }
+  .letter-quote {
+    margin: 28px 0 30px 0;
+    padding: 20px 0 20px 26px;
+    border-left: 3px solid var(--accent);
+    font-family: var(--serif-tc);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .letter-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    background: var(--card-bg);
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--hair);
+    padding: 36px 28px;
+  }
+  .sig-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+    font-family: var(--serif-tc);
+  }
+
+  /* P03 Contents */
+  .contents-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 80px;
+    height: 100%;
+    align-items: center;
+  }
+  .kpi-stack {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 42px;
+    border-top: 2px solid var(--ink);
+    padding-top: 24px;
+  }
+  .kpi-big {
+    font-family: var(--serif-en);
+    font-size: 56px;
+    font-weight: 400;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .kpi-cap {
+    font-size: 15px;
+    color: var(--ink2);
+    margin-top: 8px;
+    font-family: var(--sans-tc);
+  }
+  .toc-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 2px solid var(--ink);
+  }
+  .toc-item {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 20px;
+    padding: 24px 10px;
+    border-bottom: 1px solid var(--hair);
+    cursor: pointer;
+    transition: background 0.25s ease, padding-left 0.25s ease;
+  }
+  .toc-item:hover {
+    background: var(--accent-soft);
+    padding-left: 20px;
+  }
+  .toc-num {
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-size: 36px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .toc-name {
+    font-family: var(--serif-tc);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .toc-desc {
+    display: block;
+    font-family: var(--sans-tc);
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink2);
+    margin-top: 4px;
+  }
+  .toc-pg {
+    font-family: var(--mono);
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    color: var(--mute);
+  }
+
+  /* P04 Quad */
+  .quad-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--hair);
+    gap: 24px;
+  }
+  .quad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+    flex: 1;
+    min-height: 0;
+  }
+  .quad-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--hair-strong);
+    background: var(--paper);
+    cursor: pointer;
+    min-width: 0;
+    transition: border-color 0.25s ease;
+  }
+  .quad-card:hover { border-color: var(--accent); }
+  .quad-art {
+    position: relative;
+    height: 360px;
+    border-bottom: 1px solid var(--hair);
+    background: var(--paper2);
+    overflow: hidden;
+  }
+  .quad-art canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .quad-badge {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--ink);
+    background: var(--card-bg);
+    padding: 3px 8px;
+    border: 1px solid var(--hair);
+  }
+  .quad-body {
+    padding: 22px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+    min-width: 0;
+  }
+  .quad-word-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .quad-word {
+    font-family: var(--serif-tc);
+    font-size: 62px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .quad-en {
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-size: 28px;
+    color: var(--accent);
+  }
+  .quad-text {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--ink2);
+    margin: 0;
+  }
+  .quad-count {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hair);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .quad-count strong {
+    font-family: var(--serif-en);
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  /* P05 / P06 / P07 Pillar Feature Slides */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 72px;
+    height: 100%;
+    align-items: center;
+  }
+  .pillar-panel {
+    background: var(--card-bg);
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--hair);
+    padding: 36px 38px;
+    min-width: 0;
+  }
+  .giant-glyph {
+    font-family: var(--serif-tc);
+    font-size: 158px;
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--ink);
+    margin: 8px 0 12px 0;
+  }
+  .giant-glyph.accent { color: var(--accent); }
+  .item-catalog {
+    border-top: 2px solid var(--ink);
+    background: var(--card-bg);
+    padding: 12px 34px 16px;
+    min-width: 0;
+  }
+  .cat-row {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 18px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--hair);
+    align-items: start;
+  }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-idx {
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .cat-title {
+    font-family: var(--serif-tc);
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 8px 0;
+  }
+  .cat-desc {
+    font-size: 19px;
+    line-height: 1.72;
+    color: var(--ink2);
+    margin: 0;
+  }
+  .cat-tags {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag-pill {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border: 1px solid var(--hair-strong);
+    color: var(--ink);
+    background: rgba(255,255,255,0.45);
+  }
+
+  /* P08 Floating Card on Full-Bleed Contour */
+  .contour-card {
+    max-width: 900px;
+    background: var(--card-bg);
+    border: 1px solid var(--ink);
+    padding: 46px 52px;
+    margin: auto 0;
+    min-width: 0;
+  }
+  .method-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 32px;
+    margin: 26px 0 28px;
+    border-top: 1px solid var(--hair);
+    padding-top: 24px;
+  }
+  .step-box {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--accent);
+    min-width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-label {
+    font-family: var(--serif-tc);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .step-sub {
+    font-size: 15px;
+    color: var(--ink2);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .note-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    border-top: 2px solid var(--ink);
+    padding-top: 18px;
+    font-size: 18px;
+    color: var(--ink2);
+  }
+  .note-strip strong { color: var(--ink); }
+
+  /* P09 Roster & Instructor */
+  .roster-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: 60px;
+    height: 100%;
+    align-items: center;
+  }
+  .instructor-card {
+    background: var(--card-bg);
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--hair);
+    padding: 34px 36px;
+    min-width: 0;
+  }
+  .inst-name {
+    font-family: var(--serif-tc);
+    font-size: 52px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 6px 0 4px;
+    line-height: 1.1;
+  }
+  .inst-id {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.16em;
+    margin-bottom: 20px;
+  }
+  .inst-list {
+    margin: 10px 0 18px;
+    padding-left: 22px;
+    font-size: 19px;
+    line-height: 1.72;
+    color: var(--ink2);
+  }
+  .inst-subhead {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--ink);
+    border-bottom: 1px solid var(--hair);
+    padding-bottom: 6px;
+    margin-top: 18px;
+  }
+  .tool-roster {
+    background: var(--card-bg);
+    border-top: 2px solid var(--ink);
+    padding: 28px 32px 24px;
+    min-width: 0;
+  }
+  .roster-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 22px;
+    margin-top: 16px;
+  }
+  .roster-chip {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--hair);
+    min-width: 0;
+  }
+  .roster-code {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    min-width: 42px;
+  }
+  .roster-name {
+    font-size: 17px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* P10 Data: Phyllo + 10x10 Dot Matrix */
+  .data-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 54px;
+    height: 100%;
+    align-items: center;
+  }
+  .phyllo-wrap {
+    position: relative;
+    height: 620px;
+    border: 1px solid var(--hair);
+    background: var(--card-bg);
+    overflow: hidden;
+  }
+  .phyllo-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .phyllo-overlay-note {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--ink2);
+    background: var(--card-bg);
+    border: 1px solid var(--hair);
+    padding: 5px 10px;
+  }
+  .data-right {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    min-width: 0;
+  }
+  .kpi-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--hair);
+  }
+  .kpi-box {
+    padding: 20px 18px 20px 0;
+    border-bottom: 1px solid var(--hair);
+    min-width: 0;
+  }
+  .kpi-box:nth-child(even) {
+    padding-left: 24px;
+    padding-right: 0;
+    border-left: 1px solid var(--hair);
+  }
+  .kpi-box:nth-child(n+3) { border-bottom: none; }
+  .kpi-val {
+    font-family: var(--serif-en);
+    font-size: 74px;
+    line-height: 0.95;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .kpi-val.accent { color: var(--accent); }
+  .kpi-unit {
+    font-family: var(--serif-tc);
+    font-size: 20px;
+    color: var(--mute);
+    margin-left: 6px;
+  }
+  .kpi-label {
+    font-size: 17px;
+    color: var(--ink2);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+  .dot-matrix-box {
+    display: flex;
+    gap: 26px;
+    align-items: center;
+    padding: 18px 20px;
+    border: 1px solid var(--hair);
+    background: var(--card-bg);
+  }
+  .dot-grid-10 {
+    display: grid;
+    grid-template-columns: repeat(10, 14px);
+    grid-auto-rows: 14px;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .dot-cell {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ring3);
+  }
+  .dot-cell.paid { background: var(--accent); }
+  .dot-cell.pending { background: var(--ink); }
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 16px;
+    color: var(--ink2);
+    min-width: 0;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .swatch.paid { background: var(--accent); }
+  .swatch.pending { background: var(--ink); }
+  .swatch.open { background: var(--ring3); }
+
+  /* P11 Info & Fees */
+  .info-hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+    gap: 32px;
+  }
+  .big-date {
+    font-family: var(--serif-en);
+    font-size: 86px;
+    line-height: 0.9;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .big-date span {
+    color: var(--accent);
+  }
+  .info-cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--hair);
+    padding: 26px 26px 28px;
+  }
+  .info-col {
+    border-right: 1px solid var(--hair);
+    padding-right: 22px;
+    min-width: 0;
+  }
+  .info-col:last-child { border-right: none; padding-right: 0; }
+  .info-col h3 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 0 0 14px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .info-col p, .info-col li {
+    font-size: 17.5px;
+    line-height: 1.7;
+    color: var(--ink2);
+    margin: 0 0 10px 0;
+  }
+  .info-col ul { padding-left: 18px; margin: 0; }
+  .info-col strong { color: var(--ink); }
+  .yt-link {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 13px;
+    word-break: break-all;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .fee-bar-wrap {
+    margin-top: 22px;
+    background: var(--card-bg);
+    border: 1px solid var(--hair);
+    padding: 18px 24px;
+  }
+  .fee-bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .fee-bar {
+    display: flex;
+    width: 100%;
+    height: 18px;
+    gap: 3px;
+  }
+  .fee-seg-credit { flex: 2000; background: var(--accent); }
+  .fee-seg-reg { flex: 200; background: var(--ink); }
+  .fee-seg-ins { flex: 200; background: var(--ink2); }
+  .fee-seg-ac { flex: 160; background: var(--ring3); }
+  .fee-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 26px;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink2);
+  }
+
+  /* P12 Dark Back Cover */
+  .back-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+    height: 100%;
+    align-items: center;
+  }
+  .back-left {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 28px;
+    min-width: 0;
+  }
+  .back-right {
+    border-left: 1px solid rgba(243, 238, 228, 0.24);
+    padding-left: 52px;
+    min-width: 0;
+  }
+  .back-en {
+    font-family: var(--serif-en);
+    font-style: italic;
+    font-size: 86px;
+    color: var(--sand);
+    line-height: 0.96;
+    margin: 0 0 18px 0;
+  }
+  .back-title {
+    font-family: var(--serif-tc);
+    font-size: 54px;
+    font-weight: 700;
+    color: var(--paper);
+    margin: 0 0 16px 0;
+  }
+  .back-note {
+    font-size: 20px;
+    line-height: 1.8;
+    color: rgba(243, 238, 228, 0.8);
+    margin: 0 0 28px 0;
+  }
+  .back-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid rgba(243, 238, 228, 0.35);
+    gap: 0 26px;
+  }
+  .back-meta-item {
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(243, 238, 228, 0.16);
+    min-width: 0;
+  }
+  .back-meta-item .k {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.2em;
+    color: var(--sand);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .back-meta-item .v {
+    font-size: 18px;
+    color: var(--paper);
+    word-break: break-word;
+  }
+  .back-meta-item a { color: var(--sand); text-decoration: underline; }
+  .seed-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 7px 14px;
+    border: 1px solid rgba(217, 199, 167, 0.45);
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    color: var(--sand);
+  }
+
+  /* ---------- FLOATING DESKTOP TOOLBAR ---------- */
+  #dock {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(24, 22, 19, 0.86);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(243, 238, 228, 0.18);
+    color: #F3EEE4;
+    z-index: 90;
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.36;
+    transition: opacity 0.25s ease;
+  }
+  #dock:hover, #dock:focus-within, #dock.pinned { opacity: 0.98; }
+  .dk-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #F3EEE4;
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 9px;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .dk-btn:hover, .dk-btn.on {
+    background: var(--accent);
+    border-color: rgba(255,255,255,0.2);
+  }
+  .dk-sep {
+    width: 1px;
+    height: 16px;
+    background: rgba(243, 238, 228, 0.22);
+    margin: 0 2px;
+  }
+  .dk-pg {
+    padding: 0 6px;
+    letter-spacing: 0.12em;
+    color: #D9C7A7;
+  }
+
+  /* Mobile Chrome (hidden on desktop) */
+  #mob-top, #mob-bottom { display: none; }
+
+  /* ---------- OVERLAYS: LASER, DRAW, BLACKOUT, TOAST ---------- */
+  #draw-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 75;
+    pointer-events: none;
+    cursor: crosshair;
+  }
+  #draw-canvas.drawing { pointer-events: auto; }
+  #draw-bar {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 95;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: rgba(24,22,19,0.92);
+    color: #F3EEE4;
+    border: 1px solid rgba(243,238,228,0.25);
+    padding: 6px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  #draw-bar.show { display: flex; }
+
+  #laser {
+    position: fixed;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #FF3B24;
+    box-shadow: 0 0 0 4px rgba(255,59,36,0.28), 0 0 18px 4px rgba(255,59,36,0.7);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 96;
+    display: none;
+  }
+  #curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 26px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.16em;
+  }
+  #curtain.black { display: flex; background: #000; color: rgba(255,255,255,0.45); }
+  #curtain.white { display: flex; background: #FFF; color: rgba(0,0,0,0.45); }
+
+  #toast {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(24,22,19,0.92);
+    color: #F3EEE4;
+    border: 1px solid rgba(217,199,167,0.45);
+    padding: 8px 18px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    z-index: 120;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  #toast.show { opacity: 1; }
+
+  /* ---------- MODALS: OVERVIEW, EDIT, HELP, NOTES DRAWER, REMOTE ---------- */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 16, 14, 0.88);
+    backdrop-filter: blur(8px);
+    z-index: 110;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    max-width: 1120px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 32px 34px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 22px;
+    gap: 16px;
+  }
+  .modal-head h2 {
+    margin: 0;
+    font-family: var(--serif-tc);
+    font-size: 26px;
+    letter-spacing: 0.04em;
+  }
+  .close-btn {
+    background: transparent;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    padding: 5px 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .close-btn:hover { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+
+  .ov-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .ov-tile {
+    border: 1px solid var(--hair-strong);
+    background: var(--paper2);
+    padding: 16px;
+    cursor: pointer;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .ov-tile:hover, .ov-tile.current {
+    border-color: var(--accent);
+    background: var(--paper);
+  }
+  .ov-tile.current { box-shadow: inset 0 0 0 2px var(--accent); }
+  .ov-tile.dark { background: var(--ink); color: var(--paper); }
+  .ov-pg { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.14em; }
+  .ov-tile.dark .ov-pg { color: var(--sand); }
+  .ov-t { font-family: var(--serif-tc); font-size: 17px; font-weight: 700; margin: 8px 0 4px; }
+  .ov-alg { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+
+  .edit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0 20px;
+  }
+  .theme-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--hair-strong);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 15px;
+    font-family: var(--sans-tc);
+  }
+  .theme-chip.active { border: 2px solid var(--accent); }
+  .theme-dot { width: 14px; height: 14px; border-radius: 50%; }
+
+  .kbd-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 28px;
+    font-size: 16px;
+  }
+  .kbd-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--hair);
+    padding: 10px 0;
+    gap: 12px;
+  }
+  kbd {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 3px 8px;
+    border: 1px solid var(--hair-strong);
+    background: var(--paper2);
+    color: var(--ink);
+  }
+
+  /* In-page notes drawer fallback */
+  #notes-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 44vh;
+    background: rgba(24, 22, 19, 0.96);
+    color: #F3EEE4;
+    border-top: 2px solid var(--accent);
+    z-index: 105;
+    padding: 18px 26px 24px;
+    transform: translateY(105%);
+    transition: transform 0.3s var(--ease);
+    overflow-y: auto;
+  }
+  #notes-drawer.open { transform: translateY(0); }
+  .notes-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .notes-body {
+    font-size: 17px;
+    line-height: 1.78;
+    color: rgba(243,238,228,0.92);
+    max-width: 980px;
+    white-space: pre-wrap;
+  }
+
+  /* Mobile Hamburger Drawer */
+  #mob-menu {
+    position: fixed;
+    inset: 0;
+    background: rgba(18,16,14,0.65);
+    z-index: 115;
+    display: none;
+    justify-content: flex-end;
+  }
+  #mob-menu.open { display: flex; }
+  .mob-drawer {
+    width: min(86vw, 340px);
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-y: auto;
+    padding: 20px;
+    border-left: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mob-slide-link {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--hair);
+    font-size: 15px;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    width: 100%;
+  }
+  .mob-slide-link.current { color: var(--accent); font-weight: 700; }
+
+  /* ---------- MOBILE RESPONSIVE (<= 768px) ---------- */
+  @media (max-width: 768px) {
+    #viewport { background: var(--paper); height: 100dvh; }
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      transform: none !important;
+      box-shadow: none;
+    }
+    .hud-top, .hud-bottom, #dock { display: none !important; }
+    .progress-track { display: none; }
+
+    #mob-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 60;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+    #mob-top.on-dark {
+      background: rgba(28, 26, 23, 0.96);
+      color: var(--paper);
+      border-bottom-color: rgba(243, 238, 228, 0.2);
+    }
+    .mob-menu-btn {
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      font-size: 16px;
+      padding: 4px 10px;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+    #mob-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: var(--card-bg);
+      border-top: 1px solid var(--hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      z-index: 60;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    #mob-bottom.on-dark {
+      background: rgba(28, 26, 23, 0.97);
+      color: var(--paper);
+      border-top-color: rgba(243, 238, 228, 0.2);
+    }
+    .mob-nav-btn {
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 7px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mob-prog {
+      flex: 1;
+      height: 4px;
+      background: rgba(128,120,108,0.28);
+      overflow: hidden;
+    }
+    .mob-prog > div {
+      height: 100%;
+      background: var(--accent);
+      width: 8.33%;
+      transition: width 0.4s ease;
+    }
+
+    .slide {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 68px 18px 82px 18px;
+    }
+    .slide .content-layer {
+      height: auto;
+      min-height: calc(100dvh - 150px);
+    }
+    .scene-canvas { opacity: 0.28; }
+    .slide[data-page="1"] .scene-canvas,
+    .slide[data-page="12"] .scene-canvas {
+      position: relative;
+      height: 220px;
+      min-height: 220px;
+      flex-shrink: 0;
+      width: 100%;
+      opacity: 1;
+      order: -1;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .slide[data-page="12"] .scene-canvas { border-bottom-color: rgba(243,238,228,0.2); }
+
+    .cover-grid, .letter-grid, .contents-grid, .pillar-grid,
+    .roster-grid, .data-grid, .back-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      height: auto;
+      padding-top: 0;
+    }
+    .cover-left { display: none; }
+    .cover-right {
+      padding-left: 0;
+      border-left: none;
+    }
+    .cover-masthead { font-size: 48px; margin-bottom: 10px; }
+    .cover-title { font-size: 34px; margin-bottom: 12px; }
+    .cover-sub { font-size: 16px; margin-bottom: 18px; }
+    .meta-val { font-size: 18px; }
+    .cover-highlights { font-size: 12px; gap: 8px 16px; margin-top: 16px; }
+
+    .cn-title { font-size: 28px !important; line-height: 1.3 !important; }
+    .kicker { font-size: 12px; letter-spacing: 0.16em; margin-bottom: 10px; }
+    .body-text { font-size: 16px; line-height: 1.75; }
+    .letter-cols { grid-template-columns: 1fr; gap: 16px; padding: 20px 16px; }
+    .letter-quote { font-size: 20px; margin: 16px 0; padding: 12px 0 12px 16px; }
+    .dc::first-letter { font-size: 54px; padding-right: 10px; }
+
+    .kpi-stack { margin-top: 20px; padding-top: 14px; gap: 10px; }
+    .kpi-big { font-size: 34px; }
+    .kpi-cap { font-size: 12px; }
+    .toc-item { grid-template-columns: 42px minmax(0,1fr) auto; padding: 14px 4px; gap: 10px; }
+    .toc-num { font-size: 24px; }
+    .toc-name { font-size: 19px; }
+    .toc-desc { font-size: 13px; }
+
+    .quad-header { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
+    .quad-grid { grid-template-columns: 1fr; gap: 16px; }
+    .quad-art { height: 150px; }
+    .quad-word { font-size: 40px; }
+    .quad-en { font-size: 22px; }
+
+    .pillar-panel, .item-catalog, .contour-card, .instructor-card, .tool-roster {
+      padding: 20px 18px;
+    }
+    .giant-glyph { font-size: 80px; }
+    .cat-row { grid-template-columns: 36px minmax(0,1fr); padding: 14px 0; gap: 10px; }
+    .cat-title { font-size: 20px; }
+    .cat-desc { font-size: 15px; }
+    .method-steps, .note-strip { grid-template-columns: 1fr; gap: 14px; }
+    .step-label { font-size: 19px; }
+
+    .inst-name { font-size: 34px; }
+    .inst-list { font-size: 15px; }
+    .roster-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+    .roster-name { font-size: 14px; }
+
+    .phyllo-wrap { height: 280px; }
+    .kpi-val { font-size: 44px; }
+    .kpi-label { font-size: 13px; }
+    .dot-matrix-box { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .dot-grid-10 { grid-template-columns: repeat(10, 16px); grid-auto-rows: 16px; gap: 6px; }
+    .dot-cell { width: 16px; height: 16px; }
+
+    .info-hero-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .big-date { font-size: 44px; }
+    .info-cols { grid-template-columns: 1fr; gap: 18px; padding: 18px 16px; }
+    .info-col { border-right: none; border-bottom: 1px solid var(--hair); padding-right: 0; padding-bottom: 14px; }
+    .info-col:last-child { border-bottom: none; padding-bottom: 0; }
+    .fee-legend { font-size: 12px; gap: 8px 14px; }
+
+    .back-left { display: none; }
+    .back-right { border-left: none; padding-left: 0; }
+    .back-en { font-size: 44px; }
+    .back-title { font-size: 30px; }
+    .back-meta-grid { grid-template-columns: 1fr; }
+    .back-meta-item .v { font-size: 15px; }
+
+    .ov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kbd-grid { grid-template-columns: 1fr; }
+    #notes-drawer { max-height: 55vh; padding: 16px; }
+  }
+
+  /* ---------- PRINT / EXPORT PDF ---------- */
+  @media print {
+    @page { size: 1920px 1080px landscape; margin: 0; }
+    html, body {
+      width: 1920px !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #FFF !important;
+    }
+    #viewport {
+      width: 1920px !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+    #stage {
+      position: static !important;
+      transform: none !important;
+      width: 1920px !important;
+      height: auto !important;
+      box-shadow: none !important;
+    }
+    .slide {
+      position: relative !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      page-break-after: always !important;
+      break-after: page !important;
+      width: 1920px !important;
+      height: 1080px !important;
+      display: flex !important;
+    }
+    .slide:last-of-type { page-break-after: auto !important; }
+    .a { opacity: 1 !important; transform: none !important; }
+    #dock, #mob-top, #mob-bottom, .modal, #notes-drawer, #draw-bar, #laser, #curtain, #toast, .hud-top, .hud-bottom, .progress-track {
+      display: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div id="stage">
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- Fixed Editorial HUD (Desktop) -->
+    <div class="hud-top">
+      <div class="hud-brand">
+        <span class="tc">新明講堂</span>
+        <span class="sep">／</span>
+        <span>COURSE MONOGRAPH · SPRING 2027</span>
+      </div>
+      <div class="hud-meta">
+        <span>1161C2085</span>
+        <span>·</span>
+        <span>網路文書應用與 AI 學習入門</span>
+        <span>·</span>
+        <span class="hud-page-num" id="hud-pg">01 / 12</span>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 01 · COVER (Assemble) ================= -->
+    <section class="slide active" data-page="1" data-title="封面｜網路文書應用與 AI 學習入門" data-alg="Assemble · 粒子聚字">
+      <canvas class="scene-canvas" id="cv-1"></canvas>
+      <div class="content-layer">
+        <div class="cover-grid">
+          <div class="cover-left">
+            <div class="masthead-vert a" style="--d:0.05s">新明講堂</div>
+            <div class="cover-en-badge a" style="--d:0.12s">ISSUE 116-S · 1161C2085<br>COMMUNITY COLLEGE</div>
+            <div class="cover-canvas-caption a" style="--d:0.35s">
+              <span>FIG. 00 — ASSEMBLE「雲智」</span>
+              <span>滑鼠移動可擾動粒子</span>
+            </div>
+          </div>
+          <div class="cover-right">
+            <div class="kicker a" style="--d:0.08s">00 · 116-春季班 課程專刊</div>
+            <h2 class="cover-masthead a" style="--d:0.16s">Cloud &amp; AI</h2>
+            <h1 class="cover-title a" style="--d:0.24s">網路文書應用與<br>AI 學習入門</h1>
+            <p class="cover-sub a" style="--d:0.32s">結合 Google 雲端協作與生成式 AI 的日常實作課</p>
+            <div class="cover-meta-grid a" style="--d:0.40s">
+              <div class="cover-meta-cell">
+                <div class="meta-label">開課日期 · 週數</div>
+                <div class="meta-val">2027-03-02（共 18 週）</div>
+              </div>
+              <div class="cover-meta-cell">
+                <div class="meta-label">上課時間</div>
+                <div class="meta-val">每週二 19:00–21:00</div>
+              </div>
+              <div class="cover-meta-cell">
+                <div class="meta-label">上課地點</div>
+                <div class="meta-val">新明國中 3F 電腦教室</div>
+              </div>
+              <div class="cover-meta-cell">
+                <div class="meta-label">授課講師</div>
+                <div class="meta-val">姚志成 講師（12250）</div>
+              </div>
+            </div>
+            <div class="cover-highlights a" style="--d:0.48s">
+              <span>Google 雲端協作</span>
+              <span>Google AI Studio / ChatGPT / Gemini</span>
+              <span>零評量個別指導</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 02 · LETTER / PHILOSOPHY (Flow) ================= -->
+    <section class="slide paper2" data-page="2" data-title="課程理念｜從日常出發" data-alg="Flow · 向量流場">
+      <canvas class="scene-canvas" id="cv-2"></canvas>
+      <div class="content-layer">
+        <div class="letter-grid">
+          <div>
+            <div class="kicker a" style="--d:0.05s">01 · 課程理念 PHILOSOPHY</div>
+            <h2 class="cn-title a" style="--d:0.14s; font-size:62px;">從日常出發，<br>讓雲端與 AI<br>走進生活</h2>
+            <div class="letter-quote a" style="--d:0.24s">
+              「以貼切、寫實及動人的日常實例，把雲端服務與 AI 工具變成你我都能上手的創意助手。」
+            </div>
+            <div class="fig-cap a" style="--d:0.34s">
+              <b>Fig. 01</b> 課程定位於社區大學資訊入門，適合任何對課程有興趣的學員，採按部就班個別指導，不設考試評量。
+            </div>
+          </div>
+          <div>
+            <div class="letter-cols a" style="--d:0.22s">
+              <p class="body-text dc">希望透過社區課程，以貼切、寫實及動人的實例範例，帶領學員運用 Google 雲端服務的豐富功能。課程將分別介紹 Google AI Studio、ChatGPT 與 Gemini 服務的 AI 功能，實際建立電子書、音樂、動畫、故事讀本、簡報影片與短影音。</p>
+              <p class="body-text">同時整合日常必備的數位工具：從 Gmail 郵件管理、雲端硬碟、雲端辦公室應用，到相簿管理、日曆管理、翻譯、電子地圖與協作平台功能。以電腦初學者角度規劃，讓多人共同協作發揮創意，提升生活與工作效率。</p>
+            </div>
+            <div class="sig-row a" style="--d:0.38s">
+              <span style="font-size:18px; color:var(--mute);">卷首語 · 1161C2085 課程理念與目標摘錄</span>
+              <span style="font-size:24px; font-weight:700; color:var(--ink);">姚志成 <span style="font-family:var(--mono); font-size:13px; color:var(--accent); font-weight:400;">講師 12250</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 03 · CONTENTS ================= -->
+    <section class="slide" data-page="3" data-title="目錄｜本學期學習圖譜" data-alg="Grid · 編輯目錄">
+      <canvas class="scene-canvas" id="cv-3"></canvas>
+      <div class="content-layer">
+        <div class="contents-grid">
+          <div>
+            <div class="kicker a" style="--d:0.05s">01B · 目錄 CONTENTS</div>
+            <h2 class="cn-title a" style="--d:0.14s; font-size:74px;">本學期<br>學習圖譜</h2>
+            <p class="body-text a" style="--d:0.22s; margin-top:20px;">點擊右側任一章節即可直接跳轉。從觀念建立、工具實作到課務資訊，完整呈現 116-春季班 18 週學習全貌。</p>
+            <div class="kpi-stack a" style="--d:0.32s">
+              <div>
+                <div class="kpi-big">18</div>
+                <div class="kpi-cap">上課週數</div>
+              </div>
+              <div>
+                <div class="kpi-big">36</div>
+                <div class="kpi-cap">總時數（小時）</div>
+              </div>
+              <div>
+                <div class="kpi-big">21</div>
+                <div class="kpi-cap">工具與成品項目</div>
+              </div>
+            </div>
+          </div>
+          <div class="toc-list a" style="--d:0.20s">
+            <div class="toc-item" onclick="go(1)">
+              <span class="toc-num">01</span>
+              <div>
+                <span class="toc-name">課程理念與學習目標</span>
+                <span class="toc-desc">從日常實例結合雲端與 AI 工具</span>
+              </div>
+              <span class="toc-pg">P.02</span>
+            </div>
+            <div class="toc-item" onclick="go(3)">
+              <span class="toc-num">02</span>
+              <div>
+                <span class="toc-name">四大核心學習主軸</span>
+                <span class="toc-desc">雲端日常・AI 平台・創意多媒體・協作教學</span>
+              </div>
+              <span class="toc-pg">P.04–08</span>
+            </div>
+            <div class="toc-item" onclick="go(8)">
+              <span class="toc-num">03</span>
+              <div>
+                <span class="toc-name">講師資歷與 21 項工具清單</span>
+                <span class="toc-desc">姚志成講師背景與完整數位生態系</span>
+              </div>
+              <span class="toc-pg">P.09</span>
+            </div>
+            <div class="toc-item" onclick="go(9)">
+              <span class="toc-num">04</span>
+              <div>
+                <span class="toc-name">招生與名額現況分析</span>
+                <span class="toc-desc">葉序點陣 × 10×10 百分比矩陣</span>
+              </div>
+              <span class="toc-pg">P.10</span>
+            </div>
+            <div class="toc-item" onclick="go(10)">
+              <span class="toc-num">05</span>
+              <div>
+                <span class="toc-name">上課時間、費用結構與教材</span>
+                <span class="toc-desc">固定費用 2,560 元明細、書目與旁聽規則</span>
+              </div>
+              <span class="toc-pg">P.11</span>
+            </div>
+            <div class="toc-item" onclick="go(11)">
+              <span class="toc-num">06</span>
+              <div>
+                <span class="toc-name">封底資訊與數位頻道</span>
+                <span class="toc-desc">課程代碼、隨機種子與 YouTube 數位教材</span>
+              </div>
+              <span class="toc-pg">P.12</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 04 · QUAD (Four-panel Generative Overview) ================= -->
+    <section class="slide" data-page="4" data-title="四大主軸總覽｜雲・智・創・協" data-alg="Quad · 四聯屏">
+      <div class="content-layer">
+        <div class="quad-header">
+          <div>
+            <div class="kicker a" style="--d:0.04s">02 · 四大主軸 PILLARS</div>
+            <h2 class="cn-title a" style="--d:0.12s; font-size:54px;">四大能力主軸，建構數位生活力</h2>
+          </div>
+          <div class="fig-cap a" style="--d:0.18s; text-align:right;">
+            <b>合計 21 項</b> 工具與應用成品<br>點擊任一畫框可深入瀏覽該主軸
+          </div>
+        </div>
+        <div class="quad-grid">
+          <div class="quad-card a" style="--d:0.18s" onclick="go(4)">
+            <div class="quad-art">
+              <canvas id="qc-0"></canvas>
+              <span class="quad-badge">01 · FLOW</span>
+            </div>
+            <div class="quad-body">
+              <div>
+                <div class="quad-word-row">
+                  <span class="quad-word">雲</span>
+                  <span class="quad-en">Cloud</span>
+                </div>
+                <p class="quad-text">Gmail、雲端硬碟、雲端辦公室、相簿、日曆、翻譯、電子地圖與協作平台。</p>
+              </div>
+              <div class="quad-count"><span>涵蓋工具</span><strong>08</strong></div>
+            </div>
+          </div>
+          <div class="quad-card a" style="--d:0.26s" onclick="go(5)">
+            <div class="quad-art">
+              <canvas id="qc-1"></canvas>
+              <span class="quad-badge">02 · VORONOI</span>
+            </div>
+            <div class="quad-body">
+              <div>
+                <div class="quad-word-row">
+                  <span class="quad-word">智</span>
+                  <span class="quad-en">AI</span>
+                </div>
+                <p class="quad-text">Google AI Studio、ChatGPT、Gemini 服務，輔助生成報告、圖片、音樂與影片。</p>
+              </div>
+              <div class="quad-count"><span>AI 平台</span><strong>03</strong></div>
+            </div>
+          </div>
+          <div class="quad-card a" style="--d:0.34s" onclick="go(6)">
+            <div class="quad-art">
+              <canvas id="qc-2"></canvas>
+              <span class="quad-badge">03 · REACTION</span>
+            </div>
+            <div class="quad-body">
+              <div>
+                <div class="quad-word-row">
+                  <span class="quad-word">創</span>
+                  <span class="quad-en">Create</span>
+                </div>
+                <p class="quad-text">運用 AI 建立電子書、音樂、動畫、故事讀本、簡報影片與短影音。</p>
+              </div>
+              <div class="quad-count"><span>創作類型</span><strong>06</strong></div>
+            </div>
+          </div>
+          <div class="quad-card a" style="--d:0.42s" onclick="go(7)">
+            <div class="quad-art">
+              <canvas id="qc-3"></canvas>
+              <span class="quad-badge">04 · CONTOUR</span>
+            </div>
+            <div class="quad-body">
+              <div>
+                <div class="quad-word-row">
+                  <span class="quad-word">協</span>
+                  <span class="quad-en">Collab</span>
+                </div>
+                <p class="quad-text">線上安全儲存並與他人共同編輯 Google 文件、試算表、簡報與表單。</p>
+              </div>
+              <div class="quad-count"><span>共編載體</span><strong>04</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 05 · PILLAR 1 CLOUD (Flow) ================= -->
+    <section class="slide" data-page="5" data-title="主軸一｜雲：Google 雲端日常" data-alg="Flow · 流場">
+      <canvas class="scene-canvas" id="cv-5"></canvas>
+      <div class="content-layer">
+        <div class="pillar-grid">
+          <div class="pillar-panel a" style="--d:0.08s">
+            <div class="kicker">03 · 主軸一 CLOUD SUITE</div>
+            <div class="giant-glyph">雲</div>
+            <div class="en-display" style="font-size:46px; color:var(--accent); margin-bottom:22px;">Google Cloud Tools</div>
+            <p class="body-text">將日常生活中的信件、相片、行程、翻譯、地圖與檔案統整進雲端生態系。課堂透過貼近生活的實例操作，建立有條理又便利的數位工作流。</p>
+            <div class="fig-cap" style="margin-top:24px; border-top:1px solid var(--hair); padding-top:12px;">
+              <b>收錄 8 項</b> 依課程理念原文彙整，涵蓋溝通、整理與定位協作。
+            </div>
+          </div>
+          <div class="item-catalog a" style="--d:0.20s">
+            <div class="cat-row">
+              <span class="cat-idx">01</span>
+              <div>
+                <h3 class="cat-title">溝通與行程排程</h3>
+                <p class="cat-desc">掌握信件分類管理與個人、團體行事曆安排，減少遺漏重要訊息與聚會時間。</p>
+                <div class="cat-tags">
+                  <span class="tag-pill">Gmail 郵件管理</span>
+                  <span class="tag-pill">日曆管理</span>
+                </div>
+              </div>
+            </div>
+            <div class="cat-row">
+              <span class="cat-idx">02</span>
+              <div>
+                <h3 class="cat-title">檔案、相簿與文書基地</h3>
+                <p class="cat-desc">學會雲端硬碟架構整理、雲端辦公室日常應用，以及數位相簿分類與保存。</p>
+                <div class="cat-tags">
+                  <span class="tag-pill">雲端硬碟</span>
+                  <span class="tag-pill">雲端辦公室應用</span>
+                  <span class="tag-pill">相簿管理</span>
+                </div>
+              </div>
+            </div>
+            <div class="cat-row">
+              <span class="cat-idx">03</span>
+              <div>
+                <h3 class="cat-title">翻譯、地圖與協作平台</h3>
+                <p class="cat-desc">運用翻譯工具破除語言門檻，搭配電子地圖規劃動線，並透過協作平台整合資訊。</p>
+                <div class="cat-tags">
+                  <span class="tag-pill">翻譯</span>
+                  <span class="tag-pill">電子地圖</span>
+                  <span class="tag-pill">協作平台</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 06 · PILLAR 2 AI ENGINES (Voronoi) ================= -->
+    <section class="slide paper2" data-page="6" data-title="主軸二｜智：三大 AI 引擎" data-alg="Voronoi · 鑲嵌">
+      <canvas class="scene-canvas" id="cv-6"></canvas>
+      <div class="content-layer">
+        <div class="pillar-grid">
+          <div class="item-catalog a" style="--d:0.18s">
+            <div class="cat-row">
+              <span class="cat-idx">01</span>
+              <div>
+                <h3 class="cat-title">Google AI Studio</h3>
+                <p class="cat-desc">結合 Google 雲端版服務，認識生成式 AI 引擎運作，協助自動產生報告、圖片、音樂及影片等內容。</p>
+                <div class="cat-tags"><span class="tag-pill">Google 雲端整合</span><span class="tag-pill">多模態生成</span></div>
+              </div>
+            </div>
+            <div class="cat-row">
+              <span class="cat-idx">02</span>
+              <div>
+                <h3 class="cat-title">ChatGPT</h3>
+                <p class="cat-desc">搭配對話式 AI 工具，輔助文書撰寫、構思腳本與資料整理，成為電腦初學者的隨身助教。</p>
+                <div class="cat-tags"><span class="tag-pill">對話協作</span><span class="tag-pill">自動產生報告</span></div>
+              </div>
+            </div>
+            <div class="cat-row">
+              <span class="cat-idx">03</span>
+              <div>
+                <h3 class="cat-title">Gemini 服務</h3>
+                <p class="cat-desc">搭配課程參考書目《全面掌握 Gemini 開發實務》，從日常實例出發輕鬆駕馭 Google AI 生態。</p>
+                <div class="cat-tags"><span class="tag-pill">Gemini 服務</span><span class="tag-pill">日常實例應用</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="pillar-panel a" style="--d:0.08s">
+            <div class="kicker">04 · 主軸二 AI ENGINES</div>
+            <div class="giant-glyph accent">智</div>
+            <div class="en-display" style="font-size:46px; color:var(--ink); margin-bottom:22px;">Generative Intelligence</div>
+            <p class="body-text">不談艱深理論，直接以三大 AI 服務為核心，帶學員親手體驗「輸入想法 → 自動產出內容 → 雲端編輯保存」的完整流程。</p>
+            <div class="fig-cap" style="margin-top:24px; border-top:1px solid var(--hair); padding-top:12px;">
+              <b>互動提示</b> 滑鼠移過畫面，可觀察 Voronoi 結晶區塊隨焦點即時重排。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 07 · PILLAR 3 CREATE (Reaction-Diffusion) ================= -->
+    <section class="slide" data-page="7" data-title="主軸三｜創：多媒體成品" data-alg="Reaction · 反應擴散「創」">
+      <canvas class="scene-canvas" id="cv-7"></canvas>
+      <div class="content-layer">
+        <div class="pillar-grid">
+          <div class="pillar-panel a" style="--d:0.08s">
+            <div class="kicker">05 · 主軸三 CREATIVE MEDIA</div>
+            <div class="giant-glyph">創</div>
+            <div class="en-display" style="font-size:46px; color:var(--accent); margin-bottom:22px;">Six Creative Formats</div>
+            <p class="body-text">把創意從腦海變成看得到、聽得到、也能分享給親友的作品。本課程聚焦六大創作載體，搭配 AI 輔助讓初學者也能做出豐富的多媒體內容。</p>
+            <div class="fig-cap" style="margin-top:24px; border-top:1px solid var(--hair); padding-top:12px;">
+              <b>Fig. 02</b> 背景採用 Gray-Scott 反應擴散演算法，由「創」字種子自然生長蔓延。
+            </div>
+          </div>
+          <div class="item-catalog a" style="--d:0.20s">
+            <div class="cat-row">
+              <span class="cat-idx">01</span>
+              <div>
+                <h3 class="cat-title">閱讀與故事出版</h3>
+                <p class="cat-desc">結合 AI 腳本與圖像構想，整理生活紀實或創作內容，編排成易於翻閱分享的數位書籍。</p>
+                <div class="cat-tags">
+                  <span class="tag-pill">電子書</span>
+                  <span class="tag-pill">故事讀本</span>
+                </div>
+              </div>
+            </div>
+            <div class="cat-row">
+              <span class="cat-idx">02</span>
+              <div>
+                <h3 class="cat-title">音樂與短影音創作</h3>
+                <p class="cat-desc">運用 AI 自動產生配樂與音訊，搭配節奏與畫面剪接，完成適合社群傳播的輕量影音。</p>
+                <div class="cat-tags">
+                  <span class="tag-pill">音樂</span>
+                  <span class="tag-pill">短影音</span>
+                </div>
+              </div>
+            </div>
+            <div class="cat-row">
+              <span class="cat-idx">03</span>
+              <div>
+                <h3 class="cat-title">動畫與簡報影片</h3>
+                <p class="cat-desc">將靜態圖片、文字與簡報頁面轉化為動態呈現，讓教學分享與生活回顧更具感染力。</p>
+                <div class="cat-tags">
+                  <span class="tag-pill">動畫</span>
+                  <span class="tag-pill">簡報影片</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 08 · PILLAR 4 COLLAB & METHODS (Contour) ================= -->
+    <section class="slide" data-page="8" data-title="主軸四｜協：雲端共編與教學方式" data-alg="Contour · 等高線地形">
+      <canvas class="scene-canvas" id="cv-8"></canvas>
+      <div class="content-layer" style="justify-content:center;">
+        <div class="contour-card a" style="--d:0.10s">
+          <div class="kicker">06 · 主軸四 COLLABORATION &amp; METHOD</div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+            <h2 class="cn-title" style="font-size:56px;"><span style="color:var(--accent);">協</span> · 雲端共編與上課方式</h2>
+            <span class="en-display" style="font-size:34px; color:var(--mute);">Step by Step</span>
+          </div>
+          <p class="body-text" style="margin-top:16px;">
+            運用 Google 雲端版工具將 <strong>Google 文件、試算表、簡報與表單</strong>安全儲存在線上，與他人共同編輯發揮創意；課堂採取四階段循環引導：
+          </p>
+          <div class="method-steps">
+            <div class="step-box">
+              <span class="step-num">01</span>
+              <div>
+                <div class="step-label">團體互動</div>
+                <div class="step-sub">透過交流分享生活實例與應用靈感</div>
+              </div>
+            </div>
+            <div class="step-box">
+              <span class="step-num">02</span>
+              <div>
+                <div class="step-label">影片欣賞及圖像教學</div>
+                <div class="step-sub">視覺化理解雲端與 AI 操作概念</div>
+              </div>
+            </div>
+            <div class="step-box">
+              <span class="step-num">03</span>
+              <div>
+                <div class="step-label">講師示範與實際操作</div>
+                <div class="step-sub">新明國中三樓電腦教室同步實作</div>
+              </div>
+            </div>
+            <div class="step-box">
+              <span class="step-num">04</span>
+              <div>
+                <div class="step-label">個別指導與反覆練習</div>
+                <div class="step-sub">依初學者步調穩紮穩打熟練工具</div>
+              </div>
+            </div>
+          </div>
+          <div class="note-strip">
+            <div><strong>適合對象：</strong>任何對課程有興趣的人都可以。</div>
+            <div><strong>評量方式：</strong>沒有（無考試壓力，輕鬆學習）。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 09 · INSTRUCTOR & TOOL ROSTER (Growth) ================= -->
+    <section class="slide paper2" data-page="9" data-title="講師介紹與 21 項工具清單" data-alg="Growth · 分枝生長">
+      <canvas class="scene-canvas" id="cv-9"></canvas>
+      <div class="content-layer">
+        <div class="roster-grid">
+          <div class="instructor-card a" style="--d:0.08s">
+            <div class="kicker">07 · 講師檔案 FACULTY</div>
+            <div class="inst-name">姚志成 講師</div>
+            <div class="inst-id">INSTRUCTOR ID · 12250</div>
+            <div class="inst-subhead">現職</div>
+            <ul class="inst-list">
+              <li>湖口／育達高中電腦兼任老師</li>
+              <li>八德／中壢社區大學電腦講師</li>
+            </ul>
+            <div class="inst-subhead">經歷簡介</div>
+            <ul class="inst-list">
+              <li>中華職訓中心電腦乙級講師</li>
+              <li>社區樂齡手機平板講師</li>
+              <li>救國團手機平板電腦講師</li>
+              <li>大溪美華國小／龍潭武漢國中機器人資訊社團講師</li>
+            </ul>
+          </div>
+          <div class="tool-roster a" style="--d:0.20s">
+            <div class="kicker" style="margin-bottom:8px;">07B · 課程工具與成品名錄（21 項）</div>
+            <h3 class="cn-title" style="font-size:34px; margin-bottom:6px;">四大主軸對應生態系總覽</h3>
+            <div class="fig-cap">8 雲端日常 ＋ 3 AI 平台 ＋ 6 創意成品 ＋ 4 共編載體 ＝ <b>21 項</b>（嚴格依課程原文整理）</div>
+            <div class="roster-cols">
+              <div class="roster-chip"><span class="roster-code">MAIL</span><span class="roster-name">Gmail 郵件管理</span></div>
+              <div class="roster-chip"><span class="roster-code">DRV</span><span class="roster-name">雲端硬碟</span></div>
+              <div class="roster-chip"><span class="roster-code">OFC</span><span class="roster-name">雲端辦公室</span></div>
+              <div class="roster-chip"><span class="roster-code">PHO</span><span class="roster-name">相簿管理</span></div>
+              <div class="roster-chip"><span class="roster-code">CAL</span><span class="roster-name">日曆管理</span></div>
+              <div class="roster-chip"><span class="roster-code">TRN</span><span class="roster-name">翻譯</span></div>
+              <div class="roster-chip"><span class="roster-code">MAP</span><span class="roster-name">電子地圖</span></div>
+              <div class="roster-chip"><span class="roster-code">SIT</span><span class="roster-name">協作平台</span></div>
+              <div class="roster-chip"><span class="roster-code">AIS</span><span class="roster-name">Google AI Studio</span></div>
+              <div class="roster-chip"><span class="roster-code">GPT</span><span class="roster-name">ChatGPT</span></div>
+              <div class="roster-chip"><span class="roster-code">GEM</span><span class="roster-name">Gemini 服務</span></div>
+              <div class="roster-chip"><span class="roster-code">EBK</span><span class="roster-name">電子書</span></div>
+              <div class="roster-chip"><span class="roster-code">MUS</span><span class="roster-name">音樂</span></div>
+              <div class="roster-chip"><span class="roster-code">ANI</span><span class="roster-name">動畫</span></div>
+              <div class="roster-chip"><span class="roster-code">STB</span><span class="roster-name">故事讀本</span></div>
+              <div class="roster-chip"><span class="roster-code">VID</span><span class="roster-name">簡報影片</span></div>
+              <div class="roster-chip"><span class="roster-code">SHRT</span><span class="roster-name">短影音</span></div>
+              <div class="roster-chip"><span class="roster-code">DOC</span><span class="roster-name">Google 文件</span></div>
+              <div class="roster-chip"><span class="roster-code">SHT</span><span class="roster-name">試算表</span></div>
+              <div class="roster-chip"><span class="roster-code">SLD</span><span class="roster-name">簡報</span></div>
+              <div class="roster-chip"><span class="roster-code">FRM</span><span class="roster-name">表單</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 10 · ENROLLMENT DATA (Phyllo + 10x10 Matrix) ================= -->
+    <section class="slide" data-page="10" data-title="招生達成六成，九成三報名者已繳費" data-alg="Phyllo · 葉序點陣">
+      <div class="content-layer">
+        <div class="kicker a" style="--d:0.04s">08 · 招生現況 ENROLLMENT</div>
+        <h2 class="cn-title a" style="--d:0.10s; font-size:50px; margin-bottom:24px;">招生達成六成，九成三報名者已繳費</h2>
+        <div class="data-grid" style="height:auto; flex:1; min-height:0;">
+          <div class="phyllo-wrap a" style="--d:0.18s">
+            <canvas id="cv-10"></canvas>
+            <div class="phyllo-overlay-note" id="phyllo-meta">250 點葉序（10 點 ＝ 1 席｜共 25 席）</div>
+          </div>
+          <div class="data-right">
+            <div class="kpi-2x2 a" style="--d:0.24s">
+              <div class="kpi-box">
+                <div class="kpi-val">25<span class="kpi-unit">人</span></div>
+                <div class="kpi-label">招生人數上限</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val">15<span class="kpi-unit">人</span></div>
+                <div class="kpi-label">目前報名人數（60.0%）</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val accent">14<span class="kpi-unit">人</span></div>
+                <div class="kpi-label">已繳費人數（占報名 93.3%）</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-val">10<span class="kpi-unit">人</span></div>
+                <div class="kpi-label">尚餘名額（另 1 人待繳費）</div>
+              </div>
+            </div>
+            <div class="dot-matrix-box a" style="--d:0.32s">
+              <div class="dot-grid-10" id="dot-matrix" aria-label="10x10 招生名額百分比點陣圖"></div>
+              <div class="legend-list">
+                <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.14em; color:var(--mute);">10×10 百分比點陣（每格 1%）</div>
+                <div class="legend-item"><span class="swatch paid"></span><span><strong>已繳費 14 人</strong>（56%｜140 葉序點）</span></div>
+                <div class="legend-item"><span class="swatch pending"></span><span><strong>已報名待繳費 1 人</strong>（4%｜10 葉序點）</span></div>
+                <div class="legend-item"><span class="swatch open"></span><span><strong>尚餘可報名 10 人</strong>（40%｜100 葉序點）</span></div>
+              </div>
+            </div>
+            <div class="fig-cap a" style="--d:0.38s">
+              <b>資料說明</b> 原始數字（招生 25／報名 15／繳費 14）由課程資訊提供；待繳費人數、尚餘名額與百分比皆為算術推算結果。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 11 · PRACTICAL INFO & FEES (Ridge) ================= -->
+    <section class="slide" data-page="11" data-title="實用資訊、費用明細與參考書目" data-alg="Ridge · 山脊線">
+      <canvas class="scene-canvas" id="cv-11"></canvas>
+      <div class="content-layer">
+        <div class="kicker a" style="--d:0.04s">09 · 課務資訊 PRACTICAL INFO</div>
+        <div class="info-hero-row a" style="--d:0.12s">
+          <div class="big-date">2027<span>-</span>03<span>-</span>02</div>
+          <div style="text-align:right; font-family:var(--serif-tc); font-size:24px; line-height:1.5; color:var(--ink);">
+            <strong>第一週開課 · 共 18 週（36 小時）</strong><br>
+            <span style="font-size:19px; color:var(--ink2);">每星期二 晚上 19:00–21:00｜實際停補課依社大行事曆為準</span>
+          </div>
+        </div>
+        <div class="info-cols a" style="--d:0.20s">
+          <div class="info-col">
+            <h3>地點與課前準備</h3>
+            <p><strong>新明教學中心 新明國中</strong><br>三樓電腦教室</p>
+            <p>桃園市中壢區中正路487巷18號</p>
+            <p><strong>準備工具：</strong>視情況自己準備隨身碟，或由班代統一採購。</p>
+          </div>
+          <div class="info-col">
+            <h3>課程相關費用</h3>
+            <ul>
+              <li><strong>學分費：</strong>2 學分，2,000 元</li>
+              <li><strong>雜費（冷氣費）：</strong>160 元</li>
+              <li><strong>報名費：</strong>新舊生 200 元<br><span style="font-size:14.5px; color:var(--mute);">（寒、暑期班免收報名費）</span></li>
+              <li><strong>團體保險費：</strong>春秋季 200 元</li>
+              <li><strong>保證金：</strong>無</li>
+            </ul>
+            <p style="font-size:14.5px; color:var(--mute); margin-top:8px;">材料及其他相關費用開學後由各班自行收取管理。</p>
+          </div>
+          <div class="info-col">
+            <h3>參考書目</h3>
+            <p><strong>01.</strong>《一次學會 Google Office 必備工具》</p>
+            <p><strong>02.</strong>《全面掌握 Gemini 開發實務：輕鬆駕馭 Google AI 引擎》</p>
+            <p style="font-size:14.5px; color:var(--mute); margin-top:12px;">※ 書目作者、出版社與是否統一訂購未列於原始資料，開學後依講師說明為準。</p>
+          </div>
+          <div class="info-col">
+            <h3>旁聽與數位教材</h3>
+            <p><strong>是否接受旁聽：</strong><span style="color:var(--accent); font-weight:700;">是</span><br><span style="font-size:15px;">（如額滿課程，恕不接受旁／試聽）</span></p>
+            <p><strong>評量方式：</strong>沒有</p>
+            <p><strong>數位教材連結：</strong><br>
+              <a class="yt-link" href="https://www.youtube.com/user/normanyau011" target="_blank" rel="noopener noreferrer">youtube.com/user/normanyau011</a>
+            </p>
+          </div>
+        </div>
+        <div class="fee-bar-wrap a" style="--d:0.30s">
+          <div class="fee-bar-head">
+            <span><strong>固定費用結構試算</strong>（不含自備／統購隨身碟及班級自管材料費）</span>
+            <span style="font-family:var(--serif-en); font-size:32px; color:var(--accent);">NT$ 2,560</span>
+          </div>
+          <div class="fee-bar" role="img" aria-label="費用組成條：學分費 2000 元、報名費 200 元、團保費 200 元、冷氣雜費 160 元">
+            <div class="fee-seg-credit"></div>
+            <div class="fee-seg-reg"></div>
+            <div class="fee-seg-ins"></div>
+            <div class="fee-seg-ac"></div>
+          </div>
+          <div class="fee-legend">
+            <span>■ 學分費 2,000 元（78.1%）</span>
+            <span>■ 報名費 200 元（7.8%）</span>
+            <span>■ 團體保險費 200 元（7.8%）</span>
+            <span>■ 冷氣雜費 160 元（6.3%）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 12 · DARK BACK COVER (Assemble) ================= -->
+    <section class="slide back" data-page="12" data-title="封底｜歡迎加入 116-春季班" data-alg="Assemble · 粒子聚字「謝謝」">
+      <canvas class="scene-canvas" id="cv-12"></canvas>
+      <div class="content-layer">
+        <div class="back-grid">
+          <div class="back-left">
+            <div class="fig-cap a" style="--d:0.32s; color:rgba(243,238,228,0.55); border-top:1px solid rgba(243,238,228,0.2); padding-top:12px;">
+              <b style="color:var(--sand);">Fig. 03</b> Assemble 粒子聚字「謝謝」· 按鍵盤 R 鍵可重新洗牌隨機種子
+            </div>
+          </div>
+          <div class="back-right">
+            <div class="kicker a" style="--d:0.06s; color:var(--sand);">10 · 結語 CLOSING</div>
+            <h2 class="back-en a" style="--d:0.14s">See You in Class</h2>
+            <h3 class="back-title a" style="--d:0.22s">歡迎加入 116-春季班</h3>
+            <p class="back-note a" style="--d:0.30s">
+              從 Google 雲端日常工具到 AI 影音創作，不需要基礎，只需要一顆對數位世界保持好奇的心。期待 2027 年 3 月 2 日星期二晚上，在新明國中三樓電腦教室見。
+            </p>
+            <div class="back-meta-grid a" style="--d:0.38s">
+              <div class="back-meta-item">
+                <div class="k">課程代碼</div>
+                <div class="v">1161C2085</div>
+              </div>
+              <div class="back-meta-item">
+                <div class="k">開課日期</div>
+                <div class="v">2027-03-02（週二）</div>
+              </div>
+              <div class="back-meta-item">
+                <div class="k">上課時段</div>
+                <div class="v">19:00–21:00（18 週）</div>
+              </div>
+              <div class="back-meta-item">
+                <div class="k">上課地點</div>
+                <div class="v">新明國中 3F 電腦教室</div>
+              </div>
+              <div class="back-meta-item">
+                <div class="k">授課講師</div>
+                <div class="v">姚志成 老師（12250）</div>
+              </div>
+              <div class="back-meta-item">
+                <div class="k">數位教材</div>
+                <div class="v"><a href="https://www.youtube.com/user/normanyau011" target="_blank" rel="noopener noreferrer">YouTube 頻道</a></div>
+              </div>
+            </div>
+            <div class="seed-pill a" style="--d:0.46s">
+              <span>SEED</span>
+              <strong id="seed-val">#1161</strong>
+              <span>· 按 R 重新生成</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fixed Bottom Editorial HUD (Desktop) -->
+    <div class="hud-bottom">
+      <div id="hud-alg">ASSEMBLE · 粒子聚字</div>
+      <div>← / → 翻頁 · R 重生 · O 總覽 · S 講稿 · E 配色 · L 雷射 · D 畫筆 · F 全螢幕 · ? 說明</div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Fixed Navigation Chrome -->
+<div id="mob-top">
+  <span><strong>新明講堂</strong> · 1161C2085</span>
+  <span id="mob-pg">01 / 12</span>
+  <button class="mob-menu-btn" id="mob-menu-btn" aria-label="開啟選單">☰</button>
+</div>
+<div id="mob-bottom">
+  <button class="mob-nav-btn" id="mob-prev">← 上一頁</button>
+  <div class="mob-prog"><div id="mob-prog-fill"></div></div>
+  <button class="mob-nav-btn" id="mob-next">下一頁 →</button>
+</div>
+
+<!-- Desktop Floating Dock -->
+<div id="dock" aria-label="簡報控制列">
+  <button class="dk-btn" onclick="prev()" title="上一頁 (←)">←</button>
+  <span class="dk-pg" id="dk-pg">01/12</span>
+  <button class="dk-btn" onclick="next()" title="下一頁 (→)">→</button>
+  <div class="dk-sep"></div>
+  <button class="dk-btn" onclick="reseed()" title="重新生成種子 (R)">R</button>
+  <button class="dk-btn" onclick="toggleOverview()" title="投影片總覽 (O)">O</button>
+  <button class="dk-btn" onclick="openSpeaker()" title="演講者視窗 / 講稿 (S)">S</button>
+  <button class="dk-btn" onclick="toggleEdit()" title="主題配色與動態設定 (E)">E</button>
+  <button class="dk-btn" id="btn-laser" onclick="toggleLaser()" title="雷射筆 (L)">L</button>
+  <button class="dk-btn" id="btn-draw" onclick="toggleDraw()" title="塗鴉畫筆 (D)">D</button>
+  <button class="dk-btn" onclick="toggleFullscreen()" title="全螢幕 (F)">F</button>
+  <button class="dk-btn" onclick="window.print()" title="列印 / 匯出 PDF (Ctrl+P)">PDF</button>
+  <button class="dk-btn" onclick="toggleHelp()" title="快捷鍵說明 (?)">?</button>
+</div>
+
+<!-- Drawing Overlay & Tools -->
+<canvas id="draw-canvas"></canvas>
+<div id="draw-bar">
+  <span>畫筆模式</span>
+  <button class="dk-btn on" id="pen-accent" onclick="setPenColor('accent')">強調色</button>
+  <button class="dk-btn" id="pen-ink" onclick="setPenColor('ink')">墨黑</button>
+  <button class="dk-btn" onclick="clearDraw()">清除</button>
+  <button class="dk-btn" onclick="toggleDraw()">關閉</button>
+</div>
+
+<div id="laser"></div>
+<div id="curtain"></div>
+<div id="toast"></div>
+
+<!-- In-page Speaker Notes Drawer (Fallback & Mobile Friendly) -->
+<div id="notes-drawer" role="region" aria-label="講稿抽屜">
+  <div class="notes-top">
+    <div>
+      <strong id="notes-title" style="font-family:var(--serif-tc); font-size:18px;">第 1 頁講稿</strong>
+      <span id="notes-timer" style="font-family:var(--mono); font-size:13px; color:var(--sand); margin-left:14px;">00:00</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="dk-btn" onclick="prev()">← 上頁</button>
+      <button class="dk-btn" onclick="next()">下頁 →</button>
+      <button class="dk-btn" onclick="resetTimer()">歸零</button>
+      <button class="dk-btn" onclick="toggleNotesDrawer(false)">關閉</button>
+    </div>
+  </div>
+  <div class="notes-body" id="notes-body"></div>
+</div>
+
+<!-- Mobile Hamburger Drawer -->
+<div id="mob-menu" onclick="if(event.target===this) toggleMobMenu(false)">
+  <div class="mob-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--ink); padding-bottom:10px;">
+      <strong style="font-family:var(--serif-tc); font-size:20px;">簡報選單</strong>
+      <button class="close-btn" onclick="toggleMobMenu(false)">✕</button>
+    </div>
+    <div id="mob-slide-list"></div>
+    <div style="border-top:1px solid var(--hair); padding-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button class="close-btn" onclick="reseed(); toggleMobMenu(false)">重新生成 (R)</button>
+      <button class="close-btn" onclick="toggleEdit(); toggleMobMenu(false)">配色設定 (E)</button>
+      <button class="close-btn" onclick="toggleNotesDrawer(true); toggleMobMenu(false)">檢視講稿 (S)</button>
+      <button class="close-btn" onclick="toggleFullscreen(); toggleMobMenu(false)">全螢幕 (F)</button>
+      <button class="close-btn" onclick="window.print()">列印 PDF</button>
+      <button class="close-btn" onclick="toggleHelp(); toggleMobMenu(false)">快捷鍵 (?)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Overview Modal -->
+<div class="modal" id="ov-modal" onclick="if(event.target===this) toggleOverview()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>投影片總覽（12 頁）</h2>
+      <button class="close-btn" onclick="toggleOverview()">關閉 Esc</button>
+    </div>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+</div>
+
+<!-- Edit / Theme Modal -->
+<div class="modal" id="edit-modal" onclick="if(event.target===this) toggleEdit()">
+  <div class="modal-card" style="max-width:680px;">
+    <div class="modal-head">
+      <h2>配色主題與生成藝術控制</h2>
+      <button class="close-btn" onclick="toggleEdit()">關閉 Esc</button>
+    </div>
+    <div style="font-family:var(--mono); font-size:12px; letter-spacing:0.16em; color:var(--mute);">選擇風格色票（立即重繪所有演算法畫布）</div>
+    <div class="edit-row">
+      <button class="theme-chip active" data-t="editorial" onclick="setTheme('editorial')"><span class="theme-dot" style="background:#8C2F1B"></span>雜誌磚紅（預設）</button>
+      <button class="theme-chip" data-t="genart" onclick="setTheme('genart')"><span class="theme-dot" style="background:#E5432A"></span>生成朱紅</button>
+      <button class="theme-chip" data-t="pine" onclick="setTheme('pine')"><span class="theme-dot" style="background:#1F5B4A"></span>青松墨綠</button>
+      <button class="theme-chip" data-t="indigo" onclick="setTheme('indigo')"><span class="theme-dot" style="background:#1D4B7A"></span>藍圖靛藍</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px; border-top:1px solid var(--hair); padding-top:18px; margin-bottom:18px; flex-wrap:wrap;">
+      <label for="custom-accent" style="font-size:15px;">自訂強調色：</label>
+      <input type="color" id="custom-accent" value="#8C2F1B" onchange="setCustomAccent(this.value)">
+      <button class="close-btn" onclick="reseed()">重新洗牌隨機種子 (R)</button>
+      <button class="close-btn" id="btn-motion" onclick="toggleMotion()">暫停動態</button>
+    </div>
+    <div style="font-size:14px; color:var(--ink2); line-height:1.65; border-top:1px solid var(--hair); padding-top:12px;">
+      <strong>離線字型說明：</strong>本檔案採零外部 CDN 單檔封裝，優先呼叫裝置本機已安裝之 <code>Noto Serif TC</code>、<code>Songti TC</code>、<code>PMingLiU</code>、<code>Playfair Display</code>、<code>JetBrains Mono</code> 等系統字型，確保離線與手機 Safari 皆可穩定開啟。
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal" id="help-modal" onclick="if(event.target===this) toggleHelp()">
+  <div class="modal-card" style="max-width:740px;">
+    <div class="modal-head">
+      <h2>快捷鍵與放映說明</h2>
+      <button class="close-btn" onclick="toggleHelp()">關閉 Esc</button>
+    </div>
+    <div class="kbd-grid">
+      <div class="kbd-row"><span>上一頁 / 下一頁</span><span><kbd>←</kbd> <kbd>→</kbd> / <kbd>Space</kbd></span></div>
+      <div class="kbd-row"><span>首頁 / 末頁</span><span><kbd>Home</kbd> <kbd>End</kbd></span></div>
+      <div class="kbd-row"><span>重新生成畫布種子</span><span><kbd>R</kbd></span></div>
+      <div class="kbd-row"><span>縮圖總覽網格</span><span><kbd>O</kbd></span></div>
+      <div class="kbd-row"><span>演講者視窗 / 講稿</span><span><kbd>S</kbd></span></div>
+      <div class="kbd-row"><span>配色主題與動態開關</span><span><kbd>E</kbd></span></div>
+      <div class="kbd-row"><span>雷射筆模式</span><span><kbd>L</kbd></span></div>
+      <div class="kbd-row"><span>螢幕塗鴉畫筆</span><span><kbd>D</kbd></span></div>
+      <div class="kbd-row"><span>黑屏 / 白屏遮罩</span><span><kbd>B</kbd> / <kbd>W</kbd></span></div>
+      <div class="kbd-row"><span>全螢幕切換</span><span><kbd>F</kbd></span></div>
+      <div class="kbd-row"><span>列印 / 匯出 PDF</span><span><kbd>Ctrl/Cmd</kbd>+<kbd>P</kbd></span></div>
+      <div class="kbd-row"><span>手機遙控模式說明</span><span><kbd>M</kbd></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Remote Mode Honest Notice Modal -->
+<div class="modal" id="remote-modal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-card" style="max-width:560px;">
+    <div class="modal-head">
+      <h2>手機遙控模式（M）說明</h2>
+      <button class="close-btn" onclick="document.getElementById('remote-modal').classList.remove('open')">關閉</button>
+    </div>
+    <p style="font-size:16px; line-height:1.8; color:var(--ink2); margin:0;">
+      此為<strong>純前端單檔離線 HTML 簡報</strong>，不含區網同步伺服器程式（例如 <code>present.py</code>），因此目前無法直接配對跨裝置手機遙控。<br><br>
+      若需在手機上直接瀏覽簡報，可直接將此 HTML 檔案傳至手機以瀏覽器開啟，已內建<strong>直式響應式排版、左右滑動翻頁與右上角選單</strong>。
+    </p>
+  </div>
+</div>
+
+<!-- Speaker Notes JSON (12 entries matching slides 1–12) -->
+<script type="application/json" id="deck-notes">
+[
+  "歡迎大家來到 116-春季班《網路文書應用與 AI 學習入門》（代碼 1161C2085）。今天這份專刊型簡報結合了雜誌編輯排版與即時生成藝術演算法。【操作】移動滑鼠到左側「雲智」粒子上，可以看見粒子隨游標撥開又自動歸位；按 R 鍵也能換一組隨機種子。本課程於 2027 年 3 月 2 日開課，共 18 週，接著往下一頁看課程理念。",
+  "這一頁是課程理念的卷首語。我們強調從日常、寫實、貼近生活的實例出發，先認識 Google 雲端服務，再把 Google AI Studio、ChatGPT 和 Gemini 融入創作，做出電子書、音樂、動畫、讀本與短影音。【停頓】不需要程式背景，初學者只要跟著一步步操作就好。下一頁是整份簡報的目錄。",
+  "整份簡報共有六大段落，這頁目錄每一列都可以直接點擊跳轉。重點三個數字：18 週課程、每週兩小時共 36 小時、整理出 21 項原文明確提及的雲端工具與成品類型。接下來進入四大核心主軸總覽。",
+  "這頁以四聯屏即時呈現四種生成藝術演算法，分別對應「雲、智、創、協」四大主軸：8 項雲端日常工具、3 大 AI 平台、6 種多媒體成品、4 類雲端共編載體，加起來正好 21 項。【操作】點擊任一畫框都可以直接跳進該主軸細節，我們先看第一軸「雲」。",
+  "主軸一「雲」聚焦 8 項 Google 日常工具：信件管理 Gmail、日曆、雲端硬碟、雲端辦公室、相簿管理、翻譯、電子地圖與協作平台。很多學員平常手機就有裝，但透過電腦大螢幕整合管理，整理照片、行程與資料會輕鬆很多。下一頁看 AI 工具。",
+  "主軸二「智」介紹課程原文列出的三大 AI 引擎：Google AI Studio、ChatGPT 與 Gemini 服務。背景是 Voronoi 鑲嵌結晶演算法，【操作】移動滑鼠可以帶動區塊焦點變化。重點不是背指令，而是用這三套服務幫我們自動生成報告、圖片、音樂與影片。",
+  "主軸三「創」對應六種創作成果，分成閱讀（電子書、故事讀本）、音訊短片（音樂、短影音）、影像（動畫、簡報影片）。背景採用反應擴散演算法，從「創」這個中文字往外生長。【停頓】大家可以把生活旅遊照片或家族故事做成有聲電子書，非常有成就感。",
+  "主軸四「協」談的是 Google 文件、試算表、簡報、表單的線上安全儲存與多人共編，也說明我們怎麼上課：團體互動、影片與圖像教學、講師示範實作、個別指導與反覆練習。最重要的一句：適合任何有興趣的人，而且沒有考試評量，大家可以安心學習。",
+  "這頁整理姚志成講師（編號 12250）的現職與經歷，包含高中電腦兼任老師、中壢與八德社大講師、中華職訓中心乙級講師以及樂齡與中小學社團教學經驗。右側把前面四主軸共 21 項工具與成品做成名錄牆，方便學員開學前對照清單。",
+  "這頁用數據視覺化呈現目前招生進度：招生上限 25 人、報名 15 人、繳費 14 人，換算報名率 60%，已報名者中有 93.3% 完成繳費。左側葉序螺旋共 250 個點，標註清楚每 10 點代表 1 席（140 磚紅點已繳費、10 墨黑點待繳、100 灰點尚餘名額）；右側 10×10 矩陣則用百分比顯示 56%、4%、40%。",
+  "課務資訊全數濃縮在這頁：2027 年 3 月 2 日星期二開課，每週二晚上 7 點到 9 點在新明國中三樓電腦教室。固定費用加總為 2,560 元，包含學分費 2,000、冷氣費 160、報名費 200、團保費 200，保證金為無；另外列有兩本參考書目、旁聽規定（額滿恕不接受旁聽）以及講師的 YouTube 數位教材連結。",
+  "最後一頁深色封底，左側粒子重新聚合成「謝謝」兩字。【操作】您可以按下 R 鍵看看種子編號變化，或按 E 鍵切換雜誌磚紅、生成朱紅、青松墨綠與藍圖靛藍四套主題。我們 2027 年 3 月 2 日星期二晚上，在新明國中三樓電腦教室見，感謝聆聽！"
+]
+</script>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- STATE ---------- */
+  const TOTAL = 12;
+  let cur = 0; // 0-indexed
+  let seed = 1161;
+  let motionOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let drawOn = false;
+  let laserOn = false;
+  let penMode = 'accent';
+  let curtainMode = '';
+  let mouse = { x: 0.5, y: 0.5, px: -999, py: -999, active: false };
+  let startTime = Date.now();
+  let wheelLock = 0;
+  let rafId = null;
+  let bc = null;
+  let popupWin = null;
+  const notes = JSON.parse(document.getElementById('deck-notes').textContent || '[]');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const stage = document.getElementById('stage');
+
+  try { if ('BroadcastChannel' in window) bc = new BroadcastChannel('deck_1161c2085'); } catch (_) {}
+
+  /* ---------- PRNG (Mulberry32) ---------- */
+  function mulberry32(a) {
+    return function() {
+      let t = (a += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------- CSS PALETTE READER ---------- */
+  function pal() {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      paper: cs.getPropertyValue('--paper').trim() || '#F3EEE4',
+      paper2: cs.getPropertyValue('--paper2').trim() || '#EAE2D3',
+      ink: cs.getPropertyValue('--ink').trim() || '#1C1A17',
+      ink2: cs.getPropertyValue('--ink2').trim() || '#4A443B',
+      mute: cs.getPropertyValue('--mute').trim() || '#8F877A',
+      accent: cs.getPropertyValue('--accent').trim() || '#8C2F1B',
+      ring3: cs.getPropertyValue('--ring3').trim() || '#A9A398',
+      sand: cs.getPropertyValue('--sand').trim() || '#D9C7A7'
+    };
+  }
+
+  function hexToRgba(hex, alpha) {
+    let h = hex.replace('#', '').trim();
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return `rgba(140,47,27,${alpha})`;
+    const n = parseInt(h, 16);
+    return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${alpha})`;
+  }
+
+  function isMobile() { return window.innerWidth <= 768; }
+
+  /* ---------- STAGE SCALING ---------- */
+  function fitStage() {
+    if (isMobile()) {
+      document.documentElement.style.setProperty('--scale', '1');
+      resizeDrawCanvas();
+      return;
+    }
+    const padX = Math.max(16, window.innerWidth * 0.02);
+    const padY = Math.max(16, window.innerHeight * 0.02);
+    const s = Math.min((window.innerWidth - padX * 2) / 1920, (window.innerHeight - padY * 2) / 1080);
+    document.documentElement.style.setProperty('--scale', String(Math.max(0.25, s)));
+    resizeDrawCanvas();
+  }
+
+  /* ---------- INIT STATIC DOT MATRIX (10x10 = 100%, 56 paid + 4 pending + 40 open) ---------- */
+  function buildDotMatrix() {
+    const el = document.getElementById('dot-matrix');
+    if (!el) return;
+    el.innerHTML = '';
+    for (let i = 0; i < 100; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot-cell ' + (i < 56 ? 'paid' : (i < 60 ? 'pending' : 'open'));
+      el.appendChild(d);
+    }
+  }
+
+  /* ---------- BUILD OVERVIEW & MOBILE MENU ---------- */
+  function buildNavLists() {
+    const ov = document.getElementById('ov-grid');
+    const ml = document.getElementById('mob-slide-list');
+    ov.innerHTML = '';
+    ml.innerHTML = '';
+    slides.forEach((s, i) => {
+      const pg = String(i + 1).padStart(2, '0');
+      const title = s.dataset.title || `第 ${i+1} 頁`;
+      const alg = s.dataset.alg || '';
+
+      const tile = document.createElement('div');
+      tile.className = 'ov-tile' + (i === 11 ? ' dark' : '');
+      tile.dataset.idx = i;
+      tile.innerHTML = `<div class="ov-pg">P.${pg}</div><div class="ov-t">${title}</div><div class="ov-alg">${alg}</div>`;
+      tile.onclick = () => { go(i); toggleOverview(); };
+      ov.appendChild(tile);
+
+      const btn = document.createElement('button');
+      btn.className = 'mob-slide-link';
+      btn.dataset.idx = i;
+      btn.innerHTML = `<span>${pg} · ${title.split('｜')[0]}</span><span>›</span>`;
+      btn.onclick = () => { go(i); toggleMobMenu(false); };
+      ml.appendChild(btn);
+    });
+  }
+
+  /* ---------- GENERATIVE ART SCENES ---------- */
+  const sceneStates = new Map();
+
+  function setupCanvas(canvas, w, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.5 : 1.75);
+    const cw = w || Math.max(100, Math.round(canvas.clientWidth || canvas.offsetWidth || 1920));
+    const ch = h || Math.max(100, Math.round(canvas.clientHeight || canvas.offsetHeight || 1080));
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: cw, h: ch };
+  }
+
+  /* 1. Assemble Particle Typography */
+  function createAssemble(id, text, darkBg, offsetRightRatio) {
+    const cv = document.getElementById(id);
+    if (!cv) return null;
+    const isMob = isMobile();
+    const w = isMob ? Math.max(320, window.innerWidth - 36) : 1920;
+    const h = isMob ? 220 : 1080;
+    const { ctx } = setupCanvas(cv, w, h);
+    const rng = mulberry32(seed + text.charCodeAt(0));
+
+    // Offscreen sample
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const octx = off.getContext('2d');
+    octx.fillStyle = '#000';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    const fontSize = isMob ? Math.min(126, w * 0.33) : 308;
+    octx.font = `900 ${fontSize}px "Noto Serif TC", "Songti TC", "PMingLiU", serif`;
+    const cx = isMob ? w * 0.5 : w * offsetRightRatio;
+    const cy = isMob ? h * 0.52 : h * 0.52;
+    octx.fillText(text, cx, cy);
+
+    const img = octx.getImageData(0, 0, w, h).data;
+    const step = isMob ? 4 : 9;
+    const pts = [];
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        if (img[(y * w + x) * 4 + 3] > 110 && rng() < 0.78) {
+          const jx = (rng() - 0.5) * step * 0.6;
+          const jy = (rng() - 0.5) * step * 0.6;
+          const angle = rng() * Math.PI * 2;
+          const dist = 160 + rng() * (isMob ? 180 : 420);
+          pts.push({
+            tx: x + jx, ty: y + jy,
+            x: x + Math.cos(angle) * dist,
+            y: y + Math.sin(angle) * dist,
+            vx: 0, vy: 0,
+            r: (isMob ? 1.4 : 2.1) + rng() * (isMob ? 1.2 : 2.0),
+            accent: rng() < 0.14
+          });
+        }
+      }
+    }
+    return {
+      draw(t, staticFrame) {
+        const p = pal();
+        ctx.clearRect(0, 0, w, h);
+        // Subtle editorial halo ring
+        ctx.strokeStyle = darkBg ? 'rgba(217,199,167,0.12)' : hexToRgba(p.ink, 0.08);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, isMob ? 88 : 300, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crosshair tick
+        ctx.beginPath();
+        ctx.moveTo(cx - (isMob ? 105 : 340), cy);
+        ctx.lineTo(cx + (isMob ? 105 : 340), cy);
+        ctx.stroke();
+
+        const mx = mouse.active ? (isMob ? -999 : mouse.px) : -999;
+        const my = mouse.active ? (isMob ? -999 : mouse.py) : -999;
+
+        for (let i = 0; i < pts.length; i++) {
+          const q = pts[i];
+          if (staticFrame) {
+            q.x = q.tx; q.y = q.ty;
+          } else {
+            const dx = q.tx - q.x, dy = q.ty - q.y;
+            q.vx += dx * 0.065;
+            q.vy += dy * 0.065;
+            const mdx = q.x - mx, mdy = q.y - my;
+            const md = mdx * mdx + mdy * mdy;
+            if (md < 18000 && md > 1) {
+              const f = (1 - Math.sqrt(md) / 134) * 8.5;
+              q.vx += (mdx / Math.sqrt(md)) * f;
+              q.vy += (mdy / Math.sqrt(md)) * f;
+            }
+            q.vx *= 0.80; q.vy *= 0.80;
+            q.x += q.vx + Math.sin(t * 0.001 + i) * 0.06;
+            q.y += q.vy + Math.cos(t * 0.0012 + i) * 0.06;
+          }
+          ctx.fillStyle = q.accent ? p.accent : (darkBg ? p.paper : p.ink);
+          ctx.fillRect(q.x - q.r * 0.5, q.y - q.r * 0.5, q.r, q.r);
+        }
+      }
+    };
+  }
+
+  /* 2. Vector Flow Field */
+  function createFlow(id, opts = {}) {
+    const cv = document.getElementById(id);
+    if (!cv) return null;
+    const isQuad = !!opts.quad;
+    const { ctx, w, h } = setupCanvas(cv, opts.w || (isQuad ? 390 : 1920), opts.h || (isQuad ? 360 : 1080));
+    const rng = mulberry32(seed + (opts.salt || 17));
+    const count = isQuad ? 65 : (opts.count || 160);
+    const freq = opts.freq || 0.0028;
+    const xMin = opts.rightOnly ? w * 0.48 : 0;
+    const particles = Array.from({ length: count }, (_, i) => ({
+      x: xMin + rng() * (w - xMin),
+      y: rng() * h,
+      life: 40 + rng() * 140,
+      age: rng() * 100,
+      accent: i % 9 === 0,
+      hist: []
+    }));
+
+    function angleAt(x, y, t) {
+      const tt = t * 0.00018;
+      let a = Math.sin(x * freq + tt) * Math.cos(y * freq * 1.15 - tt) * Math.PI * 2.4
+            + Math.sin((x + y) * freq * 0.65) * 1.4;
+      if (mouse.active && !isQuad && !isMobile()) {
+        const dx = mouse.px - x, dy = mouse.py - y;
+        const d = Math.hypot(dx, dy);
+        if (d < 260) a += Math.atan2(dy, dx) * (1 - d / 260) * 0.55;
+      }
+      return a;
+    }
+
+    return {
+      draw(t, staticFrame) {
+        const p = pal();
+        ctx.clearRect(0, 0, w, h);
+        ctx.lineCap = 'square';
+        if (staticFrame) {
+          for (let i = 0; i < count; i++) {
+            let x = xMin + rng() * (w - xMin), y = rng() * h;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            for (let s = 0; s < 36; s++) {
+              const a = angleAt(x, y, 0);
+              x += Math.cos(a) * 6; y += Math.sin(a) * 6;
+              ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = i % 9 === 0 ? hexToRgba(p.accent, 0.5) : hexToRgba(p.ink, 0.14);
+            ctx.lineWidth = i % 9 === 0 ? 1.8 : 1;
+            ctx.stroke();
+          }
+          return;
+        }
+        for (let i = 0; i < particles.length; i++) {
+          const q = particles[i];
+          const a = angleAt(q.x, q.y, t);
+          q.x += Math.cos(a) * (isQuad ? 1.8 : 2.3);
+          q.y += Math.sin(a) * (isQuad ? 1.8 : 2.3);
+          q.hist.push([q.x, q.y]);
+          if (q.hist.length > (isQuad ? 28 : 42)) q.hist.shift();
+          q.age++;
+          if (q.age > q.life || q.x < xMin - 20 || q.x > w + 20 || q.y < -20 || q.y > h + 20) {
+            q.x = xMin + rng() * (w - xMin);
+            q.y = rng() * h;
+            q.age = 0;
+            q.hist.length = 0;
+          }
+          if (q.hist.length > 2) {
+            ctx.beginPath();
+            ctx.moveTo(q.hist[0][0], q.hist[0][1]);
+            for (let k = 1; k < q.hist.length; k++) ctx.lineTo(q.hist[k][0], q.hist[k][1]);
+            ctx.strokeStyle = q.accent ? hexToRgba(p.accent, 0.58) : hexToRgba(p.ink, 0.16);
+            ctx.lineWidth = q.accent ? 1.7 : 1;
+            ctx.stroke();
+          }
+        }
+      }
+    };
+  }
+
+  /* 3. Exact Half-Plane Clipped Voronoi Mesh */
+  function clipPolygonHalfPlane(poly, ax, ay, bx, by) {
+    // Keep points closer to A than B
+    const mx = (ax + bx) * 0.5, my = (ay + by) * 0.5;
+    const nx = bx - ax, ny = by - ay;
+    const inside = (pt) => ((pt[0] - mx) * nx + (pt[1] - my) * ny) <= 0;
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const curr = poly[i];
+      const prev = poly[(i + poly.length - 1) % poly.length];
+      const cIn = inside(curr), pIn = inside(prev);
+      if (cIn !== pIn) {
+        const dx = curr[0] - prev[0], dy = curr[1] - prev[1];
+        const denom = dx * nx + dy * ny;
+        if (Math.abs(denom) > 1e-6) {
+          const u = ((mx - prev[0]) * nx + (my - prev[1]) * ny) / denom;
+          out.push([prev[0] + u * dx, prev[1] + u * dy]);
+        }
+      }
+      if (cIn) out.push(curr);
+    }
+    return out;
+  }
+
+  function createVoronoi(id, opts = {}) {
+    const cv = document.getElementById(id);
+    if (!cv) return null;
+    const isQuad = !!opts.quad;
+    const { ctx, w, h } = setupCanvas(cv, opts.w || (isQuad ? 390 : 1920), opts.h || (isQuad ? 360 : 1080));
+    const rng = mulberry32(seed + (opts.salt || 43));
+    const n = isQuad ? 18 : 26;
+    const sites = Array.from({ length: n }, () => ({
+      x: rng() * w, y: rng() * h,
+      vx: (rng() - 0.5) * 0.35, vy: (rng() - 0.5) * 0.35
+    }));
+    return {
+      draw(t, staticFrame) {
+        const p = pal();
+        ctx.clearRect(0, 0, w, h);
+        const mx = (mouse.active && !isQuad && !isMobile()) ? mouse.px : w * 0.72;
+        const my = (mouse.active && !isQuad && !isMobile()) ? mouse.py : h * 0.45;
+        let closestIdx = 0, bestD = Infinity;
+        for (let i = 0; i < n; i++) {
+          const s = sites[i];
+          if (!staticFrame) {
+            s.x += s.vx; s.y += s.vy;
+            if (s.x < 10 || s.x > w - 10) s.vx *= -1;
+            if (s.y < 10 || s.y > h - 10) s.vy *= -1;
+          }
+          const d = Math.hypot(s.x - mx, s.y - my);
+          if (d < bestD) { bestD = d; closestIdx = i; }
+        }
+        const box = [[0,0],[w,0],[w,h],[0,h]];
+        for (let i = 0; i < n; i++) {
+          let poly = box;
+          for (let j = 0; j < n; j++) {
+            if (i === j) continue;
+            poly = clipPolygonHalfPlane(poly, sites[i].x, sites[i].y, sites[j].x, sites[j].y);
+            if (!poly.length) break;
+          }
+          if (!poly.length) continue;
+          ctx.beginPath();
+          ctx.moveTo(poly[0][0], poly[0][1]);
+          for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k][0], poly[k][1]);
+          ctx.closePath();
+          if (i === closestIdx) {
+            ctx.fillStyle = hexToRgba(p.accent, isQuad ? 0.24 : 0.14);
+            ctx.fill();
+          } else if (i % 5 === 0) {
+            ctx.fillStyle = hexToRgba(p.ink, 0.04);
+            ctx.fill();
+          }
+          ctx.strokeStyle = hexToRgba(p.ink, isQuad ? 0.34 : 0.22);
+          ctx.lineWidth = isQuad ? 1 : 1.15;
+          ctx.stroke();
+
+          ctx.fillStyle = i === closestIdx ? p.accent : hexToRgba(p.ink, 0.55);
+          ctx.beginPath();
+          ctx.arc(sites[i].x, sites[i].y, i === closestIdx ? 4.5 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+  }
+
+  /* 4. Gray-Scott Reaction-Diffusion seeded with glyph '創' */
+  function createReaction(id, opts = {}) {
+    const cv = document.getElementById(id);
+    if (!cv) return null;
+    const isQuad = !!opts.quad;
+    const { ctx, w, h } = setupCanvas(cv, opts.w || (isQuad ? 390 : 1920), opts.h || (isQuad ? 360 : 1080));
+    const gw = isQuad ? 68 : 112;
+    const gh = isQuad ? 62 : 63;
+    const sz = gw * gh;
+    let U = new Float32Array(sz).fill(1);
+    let V = new Float32Array(sz).fill(0);
+    let U2 = new Float32Array(sz);
+    let V2 = new Float32Array(sz);
+
+    // Stamp glyph '創' into chemical V
+    const gcv = document.createElement('canvas');
+    gcv.width = gw; gcv.height = gh;
+    const gctx = gcv.getContext('2d');
+    gctx.fillStyle = '#000';
+    gctx.textAlign = 'center';
+    gctx.textBaseline = 'middle';
+    gctx.font = `900 ${Math.round(gh * (isQuad ? 0.72 : 0.78))}px "Noto Serif TC", "Songti TC", serif`;
+    gctx.fillText(opts.glyph || '創', isQuad ? gw * 0.5 : gw * 0.56, gh * 0.52);
+    const gdat = gctx.getImageData(0, 0, gw, gh).data;
+    const rng = mulberry32(seed + 88);
+    for (let i = 0; i < sz; i++) {
+      if (gdat[i * 4 + 3] > 100 && rng() < 0.85) {
+        U[i] = 0.5; V[i] = 0.25 + rng() * 0.1;
+      }
+    }
+
+    const off = document.createElement('canvas');
+    off.width = gw; off.height = gh;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(gw, gh);
+
+    function stepGS(steps) {
+      const dU = 0.16, dV = 0.08, f = 0.036, k = 0.062;
+      for (let st = 0; st < steps; st++) {
+        for (let y = 1; y < gh - 1; y++) {
+          for (let x = 1; x < gw - 1; x++) {
+            const idx = y * gw + x;
+            const u = U[idx], v = V[idx];
+            const lapU = (U[idx-1] + U[idx+1] + U[idx-gw] + U[idx+gw]) * 0.2
+                       + (U[idx-gw-1] + U[idx-gw+1] + U[idx+gw-1] + U[idx+gw+1]) * 0.05 - u;
+            const lapV = (V[idx-1] + V[idx+1] + V[idx-gw] + V[idx+gw]) * 0.2
+                       + (V[idx-gw-1] + V[idx-gw+1] + V[idx+gw-1] + V[idx+gw+1]) * 0.05 - v;
+            const uvv = u * v * v;
+            U2[idx] = Math.min(1, Math.max(0, u + (dU * lapU - uvv + f * (1 - u))));
+            V2[idx] = Math.min(1, Math.max(0, v + (dV * lapV + uvv - (f + k) * v)));
+          }
+        }
+        [U, U2] = [U2, U];
+        [V, V2] = [V2, V];
+      }
+    }
+    // Pre-warm pattern so frame 1 looks rich immediately
+    stepGS(isQuad ? 180 : 120);
+
+    function parseHex(hx) {
+      let c = hx.replace('#', '');
+      if (c.length === 3) c = c.split('').map(z => z + z).join('');
+      const n = parseInt(c, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    return {
+      draw(t, staticFrame) {
+        const p = pal();
+        if (!staticFrame) {
+          stepGS(2);
+          if (mouse.active && !isQuad && !isMobile()) {
+            const gx = Math.round(mouse.px / w * gw);
+            const gy = Math.round(mouse.py / h * gh);
+            if (gx > 2 && gx < gw - 2 && gy > 2 && gy < gh - 2) {
+              V[gy * gw + gx] = 0.7;
+            }
+          }
+        }
+        const [ar, ag, ab] = parseHex(p.accent);
+        const [ir, ig, ib] = parseHex(p.ink);
+        const data = img.data;
+        for (let i = 0; i < sz; i++) {
+          const val = Math.min(1, V[i] * 2.6);
+          const p4 = i * 4;
+          if (val < 0.25) {
+            data[p4] = ir; data[p4+1] = ig; data[p4+2] = ib;
+            data[p4+3] = Math.round(val * 90);
+          } else {
+            data[p4] = ar; data[p4+1] = ag; data[p4+2] = ab;
+            data[p4+3] = Math.round((val - 0.15) * (isQuad ? 180 : 110));
+          }
+        }
+        octx.putImageData(img, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(off, 0, 0, w, h);
+      }
+    };
+  }
+
+  /* 5. Topographic Contour Lines (Marching Squares) */
+  function createContour(id, opts = {}) {
+    const cv = document.getElementById(id);
+    if (!cv) return null;
+    const isQuad = !!opts.quad;
+    const { ctx, w, h } = setupCanvas(cv, opts.w || (isQuad ? 390 : 1920), opts.h || (isQuad ? 360 : 1080));
+    const rng = mulberry32(seed + (opts.salt || 101));
+    const phase = rng() * Math.PI * 2;
+    const cell = isQuad ? 14 : 26;
+    const cols = Math.ceil(w / cell) + 1;
+    const rows = Math.ceil(h / cell) + 1;
+    const levels = isQuad ? 8 : 11;
+
+    function elev(x, y, t) {
+      const s = isQuad ? 0.009 : 0.0028;
+      const tt = t * 0.0002;
+      let z = Math.sin(x * s + phase + tt) * Math.cos(y * s * 1.2 - tt)
+            + 0.55 * Math.sin((x * 0.7 - y * 0.9) * s * 1.7 + phase)
+            + 0.35 * Math.cos((x + y) * s * 2.2);
+      if (mouse.active && !isQuad && !isMobile()) {
+        const dx = x - mouse.px, dy = y - mouse.py;
+        z += Math.exp(-(dx*dx + dy*dy) / 140000) * 0.85;
+      }
+      return z;
+    }
+
+    return {
+      draw(t, staticFrame) {
+        const p = pal();
+        const tt = staticFrame ? 0 : t;
+        ctx.clearRect(0, 0, w, h);
+        const grid = new Float32Array(cols * rows);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            grid[r * cols + c] = elev(c * cell, r * cell, tt);
+          }
+        }
+        for (let lv = 0; lv < levels; lv++) {
+          const th = -1.4 + (lv / (levels - 1)) * 2.8;
+          const isAccent = lv === Math.floor(levels * 0.65);
+          ctx.beginPath();
+          for (let r = 0; r < rows - 1; r++) {
+            for (let c = 0; c < cols - 1; c++) {
+              const i0 = r * cols + c;
+              const v0 = grid[i0], v1 = grid[i0+1], v2 = grid[i0+cols+1], v3 = grid[i0+cols];
+              const x = c * cell, y = r * cell;
+              const pts = [];
+              if ((v0 < th) !== (v1 < th)) pts.push([x + cell * (th - v0) / (v1 - v0), y]);
+              if ((v1 < th) !== (v2 < th)) pts.push([x + cell, y + cell * (th - v1) / (v2 - v1)]);
+              if ((v2 < th) !== (v3 < th)) pts.push([x + cell * (th - v3) / (v2 - v3), y + cell]);
+              if ((v3 < th) !== (v0 < th)) pts.push([x, y + cell * (th - v0) / (v3 - v0)]);
+              if (pts.length >= 2) {
+                ctx.moveTo(pts[0][0], pts[0][1]);
+                ctx.lineTo(pts[1][0], pts[1][1]);
+                if (pts.length === 4) {
+                  ctx.moveTo(pts[2][0], pts[2][1]);
+                  ctx.lineTo(pts[3][0], pts[3][1]);
+                }
+              }
+            }
+          }
+          ctx.strokeStyle = isAccent ? hexToRgba(p.accent, isQuad ? 0.72 : 0.62) : hexToRgba(p.ink, (lv % 3 === 0 ? 0.28 : 0.14));
+          ctx.lineWidth = isAccent ? 2 : (lv % 3 === 0 ? 1.3 : 0.9);
+          ctx.stroke();
+        }
+      }
+    };
+  }
+
+  /* 6. Algorithmic Branching Growth */
+  function createGrowth(id) {
+    const cv = document.getElementById(id);
+    if (!cv) return null;
+    const { ctx, w, h } = setupCanvas(cv, 1920, 1080);
+    const rng = mulberry32(seed + 221);
+    const branches = [];
+    function grow(x, y, ang, len, depth) {
+      if (depth === 0 || len < 14) return;
+      const nx = x + Math.cos(ang) * len;
+      const ny = y + Math.sin(ang) * len;
+      branches.push({ x1: x, y1: y, x2: nx, y2: ny, depth, bud: depth === 1 });
+      const spread = 0.28 + rng() * 0.22;
+      grow(nx, ny, ang - spread, len * (0.72 + rng() * 0.08), depth - 1);
+      grow(nx, ny, ang + spread * (0.85 + rng() * 0.3), len * (0.70 + rng() * 0.10), depth - 1);
+    }
+    grow(130, 1090, -Math.PI * 0.42, 170, 8);
+    grow(1810, 1090, -Math.PI * 0.60, 145, 7);
+    return {
+      draw(t, staticFrame) {
+        const p = pal();
+        ctx.clearRect(0, 0, w, h);
+        const sway = staticFrame ? 0 : Math.sin(t * 0.0008) * 4;
+        for (let i = 0; i < branches.length; i++) {
+          const b = branches[i];
+          const k = (9 - b.depth) * 0.16;
+          ctx.beginPath();
+          ctx.moveTo(b.x1 + sway * k * 0.5, b.y1);
+          ctx.lineTo(b.x2 + sway * k, b.y2);
+          ctx.strokeStyle = hexToRgba(p.ink, 0.08 + b.depth * 0.024);
+          ctx.lineWidth = Math.max(0.8, b.depth * 0.72);
+          ctx.stroke();
+          if (b.bud) {
+            ctx.fillStyle = hexToRgba(p.accent, 0.55);
+            ctx.beginPath();
+            ctx.arc(b.x2 + sway * k, b.y2, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    };
+  }
+
+  /* 7. Phyllotaxis Golden Spiral (250 dots = 25 seats x 10 dots/seat; exact cuts 140 / 150 / 250) */
+  function createPhyllo(id) {
+    const cv = document.getElementById(id);
+    if (!cv) return null;
+    const w = Math.max(260, Math.round(cv.clientWidth || cv.offsetWidth || (isMobile() ? window.innerWidth - 36 : 890)));
+    const h = Math.max(260, Math.round(cv.clientHeight || cv.offsetHeight || (isMobile() ? 280 : 620)));
+    const { ctx } = setupCanvas(cv, w, h);
+    const metaEl = document.getElementById('phyllo-meta');
+    let hoverSeat = -1;
+    cv.style.pointerEvents = 'auto';
+    cv.onpointermove = (e) => {
+      const r = cv.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const mx = (e.clientX - r.left) / r.width * w;
+      const my = (e.clientY - r.top) / r.height * h;
+      let best = -1, bd = 26;
+      for (let k = 0; k < dots.length; k++) {
+        const d = Math.hypot(dots[k].x - mx, dots[k].y - my);
+        if (d < bd) { bd = d; best = dots[k].seat; }
+      }
+      hoverSeat = best;
+      if (metaEl) {
+        if (best > 0) {
+          const st = best <= 14 ? '已繳費' : (best === 15 ? '已報名待繳費' : '尚餘可報名');
+          metaEl.textContent = `第 ${String(best).padStart(2,'0')} 席｜${st}（10 點 ＝ 1 席）`;
+        } else {
+          metaEl.textContent = '250 點葉序（10 點 ＝ 1 席｜共 25 席）';
+        }
+      }
+    };
+    cv.onpointerleave = () => {
+      hoverSeat = -1;
+      if (metaEl) metaEl.textContent = '250 點葉序（10 點 ＝ 1 席｜共 25 席）';
+    };
+    const TOTAL_DOTS = 250; // 10 dots per seat x 25 seats
+    const CUT_PAID = 140;   // 14 paid
+    const CUT_ENR = 150;    // 14 paid + 1 pending = 15 enrolled
+    const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    const cScale = Math.min(w, h) * 0.0265;
+    const cx = w * 0.5, cy = h * 0.52;
+    const dots = Array.from({ length: TOTAL_DOTS }, (_, i) => {
+      const r = cScale * Math.sqrt(i + 0.5);
+      const a = i * GOLDEN + (seed % 360) * 0.01745;
+      return {
+        i,
+        seat: Math.floor(i / 10) + 1,
+        x: cx + Math.cos(a) * r,
+        y: cy + Math.sin(a) * r,
+        rad: Math.min(w, h) * (i < CUT_PAID ? 0.0145 : (i < CUT_ENR ? 0.0145 : 0.0125)),
+        group: i < CUT_PAID ? 'paid' : (i < CUT_ENR ? 'pending' : 'open')
+      };
+    });
+    return {
+      draw(t, staticFrame) {
+        const p = pal();
+        ctx.clearRect(0, 0, w, h);
+        // Subtle concentric reference rings
+        ctx.strokeStyle = hexToRgba(p.ink, 0.09);
+        ctx.lineWidth = 1;
+        [0.42, 0.72, 0.96].forEach(f => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, cScale * Math.sqrt(TOTAL_DOTS) * f, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        const pulse = staticFrame ? 0 : Math.sin(t * 0.0022) * 0.06;
+        for (let k = 0; k < dots.length; k++) {
+          const d = dots[k];
+          const color = d.group === 'paid' ? p.accent : (d.group === 'pending' ? p.ink : p.ring3);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          const isHov = d.seat === hoverSeat;
+          const rr = d.rad * (isHov ? 1.48 : (d.group === 'pending' ? (1.12 + pulse) : 1));
+          ctx.arc(d.x, d.y, rr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Center summary readout inside quiet bottom-left corner
+        ctx.font = `600 12px "JetBrains Mono", monospace`;
+        ctx.fillStyle = p.ink2;
+        ctx.fillText('CUTS: 140 / 150 / 250', 18, h - 18);
+      }
+    };
+  }
+
+  /* 8. Editorial Ridgeline Horizon */
+  function createRidge(id) {
+    const cv = document.getElementById(id);
+    if (!cv) return null;
+    const { ctx, w, h } = setupCanvas(cv, 1920, 1080);
+    const rng = mulberry32(seed + 307);
+    const lines = 22;
+    const offset = rng() * 10;
+    return {
+      draw(t, staticFrame) {
+        const p = pal();
+        ctx.clearRect(0, 0, w, h);
+        const tt = staticFrame ? 0 : t * 0.0005;
+        for (let l = 0; l < lines; l++) {
+          const baseY = 740 + l * 15;
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 24) {
+            const bell = Math.exp(-Math.pow((x - w * 0.5) / 560, 2));
+            const n = Math.sin(x * 0.006 + l * 0.45 + offset + tt) * 28
+                    + Math.cos(x * 0.015 - l * 0.25) * 14;
+            const y = baseY - bell * (44 + Math.max(0, n) * 1.45) - Math.sin(x * 0.004 + l) * 8;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fillStyle = p.paper;
+          ctx.fill();
+          ctx.strokeStyle = l === 9 ? hexToRgba(p.accent, 0.72) : hexToRgba(p.ink, 0.22);
+          ctx.lineWidth = l === 9 ? 1.8 : 1.1;
+          ctx.stroke();
+        }
+      }
+    };
+  }
+
+  function buildActiveScene(idx) {
+    if (idx === 0) return [createAssemble('cv-1', '雲智', false, 0.305)];
+    if (idx === 1) return [createFlow('cv-2', { rightOnly: true, count: 140, salt: 11 })];
+    if (idx === 2) return [createFlow('cv-3', { count: 70, freq: 0.0019, salt: 29 })];
+    if (idx === 3) return [
+      createFlow('qc-0', { quad: true, salt: 5 }),
+      createVoronoi('qc-1', { quad: true, salt: 13 }),
+      createReaction('qc-2', { quad: true, glyph: '創' }),
+      createContour('qc-3', { quad: true, salt: 21 })
+    ];
+    if (idx === 4) return [createFlow('cv-5', { rightOnly: false, count: 150, salt: 31 })];
+    if (idx === 5) return [createVoronoi('cv-6', { salt: 47 })];
+    if (idx === 6) return [createReaction('cv-7', { glyph: '創' })];
+    if (idx === 7) return [createContour('cv-8', { salt: 71 })];
+    if (idx === 8) return [createGrowth('cv-9')];
+    if (idx === 9) return [createPhyllo('cv-10')];
+    if (idx === 10) return [createRidge('cv-11')];
+    if (idx === 11) return [createAssemble('cv-12', '謝謝', true, 0.27)];
+    return [];
+  }
+
+  function activateScenes(idx) {
+    const list = buildActiveScene(idx).filter(Boolean);
+    sceneStates.set(idx, list);
+    list.forEach(s => s.draw(performance.now(), !motionOn));
+  }
+
+  function loop(t) {
+    if (motionOn) {
+      const list = sceneStates.get(cur) || [];
+      for (let i = 0; i < list.length; i++) list[i].draw(t, false);
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  /* ---------- NAVIGATION ---------- */
+  function syncUI() {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === cur);
+      if (i === cur && isMobile()) s.scrollTop = 0;
+    });
+    const pgStr = `${String(cur + 1).padStart(2, '0')} / ${TOTAL}`;
+    document.getElementById('hud-pg').textContent = pgStr;
+    document.getElementById('mob-pg').textContent = pgStr;
+    document.getElementById('dk-pg').textContent = `${String(cur + 1).padStart(2, '0')}/${TOTAL}`;
+    document.getElementById('hud-alg').textContent = (slides[cur].dataset.alg || '').toUpperCase();
+    const pct = ((cur + 1) / TOTAL * 100).toFixed(2) + '%';
+    document.getElementById('progress-fill').style.width = pct;
+    document.getElementById('mob-prog-fill').style.width = pct;
+
+    const onDark = cur === 11;
+    stage.classList.toggle('on-dark', onDark);
+    document.getElementById('mob-top').classList.toggle('on-dark', onDark);
+    document.getElementById('mob-bottom').classList.toggle('on-dark', onDark);
+
+    document.querySelectorAll('.ov-tile').forEach((el, i) => el.classList.toggle('current', i === cur));
+    document.querySelectorAll('.mob-slide-link').forEach((el, i) => el.classList.toggle('current', i === cur));
+    document.getElementById('seed-val').textContent = `#${seed}`;
+
+    // Sync notes drawer
+    document.getElementById('notes-title').textContent = `P.${String(cur+1).padStart(2,'0')}｜${slides[cur].dataset.title || ''}`;
+    document.getElementById('notes-body').textContent = notes[cur] || '';
+
+    // URL Hash
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (_) {}
+
+    // Broadcast to speaker popup
+    const payload = {
+      type: 'slide',
+      idx: cur,
+      total: TOTAL,
+      title: slides[cur].dataset.title || '',
+      nextTitle: cur + 1 < TOTAL ? (slides[cur + 1].dataset.title || '') : '（已達最後一頁）',
+      note: notes[cur] || '',
+      seed
+    };
+    if (bc) bc.postMessage(payload);
+    if (popupWin && !popupWin.closed) {
+      try { popupWin.postMessage(payload, '*'); } catch (_) {}
+    }
+
+    // Re-init active canvas for crisp sizing & motion
+    activateScenes(cur);
+    clearDraw(true);
+  }
+
+  function go(idx) {
+    const nextIdx = Math.max(0, Math.min(TOTAL - 1, idx));
+    if (nextIdx === cur && sceneStates.has(cur)) return;
+    cur = nextIdx;
+    syncUI();
+  }
+  function next() { go(cur + 1); }
+  function prev() { go(cur - 1); }
+
+  window.go = go; window.next = next; window.prev = prev;
+
+  /* ---------- TOOLS: RESEED / THEME / FULLSCREEN / MODALS ---------- */
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._tm);
+    toast._tm = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  function reseed() {
+    seed = Math.floor(1000 + Math.random() * 8999);
+    document.getElementById('seed-val').textContent = `#${seed}`;
+    activateScenes(cur);
+    toast(`已重新生成 · SEED #${seed}`);
+  }
+  window.reseed = reseed;
+
+  function setTheme(name) {
+    if (name === 'editorial') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', name);
+    document.documentElement.style.removeProperty('--accent');
+    document.documentElement.style.removeProperty('--accent-soft');
+    document.querySelectorAll('.theme-chip').forEach(b => b.classList.toggle('active', b.dataset.t === name));
+    const acc = pal().accent;
+    document.getElementById('custom-accent').value = acc.startsWith('#') ? acc : '#8C2F1B';
+    activateScenes(cur);
+    toast(`已切換主題色票`);
+  }
+  window.setTheme = setTheme;
+
+  function setCustomAccent(hex) {
+    document.documentElement.style.setProperty('--accent', hex);
+    document.documentElement.style.setProperty('--accent-soft', hexToRgba(hex, 0.12));
+    document.querySelectorAll('.theme-chip').forEach(b => b.classList.remove('active'));
+    activateScenes(cur);
+  }
+  window.setCustomAccent = setCustomAccent;
+
+  function toggleMotion() {
+    motionOn = !motionOn;
+    document.getElementById('btn-motion').textContent = motionOn ? '暫停動態' : '恢復動態';
+    activateScenes(cur);
+    toast(motionOn ? '動態演算法已恢復' : '動態演算法已暫停');
+  }
+  window.toggleMotion = toggleMotion;
+
+  function toggleOverview() { document.getElementById('ov-modal').classList.toggle('open'); }
+  function toggleEdit() { document.getElementById('edit-modal').classList.toggle('open'); }
+  function toggleHelp() { document.getElementById('help-modal').classList.toggle('open'); }
+  function toggleMobMenu(force) {
+    const m = document.getElementById('mob-menu');
+    m.classList.toggle('open', typeof force === 'boolean' ? force : !m.classList.contains('open'));
+  }
+  function toggleNotesDrawer(force) {
+    const d = document.getElementById('notes-drawer');
+    d.classList.toggle('open', typeof force === 'boolean' ? force : !d.classList.contains('open'));
+  }
+  window.toggleOverview = toggleOverview;
+  window.toggleEdit = toggleEdit;
+  window.toggleHelp = toggleHelp;
+  window.toggleMobMenu = toggleMobMenu;
+  window.toggleNotesDrawer = toggleNotesDrawer;
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => toast('此裝置不支援或封鎖全螢幕'));
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+  window.toggleFullscreen = toggleFullscreen;
+
+  function resetTimer() { startTime = Date.now(); toast('計時器已歸零'); }
+  window.resetTimer = resetTimer;
+
+  setInterval(() => {
+    const s = Math.floor((Date.now() - startTime) / 1000);
+    const txt = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const el = document.getElementById('notes-timer');
+    if (el) el.textContent = txt;
+  }, 1000);
+
+  /* Speaker Popup Window with graceful Drawer fallback */
+  function openSpeaker() {
+    if (isMobile()) { toggleNotesDrawer(); return; }
+    try {
+      const w = window.open('', 'speaker_1161c2085', 'width=860,height=620');
+      if (!w) { toggleNotesDrawer(true); toast('彈出視窗已封鎖，已改開頁內講稿抽屜'); return; }
+      popupWin = w;
+      w.document.open();
+      w.document.write(`<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="UTF-8"><title>演講者視窗｜1161C2085</title>
+        <style>body{margin:0;padding:24px;background:#1C1A17;color:#F3EEE4;font-family:"Noto Sans TC",sans-serif;}
+        .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(243,238,228,.2);padding-bottom:12px;margin-bottom:18px;}
+        .pg{color:#D9C7A7;font-family:monospace;font-size:18px;} .note{font-size:22px;line-height:1.8;white-space:pre-wrap;}
+        .next{margin-top:26px;padding-top:14px;border-top:1px solid rgba(243,238,228,.2);color:#A9A398;font-size:16px;}
+        button{background:transparent;color:#F3EEE4;border:1px solid rgba(243,238,228,.4);padding:8px 14px;cursor:pointer;margin-left:8px;font-size:14px;}
+        button:hover{background:#8C2F1B;border-color:#8C2F1B;}</style></head>
+        <body><div class="top"><div><span class="pg" id="spg">01 / ${TOTAL}</span> · <strong id="stitle"></strong></div>
+        <div><button onclick="opener.prev()">← 上一頁</button><button onclick="opener.next()">下一頁 →</button></div></div>
+        <div class="note" id="snote"></div><div class="next" id="snext"></div>
+        <script>window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='slide')return;
+        document.getElementById('spg').textContent=String(d.idx+1).padStart(2,'0')+' / '+d.total;
+        document.getElementById('stitle').textContent=d.title;
+        document.getElementById('snote').textContent=d.note;
+        document.getElementById('snext').textContent='下一頁預告：'+d.nextTitle;});<\/script></body></html>`);
+      w.document.close();
+      setTimeout(() => syncUI(), 120);
+    } catch (_) {
+      toggleNotesDrawer(true);
+    }
+  }
+  window.openSpeaker = openSpeaker;
+
+  /* ---------- LASER & DRAW ---------- */
+  const laserEl = document.getElementById('laser');
+  function toggleLaser() {
+    laserOn = !laserOn;
+    document.getElementById('btn-laser').classList.toggle('on', laserOn);
+    if (!laserOn) laserEl.style.display = 'none';
+    else toast('雷射筆已開啟（再按 L 關閉）');
+  }
+  window.toggleLaser = toggleLaser;
+
+  const dcv = document.getElementById('draw-canvas');
+  const dctx = dcv.getContext('2d');
+  let drawing = false;
+  function resizeDrawCanvas() {
+    dcv.width = window.innerWidth;
+    dcv.height = window.innerHeight;
+  }
+  function setPenColor(mode) {
+    penMode = mode;
+    document.getElementById('pen-accent').classList.toggle('on', mode === 'accent');
+    document.getElementById('pen-ink').classList.toggle('on', mode === 'ink');
+  }
+  function clearDraw(silent) {
+    dctx.clearRect(0, 0, dcv.width, dcv.height);
+    if (!silent) toast('已清除塗鴉');
+  }
+  function toggleDraw() {
+    drawOn = !drawOn;
+    dcv.classList.toggle('drawing', drawOn);
+    document.getElementById('draw-bar').classList.toggle('show', drawOn);
+    document.getElementById('btn-draw').classList.toggle('on', drawOn);
+  }
+  window.setPenColor = setPenColor;
+  window.clearDraw = clearDraw;
+  window.toggleDraw = toggleDraw;
+
+  dcv.addEventListener('pointerdown', (e) => {
+    if (!drawOn) return;
+    drawing = true;
+    dctx.beginPath();
+    dctx.moveTo(e.clientX, e.clientY);
+  });
+  dcv.addEventListener('pointermove', (e) => {
+    if (!drawOn || !drawing) return;
+    dctx.strokeStyle = penMode === 'accent' ? pal().accent : '#1C1A17';
+    dctx.lineWidth = 4;
+    dctx.lineCap = 'round';
+    dctx.lineTo(e.clientX, e.clientY);
+    dctx.stroke();
+  });
+  window.addEventListener('pointerup', () => { drawing = false; });
+
+  /* ---------- POINTER TRACKING FOR CANVAS & LASER ---------- */
+  window.addEventListener('pointermove', (e) => {
+    if (laserOn) {
+      laserEl.style.display = 'block';
+      laserEl.style.left = e.clientX + 'px';
+      laserEl.style.top = e.clientY + 'px';
+    }
+    const r = stage.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && !isMobile()) {
+      mouse.px = (e.clientX - r.left) / r.width * 1920;
+      mouse.py = (e.clientY - r.top) / r.height * 1080;
+      mouse.active = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    }
+  });
+  window.addEventListener('pointerleave', () => { mouse.active = false; });
+
+  /* ---------- KEYBOARD, WHEEL & TOUCH ---------- */
+  function setCurtain(mode) {
+    const c = document.getElementById('curtain');
+    curtainMode = curtainMode === mode ? '' : mode;
+    c.className = curtainMode;
+    c.textContent = curtainMode ? '按 B / W 或 Esc 返回簡報' : '';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const k = e.key;
+    if (k === 'Escape') {
+      if (curtainMode) setCurtain('');
+      document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+      toggleNotesDrawer(false);
+      toggleMobMenu(false);
+      if (drawOn) toggleDraw();
+      if (laserOn) toggleLaser();
+      return;
+    }
+    if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { e.preventDefault(); prev(); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(TOTAL - 1); }
+    else if (k === 'r' || k === 'R') reseed();
+    else if (k === 'o' || k === 'O') toggleOverview();
+    else if (k === 's' || k === 'S') openSpeaker();
+    else if (k === 'e' || k === 'E') toggleEdit();
+    else if (k === 'l' || k === 'L') toggleLaser();
+    else if (k === 'd' || k === 'D') toggleDraw();
+    else if (k === 'f' || k === 'F') toggleFullscreen();
+    else if (k === 'b' || k === 'B') setCurtain('black');
+    else if (k === 'w' || k === 'W') setCurtain('white');
+    else if (k === 'm' || k === 'M') document.getElementById('remote-modal').classList.toggle('open');
+    else if (k === '?') toggleHelp();
+  });
+
+  // Wheel nav on desktop
+  window.addEventListener('wheel', (e) => {
+    if (isMobile() || document.querySelector('.modal.open')) return;
+    const now = Date.now();
+    if (now - wheelLock < 460 || Math.abs(e.deltaY) < 28) return;
+    wheelLock = now;
+    if (e.deltaY > 0) next(); else prev();
+  }, { passive: true });
+
+  // Mobile buttons
+  document.getElementById('mob-prev').onclick = prev;
+  document.getElementById('mob-next').onclick = next;
+  document.getElementById('mob-menu-btn').onclick = () => toggleMobMenu(true);
+
+  // Touch swipe on mobile
+  let tx = 0, ty = 0;
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+      if (dx < 0) next(); else prev();
+    }
+  }, { passive: true });
+
+  // Before print: ensure ALL slides render crisp static canvases
+  window.addEventListener('beforeprint', () => {
+    document.documentElement.style.setProperty('--scale', '1');
+    for (let i = 0; i < TOTAL; i++) {
+      const list = buildActiveScene(i).filter(Boolean);
+      list.forEach(s => s.draw(0, true));
+    }
+  });
+
+  // Hash navigation
+  function initFromHash() {
+    const h = parseInt((location.hash || '').replace('#', ''), 10);
+    if (!isNaN(h) && h >= 1 && h <= TOTAL) cur = h - 1;
+  }
+
+  window.addEventListener('resize', () => {
+    fitStage();
+    activateScenes(cur);
+  });
+
+  /* ---------- BOOT ---------- */
+  buildDotMatrix();
+  buildNavLists();
+  fitStage();
+  initFromHash();
+  syncUI();
+  rafId = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
