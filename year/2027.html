@@ -443,7 +443,7 @@
         ["黑體", "Noto Sans TC", 900], ["圓體", "Huninn", 400], ["手寫", "Iansui", 400]
       ];
       const TONES = [
-        ["鎏金", r => 36 + r * 18], ["虹彩", r => r * 330], ["冰藍", r => 188 + r * 45],
+        ["喜氣", null], ["大紅", r => 356 + r * 8], ["鎏金", r => 40 + r * 10], ["虹彩", r => r * 330], ["冰藍", r => 188 + r * 45],
         ["櫻粉", r => 325 + r * 35], ["翡翠", r => 135 + r * 55]
       ];
       let fontChoice = 1, toneChoice = 0, activeFont = FONTS[1];
@@ -1436,14 +1436,18 @@
             : 1;
           const a = Math.max(0, this.alpha * pulse);
 
+          // 用一般疊色繪製，避免反覆加色後變成白色
+          c.save();
+          c.globalCompositeOperation = "source-over";
+
           // 外層暖金/漸層光暈
-          c.fillStyle = `hsla(${this.hue}, 96%, 70%, ${a * 0.22})`;
+          c.fillStyle = `hsla(${this.hue}, 100%, 50%, ${a * 0.22})`;
           c.beginPath();
           c.arc(this.x, this.y, this.size * 1.7, 0, Math.PI * 2);
           c.fill();
 
           // 清晰明亮中心核（確保中文字筆畫鋭利好讀）
-          c.fillStyle = `hsla(${this.hue}, 100%, 92%, ${a})`;
+          c.fillStyle = `hsla(${this.hue}, 100%, 60%, ${a})`;
           c.beginPath();
           c.arc(this.x, this.y, this.size * 0.82, 0, Math.PI * 2);
           c.fill();
@@ -1454,6 +1458,7 @@
             c.fillRect(this.x - L, this.y - 0.35, L * 2, 0.7);
             c.fillRect(this.x - 0.35, this.y - L, 0.7, L * 2);
           }
+          c.restore();
         }
       }
 
@@ -1553,9 +1558,29 @@
         const minX = W / 2 - widest / 2;
         const span = Math.max(1, Math.min(widest, W * 0.9));
 
+        // 喜氣配色：紅、金、桃紅、橙，逐字輪替
+        const festive = [2, 45, 340, 24];
+        let count = 0;
+        const charMap = lines.map(line => {
+          let right = sw / 2 - textSampleCtx.measureText(line).width / 2;
+          let prefix = "";
+          const left = right;
+          return Array.from(line).map(ch => {
+            prefix += ch;
+            right = left + textSampleCtx.measureText(prefix).width;
+            return { right, hue: ch === " " ? 45 : festive[count++ % festive.length] };
+          });
+        });
+        const festiveHue = pt => {
+          const row = Math.max(0, Math.min(lines.length - 1, Math.round((pt.y - offsetY - startLineY) / lineHeight)));
+          const x = pt.x - offsetX;
+          const chars = charMap[row];
+          return (chars.find(c => x <= c.right) || chars[chars.length - 1]).hue;
+        };
+
         for (const pt of points) {
           const ratio = Math.max(0, Math.min(1, (pt.x - minX) / span));
-          const hue = (tone(ratio) + rand(-4, 4) + 360) % 360;
+          const hue = ((tone ? tone(ratio) : festiveHue(pt)) + rand(-3, 3) + 360) % 360;
           textParticles.push(new TextParticle(originX, originY, pt.x, pt.y, hue, dot));
         }
 
